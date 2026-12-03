@@ -35,11 +35,11 @@ We use a quad-tier long-lived branch architecture to isolate work-in-progress fr
 | Branch                      | Purpose                                 | Who writes                    | How it changes                                                       | Deploy target       |
 | --------------------------- | --------------------------------------- | ----------------------------- | -------------------------------------------------------------------- | ------------------- |
 | **`Experimental`**          | Stable base                             | Nobody directly (via PR only) | Integration from upstream or core architecture shifts                | Sandbox             |
-| **`Development`** (Default) | High-velocity integration line          | Nobody directly (via PR only) | **Promoted** from `Experimental`; Merges feat/bugfix branches        | Default environment |
-| **`Preview`**               | Staging for validation and UAT          | Nobody directly (via PR only) | **Promoted** from `Development`; critical bugfix PRs allowed         | Preview environment |
+| **`Development`** (Default) | High-velocity integration line          | Nobody directly (via PR only) | **Promoted** from `Experimental`; Merges topic branches              | Default environment |
+| **`Preview`**               | Staging for validation and UAT          | Nobody directly (via PR only) | **Promoted** from `Development`; critical fix PRs allowed            | Preview environment |
 | **`Release`**               | Production line; tagged versions        | Nobody directly (via PR only) | **Promoted** from `Preview`; emergency hotfix PRs allowed            | Production          |
 | `feat/*`                    | New work (feature flags encouraged)     | Authors of the feature        | Rebase/merge with `Development` until ready; then PR → `Development` | None                |
-| `bugfix/*`                  | Fixes for issues discovered pre-release | Authors of the fix            | PR → `Development` (or `Preview` if needed)                          | None                |
+| `fix/*`                     | Fixes for issues discovered pre-release | Authors of the fix            | PR → `Development` (or `Preview` if needed)                          | None                |
 | `hotfix/*`                  | Emergency production fixes              | Release managers + owners     | PR → `Release` (then back-merge)                                     | Production          |
 | `experiment/*`              | Prototypes/spikes                       | Authors                       | PR → `Development` (guarded behind flags)                            | None                |
 
@@ -47,10 +47,19 @@ We use a quad-tier long-lived branch architecture to isolate work-in-progress fr
 
 <strong>🔀 Naming & Commit Style</strong>
 
-- Branch names:
-  `feat/<topic>`, `bugfix/<ticket>`, `hotfix/<ticket>`, `experiment/<idea>`, `chore/<task>`.
-  A prefix states what the work **is**, which is why no tool or vendor name
-  belongs in the list.
+- Branch names: `<type>/<topic>`, where the type is a
+  [Conventional Commits](Conventional-Commits.md) type, such as
+  `feat/sign-in-page`, `fix/login-redirect` or `docs/setup-guide`, or
+  `hotfix/<topic>` for an emergency fix to `Release` and `experiment/<topic>`
+  for a spike. The topic is a few words in kebab-case. A prefix states what the
+  work **is**, which is why no tool or vendor name belongs in the list.
+- Every branch but the four long-lived ones follows it, a person's and an
+  agent's alike. `Experimental`, `Development`, `Preview` and `Release` keep
+  their names.
+- One goal per branch: the branch, and the pull request it becomes, holds one
+  goal with a commit per task, as
+  [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md#-what-one-pull-request-holds)
+  sets out.
 - One exception, and it is compatibility rather than convention: an automated
   coding tool that opens a pull request names the branch after itself, does not
   read this standard, and offers no setting to change it. Those prefixes are
@@ -67,8 +76,8 @@ We use a quad-tier long-lived branch architecture to isolate work-in-progress fr
 | From           | To            | Allowed? | Notes                                         |
 | -------------- | ------------- | :------: | --------------------------------------------- |
 | `feat/*`       | `Development` |    ✅    | Primary path for new work (via PR)            |
-| `bugfix/*`     | `Development` |    ✅    | Usual fix path (via PR)                       |
-| `bugfix/*`     | `Preview`     |    ⚠️    | Only if needed to unblock a release candidate |
+| `fix/*`        | `Development` |    ✅    | Usual fix path (via PR)                       |
+| `fix/*`        | `Preview`     |    ⚠️    | Only if needed to unblock a release candidate |
 | `experiment/*` | `Development` |    ✅    | Keep behind feature flags                     |
 | `Experimental` | `Development` |    ✅    | **Promotion** / Base sync via PR              |
 | `Development`  | `Preview`     |    ✅    | **Promotion** via PR after checks             |
@@ -86,14 +95,10 @@ Legend: ✅ allowed • ⚠️ restricted • 🔁 back-merge
 
 ```mermaid
 flowchart LR
-    subgraph "Human Developers"
+    subgraph "Topic Branches (people and agents alike)"
         F[feat/*]
-        B[bugfix/*]
-    end
-
-    subgraph "AI Agents"
-        J[agent/topic-a]
-        A[agent/topic-b]
+        B[fix/*]
+        D[docs/*]
     end
 
     subgraph "Protected Environments"
@@ -103,10 +108,9 @@ flowchart LR
         Rel[Release]
     end
 
-    F --> Dev
-    B --> Dev
-    J -- "PR" --> Dev
-    A -- "PR" --> Dev
+    F -- "PR" --> Dev
+    B -- "PR" --> Dev
+    D -- "PR" --> Dev
     Exp -- "Promotion PR" --> Dev
     Dev -- "Promotion PR" --> Prev
     Prev -- "Authorized Promotion" --> Rel
@@ -189,7 +193,7 @@ git push --force-with-lease
 1. Create `hotfix/<ticket>` from `Release`.
 2. Minimal fix; add tests; open PR → `Release`.
 3. After merge, **tag patch** (e.g., `v1.2.1`) and **back-merge** into `Development` (and `Preview` if needed).
-4. Consider a follow-up `bugfix/` to refactor if the change was rushed.
+4. Consider a follow-up `refactor/` branch if the change was rushed.
 
 > [!CAUTION]
 > Don't batch unrelated fixes in a hotfix PR. Keep scope tiny to minimize blast radius and simplify rollback.

@@ -215,7 +215,7 @@ Not enforced, and encouraged. One emoji after the colon reads well in a long log
 | Branch prefix  | Likely `type`              | Example subject                                   |
 | :------------- | :------------------------- | :------------------------------------------------ |
 | `feat/*`       | `feat`                     | `feat(auth): ✨ add passwordless sign-in`         |
-| `bugfix/*`     | `fix`                      | `fix(payments): 🐛 handle webhook retries`        |
+| `fix/*`        | `fix`                      | `fix(payments): 🐛 handle webhook retries`        |
 | `hotfix/*`     | `fix!` (breaking) or `fix` | `fix!(api): 🐛 sanitize headers to prevent crash` |
 | `docs/*`       | `docs`                     | `docs(readme): 📝 add setup instructions`         |
 | `experiment/*` | `feat` or `refactor`       | `refactor(search): ♻️ spike on vector index`      |

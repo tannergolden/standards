@@ -102,7 +102,7 @@ flowchart LR
   end
 
   Feat[feat/*] --> Dev
-  Bug[bugfix/*] --> Dev
+  Fix[fix/*] --> Dev
   Exp[experiment/*] --> Dev
   Expm --> Dev --> Prev --> Rel
   Hot[hotfix/*] --> Rel

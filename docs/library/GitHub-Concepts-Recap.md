@@ -51,7 +51,7 @@ We follow a linear promotion model where code moves "upwards" from integration t
 flowchart LR
     Exp[Experimental] --> Dev[Development]
     Feature[feat/*] --> Dev
-    Bugfix[bugfix/*] --> Dev
+    Fix[fix/*] --> Dev
     Dev --> Prev[Preview]
     Prev --> Rel[Release]
     Hotfix[hotfix/*] --> Rel

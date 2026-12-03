@@ -39,7 +39,7 @@ Ensures that the title of every Pull Request matches the conventional pattern re
 
 - **Workflow**: `.github/workflows/semantic-pr.yml` (the `title` job)
 - **Pattern**: `type(scope): description` (e.g., `feat(auth): add login support`)
-- **Branch naming**: a companion `branch-name` job in the same workflow enforces `<type>/<topic>` on the PR's source branch (18 accepted prefixes, set by the workflow's `branch-prefixes` input, plus the `agent-prefixes` compatibility list).
+- **Branch naming**: a companion `branch-name` job in the same workflow enforces `<type>/<topic>` on the PR's source branch (18 accepted prefixes, set by the workflow's `branch-prefixes` input, plus the `agent-prefixes` compatibility list). The [branching standard](../Branching-Strategy-&-Workflow.md) names the commit types, `hotfix` and `experiment`; the input's default still accepts `bugfix`, `release`, `deps` and `agent` too, because narrowing a default waits for the next major version.
 - **DCO sign-off**: a companion `dco` job verifies the `Signed-off-by:` trailer mandated by CONTRIBUTING on every human-authored commit. Exemptions are per **commit**, never per PR: bot-authored commits and merge commits pass individually while the job still runs on every PR, so a person's commit on a bot's branch is still checked. The check reads commits through the API and never executes PR code, and it **fails closed**: `gh api` is the primary client with a retrying direct-HTTPS fallback, and if both clients fail the gate fails rather than passing blind.
 - **Impact**: Blocks the "Merge" button if the title, the branch name, or a missing sign-off is non-compliant.
 
