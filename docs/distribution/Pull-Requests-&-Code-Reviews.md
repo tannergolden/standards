@@ -23,7 +23,7 @@ _Small changes. Clear intent. Zero-friction reviews._
 
 We treat every Pull Request as an atomic unit of change. High-quality PRs reduce cycle time, minimize technical debt, and ensure that the `Development` branch remains stable and deployable at all times.
 
-- **Integrate Early**: Target `Development` with small, single-purpose changes.
+- **Integrate Early**: Target `Development` with one goal per pull request, a commit per task.
 - **Automate First**: Let Continuous Integration (CI) handle the mundane checks.
 - **Review with Intent**: Focus on correctness, security, and architectural alignment.
 
@@ -44,17 +44,28 @@ flowchart LR
 
 ---
 
+## 📏 What One Pull Request Holds
+
+**One goal**: what the person asked for, however many tasks it took. People hand an agent, or a colleague, several tasks toward one end, and the pull request follows that end, so a reviewer weighs one change of direction rather than a goal cut into pieces that only make sense together.
+
+- **A commit per task.** Each task toward the goal is its own commit on the branch, so a reviewer can step through the goal one task at a time; the squash merge then lands the goal on `Development` as one commit, titled by the pull request.
+- **Under 2,000 changed lines.** Changed lines are lines added plus lines removed, leaving out lockfiles, generated files and data, which nobody reviews line by line. The [size labeler](automation/Triage-&-Labeling.md) skips the common lockfiles and labels a pull request `size: extra large` at 2,000 or more.
+- **No cap on files.** A rename or a one-line fix across a hundred files is still one small review.
+- **Past 2,000, ask the owner first.** Either the goal splits into stacked pull requests, as [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md) describes, or it stays whole and the description says why.
+
+---
+
 ## ✍️ Author Checklist (Before "Request Review")
 
 Before requesting review, ensure your PR meets the following "these standards" criteria:
 
-| Category      | Requirement                                                  | ✅  |
-| :------------ | :----------------------------------------------------------- | :-: |
-| **Scope**     | Single intent; < 300 LOC; ≤ 10 files.                        |     |
-| **Parity**    | Local checks (`make setup`, `make test`) are green.          |     |
-| **Security**  | No secrets; addresses all scanner alerts.                    |     |
-| **Context**   | Description includes _Impact_, _Validation_, and _Rollback_. |     |
-| **Artifacts** | Screenshots or clips included for all UI changes.            |     |
+| Category      | Requirement                                                                  | ✅  |
+| :------------ | :--------------------------------------------------------------------------- | :-: |
+| **Scope**     | One goal, a commit per task; under 2,000 changed lines, or the owner agreed. |     |
+| **Parity**    | Local checks (`make setup`, `make test`) are green.                          |     |
+| **Security**  | No secrets; addresses all scanner alerts.                                    |     |
+| **Context**   | Description includes _Impact_, _Validation_, and _Rollback_.                 |     |
+| **Artifacts** | Screenshots or clips included for all UI changes.                            |     |
 
 ---
 

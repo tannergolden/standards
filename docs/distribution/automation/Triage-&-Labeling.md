@@ -34,7 +34,7 @@ We rely on automated triage to keep the repository organized without manual toil
 ### 1. Intelligent Pull Request Labeling
 
 - **Area Identification**: Labels are applied based on the directory path of modified files (e.g., `area: backend`, `area: database`).
-- **Workload Estimation**: PRs are quantified by line change counts on the five-step scale from `size: extra small` to `size: extra large`.
+- **Workload Estimation**: PRs are quantified by changed lines, added plus removed, on a five-step scale: `size: extra small` under 10, `size: small` under 50, `size: medium` under 200, `size: large` under 2,000, and `size: extra large` at 2,000 or more, the size a pull request stays under unless the owner agrees ([Pull Requests & Code Reviews](../Pull-Requests-&-Code-Reviews.md#-what-one-pull-request-holds)). Lockfiles do not count.
 - **Conflict Alerts**: Automatically applies `status: conflict` and notifies the author if the branch diverges from the integration line.
 
 ### 2. Issue Triage & Routing

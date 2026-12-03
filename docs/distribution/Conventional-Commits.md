@@ -189,7 +189,7 @@ Not enforced, and encouraged. One emoji after the colon reads well in a long log
 
 ### 🧭 When To Commit, And How Big
 
-- **One intent per commit.** Split feature work from refactors and from formatting.
+- **One task per commit.** A pull request holds one goal, and each task toward it is its own commit. Split feature work from refactors and from formatting.
 - **Green locally first**, so CI does not fail on something your own machine already knew about. The commands are whatever your project's `Makefile` or task runner defines.
 - Prefer several **small commits** over one kitchen-sink commit.
 

@@ -33,7 +33,7 @@ These principles guide every decision we make - from architectural spikes to dai
 
 2. **Ship small, reviewable changes**
    Thin vertical slices get faster feedback and safer deploys.
-   - ✅ **Do:** keep Pull Requests (PRs) focused on a single intent; favor < 300 net Lines of Code (LOC) across ≤ 10 files; write clear titles/descriptions.
+   - ✅ **Do:** keep each Pull Request (PR) to one goal, with a commit per task and under 2,000 changed lines; write clear titles/descriptions.
    - 🚫 **Avoid:** "kitchen-sink" Pull Requests (PRs), drive-by refactors, and mixing formatting with logic changes.
 
 3. **Automate the boring & error-prone**

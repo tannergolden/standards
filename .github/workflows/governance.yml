@@ -250,8 +250,27 @@ jobs:
           m_label: 'size: medium'
           m_max_size: 200
           l_label: 'size: large'
-          l_max_size: 500
+          # One goal per pull request, under 2,000 changed lines unless the
+          # owner agrees: past that is extra large. Lockfiles are machine
+          # written and nobody reviews them line by line, so they do not
+          # count. A bare name matches the root file and `*/name` any copy
+          # below it.
+          l_max_size: 2000
           xl_label: 'size: extra large'
+          files_to_ignore: >-
+            package-lock.json */package-lock.json
+            npm-shrinkwrap.json */npm-shrinkwrap.json
+            yarn.lock */yarn.lock
+            pnpm-lock.yaml */pnpm-lock.yaml
+            bun.lock */bun.lock
+            bun.lockb */bun.lockb
+            Cargo.lock */Cargo.lock
+            poetry.lock */poetry.lock
+            uv.lock */uv.lock
+            Pipfile.lock */Pipfile.lock
+            Gemfile.lock */Gemfile.lock
+            composer.lock */composer.lock
+            go.sum */go.sum
 
       - name: '⚔️ Label Merge Conflicts'
         if: ${{ steps.readable.outputs.readable == 'true' }}

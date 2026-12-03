@@ -160,6 +160,18 @@ git push --force-with-lease
 > [!TIP]
 > Use **Squash Merges** for all PRs into `Development`. This collapses your working history into a single, high-signal commit that follows [Conventional Commits](https://www.conventionalcommits.org).
 
+### 4. Stacking A Branch On Unmerged Work
+
+Branch from `Development` unless the next goal needs code that is still in review. Then branch from that branch, and open the pull request with the parent branch as its base, so it shows only the new goal's commits. Once the parent squash-merges, its commits reach `Development` as one new commit, so move the child onto `Development` before going on:
+
+```bash
+git fetch origin
+git rebase --onto origin/Development <last-parent-commit> <child-branch>
+git push --force-with-lease
+```
+
+`<last-parent-commit>` is the parent branch's last commit, the one the child was built on. Then make sure the child's pull request targets `Development`.
+
 ---
 
 <strong>🚢 Promotion & Tagging</strong>
