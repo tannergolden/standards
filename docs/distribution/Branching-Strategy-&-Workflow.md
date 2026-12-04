@@ -1,6 +1,6 @@
 <!--
 title: '🌿 BRANCHING STRATEGY & WORKFLOW'
-description: 'The quad-tier branching model and the workflow for moving code to production.'
+description: 'The quad-tier branching model, the default branch for each phase of a repository, and the workflow for moving code to production.'
 type: standard
 -->
 
@@ -21,10 +21,26 @@ _Linear integration. Intentional promotion. Zero-downtime philosophy._
 
 ## 🎯 Our Strategic Model
 
-We use a quad-tier long-lived branch architecture to isolate work-in-progress from user-facing environments. This structure follows a lineal promotion path: `Experimental` (the stable base) → `Development` → `Preview` → `Release`. This ensures that each stage of the lifecycle has a dedicated environment for validation. A repository generated from the template starts with `Development` as its default branch; the other three are created from it on Day 0 (see the initialization guide).
+We use a quad-tier long-lived branch architecture to isolate work-in-progress from user-facing environments. This structure follows a lineal promotion path: `Experimental` (the stable base) → `Development` → `Preview` → `Release`. This ensures that each stage of the lifecycle has a dedicated environment for validation. A repository generated from the template starts with `Development`, the template's own default branch; the other three are created from it on Day 0 (see the initialization guide), and `Experimental` is made the default branch.
 
 > [!IMPORTANT]
-> **`Development` is the default branch.** All day-to-day integration must target this branch. Direct pushes to long-lived branches are strictly prohibited.
+> **The default branch follows the repository's phase: `Experimental` until it is ready for its in-development phase, then `Development`, then `Release` once the project is completed, or `Archived` once it is no longer maintained.** All day-to-day integration must target the default branch, so before the in-development phase, read `Experimental` wherever this page names `Development` as the branch to start from, rebase on or open a pull request against. Direct pushes to long-lived branches are strictly prohibited, with two exceptions: `Experimental` once it is no longer the default, and the one last push that creates `Archived`.
+
+<strong>🌿 The Default Branch, Phase By Phase</strong>
+
+| Phase              | When                                                                                       | Default branch | Where changes go                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------ | -------------- | ------------------------------------------------------------------------------------- |
+| **Experimental**   | From Day 0 until the repository is ready for development                                   | `Experimental` | Into `Experimental`; nothing is promoted to `Preview` or `Release` yet                |
+| **In development** | From then until the project is completed or no longer maintained                           | `Development`  | Into `Development`, then up one tier at a time: `Development` → `Preview` → `Release` |
+| **Completed**      | Once the project is complete and needs little maintenance; for good, unless it is archived | `Release`      | The occasional fix, into `Release` through a pull request                             |
+| **Archived**       | Once the repository is no longer maintained, or is deprecated                              | `Archived`     | Nowhere: `Archived` holds the last changes, and every other branch is deleted         |
+
+Each change of default branch is made by hand, in the repository's settings (Settings → General → Default branch). No workflow makes it: [`apply-settings.py`](../../.github/scripts/apply-settings.py) refuses `default_branch`, because the rulesets stand on it, and each move changes which branch the integration ruleset covers, as the Branch Protection notes below explain.
+
+1. **Into development**: open a pull request from `Experimental` into `Development`, so `Development` starts from everything built so far, then make `Development` the default. The default never moves back to `Experimental`.
+2. **Completed**: make `Release` the default. It stays there unless the repository is archived.
+3. **Archived**: push the most up-to-date changes to a new `Archived` branch, one last time; make `Archived` the default; then delete every other branch.
+4. **Opened back up**: an archived repository goes back to `Development`. Create `Development` again from `Archived` and make it the default, then create the other long-lived branches from it, as on Day 0.
 
 ---
 
@@ -32,16 +48,17 @@ We use a quad-tier long-lived branch architecture to isolate work-in-progress fr
 
 <strong>🧱 Branch Types (what they're for)</strong>
 
-| Branch                      | Purpose                                 | Who writes                                    | How it changes                                                       | Deploy target       |
-| --------------------------- | --------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------- |
-| **`Experimental`**          | Stable base                             | Anyone with write access, force-push included | Integration from upstream or core architecture shifts                | Sandbox             |
-| **`Development`** (Default) | High-velocity integration line          | Nobody directly (via PR only)                 | **Promoted** from `Experimental`; Merges topic branches              | Default environment |
-| **`Preview`**               | Staging for validation and UAT          | Nobody directly (via PR only)                 | **Promoted** from `Development`; critical fix PRs allowed            | Preview environment |
-| **`Release`**               | Production line; tagged versions        | Nobody directly (via PR only)                 | **Promoted** from `Preview`; emergency hotfix PRs allowed            | Production          |
-| `feat/*`                    | New work (feature flags encouraged)     | Authors of the feature                        | Rebase/merge with `Development` until ready; then PR → `Development` | None                |
-| `fix/*`                     | Fixes for issues discovered pre-release | Authors of the fix                            | PR → `Development` (or `Preview` if needed)                          | None                |
-| `hotfix/*`                  | Emergency production fixes              | Release managers + owners                     | PR → `Release` (then back-merge)                                     | Production          |
-| `experiment/*`              | Prototypes/spikes                       | Authors                                       | PR → `Development` (guarded behind flags)                            | None                |
+| Branch                                           | Purpose                                                                       | Who writes                                                                         | How it changes                                                                                            | Deploy target       |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------- |
+| **`Experimental`** (Default while experimental)  | Where work lands until the in-development phase; then the stable base         | Via PR while it is the default; then anyone with write access, force-push included | Merges topic branches while it is the default; then integration from upstream or core architecture shifts | Sandbox             |
+| **`Development`** (Default while in development) | High-velocity integration line                                                | Nobody directly (via PR only)                                                      | **Promoted** from `Experimental`; Merges topic branches                                                   | Default environment |
+| **`Preview`**                                    | Staging for validation and UAT                                                | Nobody directly (via PR only)                                                      | **Promoted** from `Development`; critical fix PRs allowed                                                 | Preview environment |
+| **`Release`** (Default once completed)           | Production line; tagged versions                                              | Nobody directly (via PR only)                                                      | **Promoted** from `Preview`; emergency hotfix PRs allowed, and every fix once completed                   | Production          |
+| **`Archived`** (Default once archived)           | The last state of a repository no longer maintained; the only branch it keeps | The owner, once: the last push before it becomes the default                       | Created from the most up-to-date changes when the repository is archived                                  | None                |
+| `feat/*`                                         | New work (feature flags encouraged)                                           | Authors of the feature                                                             | Rebase/merge with `Development` until ready; then PR → `Development`                                      | None                |
+| `fix/*`                                          | Fixes for issues discovered pre-release                                       | Authors of the fix                                                                 | PR → `Development` (or `Preview` if needed)                                                               | None                |
+| `hotfix/*`                                       | Emergency production fixes                                                    | Release managers + owners                                                          | PR → `Release` (then back-merge)                                                                          | Production          |
+| `experiment/*`                                   | Prototypes/spikes                                                             | Authors                                                                            | PR → `Development` (guarded behind flags)                                                                 | None                |
 
 ---
 
@@ -53,9 +70,9 @@ We use a quad-tier long-lived branch architecture to isolate work-in-progress fr
   `hotfix/<topic>` for an emergency fix to `Release` and `experiment/<topic>`
   for a spike. The topic is a few words in kebab-case. A prefix states what the
   work **is**, which is why no tool or vendor name belongs in the list.
-- Every branch but the four long-lived ones follows it, a person's and an
-  agent's alike. `Experimental`, `Development`, `Preview` and `Release` keep
-  their names.
+- Every branch but the long-lived ones follows it, a person's and an agent's
+  alike. `Experimental`, `Development`, `Preview` and `Release` keep their
+  names, and so does `Archived`, the one branch an archived repository keeps.
 - One goal per branch: the branch, and the pull request it becomes, holds one
   goal with a commit per task, as
   [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md#-what-one-pull-request-holds)
@@ -73,19 +90,21 @@ We use a quad-tier long-lived branch architecture to isolate work-in-progress fr
 
 <strong>🧭 Allowed Flows (what can merge where)</strong>
 
-| From           | To            | Allowed? | Notes                                         |
-| -------------- | ------------- | :------: | --------------------------------------------- |
-| `feat/*`       | `Development` |    ✅    | Primary path for new work (via PR)            |
-| `fix/*`        | `Development` |    ✅    | Usual fix path (via PR)                       |
-| `fix/*`        | `Preview`     |    ⚠️    | Only if needed to unblock a release candidate |
-| `experiment/*` | `Development` |    ✅    | Keep behind feature flags                     |
-| `Experimental` | `Development` |    ✅    | **Promotion** / Base sync via PR              |
-| `Development`  | `Preview`     |    ✅    | **Promotion** via PR after checks             |
-| `Preview`      | `Release`     |    ✅    | **Promotion** with approval; tag after        |
-| `hotfix/*`     | `Release`     |    ✅    | Emergency only; back-merge required           |
-| `Release`      | `Preview`     |    🔁    | Optional back-merge if diverged               |
-| `Release`      | `Development` |    🔁    | **Required** after hotfix or tag              |
-| `Preview`      | `Development` |    🔁    | Back-merge after release as needed            |
+| From           | To             | Allowed? | Notes                                                          |
+| -------------- | -------------- | :------: | -------------------------------------------------------------- |
+| `<type>/*`     | `Experimental` |    ✅    | Any topic branch, while `Experimental` is the default (via PR) |
+| `feat/*`       | `Development`  |    ✅    | Primary path for new work (via PR)                             |
+| `fix/*`        | `Development`  |    ✅    | Usual fix path (via PR)                                        |
+| `fix/*`        | `Preview`      |    ⚠️    | Only if needed to unblock a release candidate                  |
+| `experiment/*` | `Development`  |    ✅    | Keep behind feature flags                                      |
+| `Experimental` | `Development`  |    ✅    | **Promotion** / Base sync via PR                               |
+| `Development`  | `Preview`      |    ✅    | **Promotion** via PR after checks                              |
+| `Preview`      | `Release`      |    ✅    | **Promotion** with approval; tag after                         |
+| `hotfix/*`     | `Release`      |    ✅    | Emergency only; back-merge required                            |
+| `fix/*`        | `Release`      |    ✅    | Once the repository is completed: its fixes (via PR)           |
+| `Release`      | `Preview`      |    🔁    | Optional back-merge if diverged                                |
+| `Release`      | `Development`  |    🔁    | **Required** after hotfix or tag                               |
+| `Preview`      | `Development`  |    🔁    | Back-merge after release as needed                             |
 
 Legend: ✅ allowed • ⚠️ restricted • 🔁 back-merge
 
@@ -117,6 +136,8 @@ flowchart LR
     Rel -- "Back-merge" --> Dev
 ```
 
+The diagram shows a repository in development. Before that phase, topic branches open their pull requests against `Experimental`.
+
 ---
 
 <strong>✅ Branch Protection (the shipped ruleset)</strong>
@@ -133,6 +154,9 @@ flowchart LR
 > **Force-push is open on `Experimental` and owner-only on `Development`.** `Preview` and `Release` are force-push-immutable for everyone. `Experimental` has a ruleset of its own that blocks only its deletion, so anyone with write access can push to it directly or force-push it, and nothing there waits on a check; its work reaches `Development` only through a pull request that every check gates. On `Development` force-push is blocked for everyone **except the repository owner** (the integration ruleset grants the Repository-admin role a full ruleset bypass - which, among other things, permits the force-push), which is what lets the owner normalize the generation root commit at Day 0. See [Branch Protection](../operations/Branch-Protection.md) for the shipped rulesets.
 
 > [!NOTE]
+> **The integration ruleset follows the default branch.** It targets `~DEFAULT_BRANCH` as well as `Development`, so whichever branch is the default takes changes only through pull requests that pass the required checks. While `Experimental` is the default, that holds it too, and only the repository owner can push to it directly or force-push it; once `Development` is the default, `Experimental` is held by its own ruleset alone, as the table shows. `Archived` is held the same way once it is the default, which is why its last changes are pushed before the switch. Archiving also has to clear a ruleset: `protect-promotion-branches.json` lets no one delete `Preview` or `Release`, the owner included, so the owner removes that ruleset before deleting them, and applies it again if the repository opens back up.
+
+> [!NOTE]
 > **Why 0 reviews ship**: solo maintainers and automation PRs (dependency bumps, the formatting sweep) must never deadlock - CI still gates every merge. **Recommended hardening as the team grows**: raise required reviews to ≥1 (code owners for risky changes on `Preview`, release-manager approval on `Release`), require branches to be up to date with the base, and enable signed commits.
 
 > [!TIP]
@@ -141,6 +165,8 @@ flowchart LR
 ---
 
 <strong>🚦 Everyday Developer Flow</strong>
+
+Until the in-development phase, use `Experimental` wherever these steps say `Development`. Once the repository is completed, a fix branches from `Release` and targets it.
 
 ### 1. The Starting Line
 
@@ -179,6 +205,8 @@ git push --force-with-lease
 ---
 
 <strong>🚢 Promotion & Tagging</strong>
+
+Promotion runs while the repository is in development, and changes move up one tier at a time:
 
 1. **Promotion**: Move `Development` → `Preview` via PR.
 2. **Validation**: Perform QA and E2E checks on the Preview URL.
@@ -219,7 +247,7 @@ git push --force-with-lease
 
 ### Opening a Pull Request
 
-Open a Pull Request targeting `Development`. Ensure the description links to relevant issues and clearly states the risk profile.
+Open a Pull Request targeting the default branch: `Experimental` before the in-development phase, `Development` while the repository is in development, and `Release` once it is completed. Ensure the description links to relevant issues and clearly states the risk profile.
 
 ---
 
@@ -235,8 +263,8 @@ Open a Pull Request targeting `Development`. Ensure the description links to rel
 
 <strong>❓ Frequently Asked Questions (FAQ)</strong>
 
-- **Why is `Development` the default branch?**
-  Safer integration and simpler PR targeting; promotions make `Release` stable and auditable.
+- **Why does the default branch move during a repository's life?**
+  The default is where pull requests land, so it follows the phase. Before the in-development phase nothing is ready to promote, so work stays on `Experimental`. In development, `Development` gives safer integration and simpler PR targeting, while promotions make `Release` stable and auditable. A completed project's few fixes go straight to `Release`, and an archived one keeps only `Archived`.
 
 - **When can I merge to `Preview` directly?**
   Rarely - only critical fixes to unblock a release candidate.
