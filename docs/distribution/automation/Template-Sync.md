@@ -1,6 +1,6 @@
 <!--
 title: '🔄 TEMPLATE SYNC'
-description: 'How a repository generated from a template takes its later fixes when its owner runs the sync: what syncs, how an owner opts out, how conflicts are kept, and what it never does.'
+description: 'How a repository generated from a template is offered its later fixes each week, and takes them when its owner merges: what syncs, how an owner opts out, how conflicts are kept, and what it never does.'
 type: guide
 -->
 
@@ -27,10 +27,11 @@ carries those fixes into a generated repository as **one evolving pull request**
 whatever the owner has changed, and only for the paths the owner leaves it.
 
 > [!IMPORTANT]
-> **It runs only when the owner runs it.** The stub has no schedule: the sync starts when somebody
-> dispatches **🔄 Template Sync** from the Actions tab, and at no other time. A repository whose
-> owner never does is never offered a change, let alone given one - the template's fixes wait,
-> released and tagged, until they are wanted.
+> **It proposes on its own; only the owner merges.** The stub runs once a week, on Mondays, and
+> whenever somebody dispatches **🔄 Template Sync** from the Actions tab. A run only opens or updates
+> one pull request, so a released fix is offered without anyone having to remember it, and lands only
+> when the owner merges it, or when the stub opts into `automerge`. Delete the stub's `schedule:`
+> lines and it syncs only when asked.
 
 Four pieces make it up, and each has exactly one author:
 
@@ -48,8 +49,8 @@ reaches every repository pinned to `@v1` on its next run.
 
 ## 🔁 One Sync, Step By Step
 
-1. You dispatch **🔄 Template Sync** from the Actions tab, and the stub calls the reusable workflow.
-   Nothing else starts it. Nothing runs before initialisation has finished either: a repository
+1. The weekly schedule, or your dispatch of **🔄 Template Sync** from the Actions tab, starts the
+   stub, which calls the reusable workflow. Nothing else starts a sync. Nothing runs before initialisation has finished either: a repository
    still carrying `.github/TEMPLATE_INIT` is left alone.
 2. The template is fetched at the major it follows - `v1` by default - as a bare clone outside your
    working tree, so nothing of it can be committed by accident. The sync is worked out on the branch
@@ -392,8 +393,8 @@ contract was written out as. A template derived from another syncs this way, thr
 The golden path template, the one named `path`, follows no template itself. A repository generated
 from it can be made a template of its own - a vault, a kit, a service skeleton - and still take
 the golden path template's fixes. It runs both jobs: its `check`
-keeps its own list whole, since that list is the one its own generated repositories read, and a
-dispatch of **🔄 Template Sync** syncs it from the template it came from, as a mapped sync.
+keeps its own list whole, since that list is the one its own generated repositories read, and the
+weekly schedule or a dispatch of **🔄 Template Sync** syncs it from the template it came from, as a mapped sync.
 
 - **Its derivation is a mapping**, kept in `.github/template-derive.json` in the format above, with
   `.github/template-derive.lock` as its lock and `.github/template-sync` as its own list. It
@@ -484,7 +485,7 @@ dispatch of **🔄 Template Sync** syncs it from the template it came from, as a
 
 <div align="center">
 
-**One copy at the start. Every fix after it, when you want it. Nothing you did not choose.**
+**One copy at the start. Every fix after it, offered weekly. Nothing lands you did not merge.**
 
 [↑ Back to Top](#top)
 

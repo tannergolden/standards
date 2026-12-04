@@ -34,10 +34,10 @@ class TestTheReusableWorkflow:
         jobs = self.jobs()
         assert jobs["check"]["if"].replace(" ", "") == "${{github.event.repository.is_template}}"
         # Outside a template, always; in a template derived from another, on a
-        # dispatch alone; in the golden path template, never.
+        # dispatch or the weekly schedule; in the golden path template, never.
         assert jobs["sync"]["if"].replace(" ", "") == (
-            "${{!github.event.repository.is_template||(github.event_name=='workflow_dispatch'&&"
-            "github.event.repository.name!='path')}}")
+            "${{!github.event.repository.is_template||((github.event_name=='workflow_dispatch'||"
+            "github.event_name=='schedule')&&github.event.repository.name!='path')}}")
 
     def test_the_run_and_the_waiting_issue_both_follow_the_derivation(self):
         steps = self.jobs()["sync"]["steps"]
@@ -66,15 +66,18 @@ class TestTheReusableWorkflow:
                     union[scope] = level
         assert ceiling == union
 
-    def test_the_stub_syncs_only_when_the_owner_asks_and_checks_on_every_change(self):
+    def test_the_stub_offers_a_sync_weekly_or_when_asked_and_checks_on_every_change(self):
         header = (ROOT / WORKFLOW).read_text(encoding="utf-8").split("\n---\n", 1)[0]
         guard = re.search(r"^#\s+if: (.+)$", header, re.M).group(1)
         assert "github.event.repository.is_template && (github.event_name != 'push'" in guard
-        assert "!github.event.repository.is_template && github.event_name == 'workflow_dispatch'" in guard
-        # Nobody is ever synced without asking: no schedule, and no event but
-        # a manual run reaches the sync job in a generated repository.
-        assert "schedule" not in guard
-        assert not re.search(r"^#\s+schedule:", header, re.M)
+        # In a generated repository only a manual run or the weekly schedule
+        # reaches the sync job; a push or a pull request never does.
+        assert ("!github.event.repository.is_template && (github.event_name == 'workflow_dispatch'"
+                " || github.event_name == 'schedule')") in guard
+        assert re.search(r"^#\s+schedule:\n#\s+- cron: '[^']+'$", header, re.M)
+        # A sync only ever proposes: merging stays the owner's, unless the
+        # stub opts into automerge, which it does not by default.
+        assert "automerge" not in guard
 
     def test_no_run_block_interpolates_an_expression(self):
         """Every value reaches the shell through env, never pasted into it."""
@@ -124,7 +127,10 @@ class TestTheReusableWorkflow:
     def test_a_push_never_takes_the_place_of_a_sync_waiting_its_turn(self):
         header = (ROOT / WORKFLOW).read_text(encoding="utf-8").split("\n---\n", 1)[0]
         group = re.search(r"^#\s+group: (.+)$", header, re.M).group(1)
-        assert group == "${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}"
+        # The weekly and the manual sync share one queue, so two never race on
+        # the sync branch; every other event keeps a queue of its own.
+        assert group == ("${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule'"
+                         " && 'workflow_dispatch' || github.event_name }}")
 
 
 class TestResolvingTheTemplate:

@@ -73,18 +73,18 @@ labels, settings and rulesets through the API and never touches your tree. See
 
 ### Operations
 
-| Workflow                   | Does                                                                                                                                                    |
-| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `governance.yml`           | Welcomes newcomers, labels pull requests, ages out and locks threads, syncs labels                                                                      |
-| `auto-format.yml`          | Repairs formatting drift as a pull request. Any formatter                                                                                               |
-| `auto-index.yml`           | Regenerates every machined index, folder logs included, as a pull request                                                                               |
-| `issue-ops.yml`            | `/assign`, `/unassign`, `/label` slash commands                                                                                                         |
-| `ci-failure-alert.yml`     | Opens an issue when a watched workflow fails, closes it on recovery                                                                                     |
-| `dependabot-automerge.yml` | Approves and queues patch and minor updates. Majors need a human                                                                                        |
-| `apply-standards.yml`      | Writes the label taxonomy and, opt-in, every repository setting with a standard value and the rulesets; a dry run with `fail-on-drift` is a drift check |
-| `init-template.yml`        | Claims a generated repository for its new owner, once, then goes inert                                                                                  |
-| `standards-version.yml`    | Opens one issue when a newer major exists. Never edits a pin                                                                                            |
-| `template-sync.yml`        | Brings a generated repository up to date with its template as one pull request, only when its owner runs it; checks the list in a template              |
+| Workflow                   | Does                                                                                                                                                          |
+| :------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `governance.yml`           | Welcomes newcomers, labels pull requests, ages out and locks threads, syncs labels                                                                            |
+| `auto-format.yml`          | Repairs formatting drift as a pull request. Any formatter                                                                                                     |
+| `auto-index.yml`           | Regenerates every machined index, folder logs included, as a pull request                                                                                     |
+| `issue-ops.yml`            | `/assign`, `/unassign`, `/label` slash commands                                                                                                               |
+| `ci-failure-alert.yml`     | Opens an issue when a watched workflow fails, closes it on recovery                                                                                           |
+| `dependabot-automerge.yml` | Approves and queues patch and minor updates. Majors need a human                                                                                              |
+| `apply-standards.yml`      | Writes the label taxonomy and, opt-in, every repository setting with a standard value and the rulesets; a dry run with `fail-on-drift` is a drift check       |
+| `init-template.yml`        | Claims a generated repository for its new owner, once, then goes inert                                                                                        |
+| `standards-version.yml`    | Opens one issue when a newer major exists. Never edits a pin                                                                                                  |
+| `template-sync.yml`        | Offers a generated repository its template's latest release as one pull request, weekly and on dispatch; only its owner merges. Checks the list in a template |
 
 ### Pruning and release
 

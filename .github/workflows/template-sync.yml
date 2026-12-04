@@ -3,8 +3,8 @@
 # 🔄 Template Sync
 #
 # Purpose: brings a repository generated from a template up to date with it,
-# as one evolving pull request, whenever its owner runs it - and keeps the
-# template itself honest about what it ships.
+# as one evolving pull request, each week and whenever its owner runs it -
+# and keeps the template itself honest about what it ships.
 #
 # "Use this template" hands over a copy and forgets it. Every fix the
 # template gets afterwards - a stub, a repository script, a seeded document -
@@ -26,10 +26,12 @@
 # redrawing it, so the list stays the one its own generated repositories
 # read. The golden path template itself syncs from nothing here.
 #
-# ⚠️ A SYNC RUNS ONLY WHEN THE OWNER ASKS FOR ONE. The stub gives the sync job
-# `workflow_dispatch` and nothing else - no schedule - so a repository whose
-# owner never runs it is never offered a change, let alone given one. The
-# template's fixes wait, released and tagged, until somebody wants them.
+# ⚠️ A SYNC PROPOSES; ONLY THE OWNER MERGES. The stub gives the sync job a
+# dispatch and a weekly schedule, so a released fix is offered without anyone
+# having to remember to ask for it. Either way a run only opens or updates one
+# pull request: nothing lands until the owner merges it, unless the stub opts
+# into `automerge`. A stub whose `schedule:` is deleted syncs only when asked,
+# as every stub did before; push and pull_request never reach the sync job.
 #
 # ⚠️ A BOT_ACCESS_TOKEN IS WHAT LETS IT UPDATE WORKFLOWS. The default
 # GITHUB_TOKEN cannot push anything under .github/workflows/, and the stubs
@@ -50,14 +52,16 @@
 #   on:
 #     push:
 #     pull_request:
+#     schedule:
+#       - cron: '0 11 * * 1'
 #     workflow_dispatch:
 #   concurrency:
-#     group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+#     group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'workflow_dispatch' || github.event_name }}
 #     cancel-in-progress: false
 #   permissions: {}
 #   jobs:
 #     sync:
-#       if: ${{ (github.event.repository.is_template && (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)) || (!github.event.repository.is_template && github.event_name == 'workflow_dispatch') }}
+#       if: ${{ (github.event.repository.is_template && (github.event_name != 'push' || github.ref_name == github.event.repository.default_branch)) || (!github.event.repository.is_template && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')) }}
 #       permissions:
 #         contents: write # push the sync branch (PR-only flow)
 #         issues: write # keep the waiting-files issue current
@@ -134,11 +138,11 @@ jobs:
 
   sync:
     name: '🔄 Sync With The Template'
-    # A generated repository, on the dispatch its stub runs for. A template
-    # derived from another, on a dispatch too: its stub runs on every push
-    # for the check above, and a push must never sync it. Never the golden
-    # path template, which follows nothing here.
-    if: ${{ !github.event.repository.is_template || (github.event_name == 'workflow_dispatch' && github.event.repository.name != 'path') }}
+    # A generated repository, on the dispatch or the weekly schedule its stub
+    # runs for. A template derived from another, on those two as well: its
+    # stub runs on every push for the check above, and a push must never sync
+    # it. Never the golden path template, which follows nothing here.
+    if: ${{ !github.event.repository.is_template || ((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && github.event.repository.name != 'path') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
