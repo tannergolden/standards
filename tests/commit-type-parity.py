@@ -24,9 +24,27 @@ the script was written to prevent, in the copy it did not read.
 
 from __future__ import annotations
 
+import pytest
 from conftest import ROOT, load_script
 
 parity = load_script(".github/scripts/check-type-parity.py")
+
+CANON = "feat,fix,docs,style,refactor,perf,test,build,ci,chore,revert,security".split(",")
+PATH_HOOK = "tannergolden/path:.github/scripts/hooks/commit-msg"
+
+
+def hook_with(types):
+    """The golden path hook's TYPES line, as the hook writes it."""
+    return "#!/usr/bin/env python3\nimport re\n\nTYPES = (" + ", ".join(f"'{t}'" for t in types) + ")\n"
+
+
+@pytest.fixture(autouse=True)
+def local_path_hook(tmp_path, monkeypatch):
+    """Every case reads a local copy of path's hook, never the network."""
+    hook = tmp_path / "commit-msg"
+    hook.write_text(hook_with(CANON), encoding="utf-8")
+    monkeypatch.setenv("TYPE_PARITY_PATH_HOOK", str(hook))
+    return hook
 
 EXPECTED_SOURCES = {
     ".github/scripts/commit-check.py",
@@ -100,6 +118,37 @@ class TestTheTitleGateIsCovered:
             "parity passed with `deps` in the commit gate but not the title gate"
         )
         assert "deps" in capsys.readouterr().out
+
+
+class TestThePathHookIsCompared:
+    """The sixth copy lives in tannergolden/path, outside this repository."""
+
+    def test_the_golden_path_hook_is_read(self):
+        assert set(parity.REMOTE_SOURCES) == {PATH_HOOK}
+        url, override, _, _ = parity.REMOTE_SOURCES[PATH_HOOK]
+        assert url.startswith("https://raw.githubusercontent.com/tannergolden/path/")
+        assert url.endswith("/.github/scripts/hooks/commit-msg")
+        assert override == "TYPE_PARITY_PATH_HOOK"
+
+    def test_a_type_missing_from_the_hook_is_caught(self, local_path_hook, capsys):
+        local_path_hook.write_text(hook_with(CANON[:-1]), encoding="utf-8")
+        assert parity.main() == 1
+        out = capsys.readouterr().out
+        assert f"{PATH_HOOK} is missing: security" in out
+
+    def test_an_unreadable_hook_fails_closed(self, tmp_path, monkeypatch, capsys):
+        monkeypatch.setenv("TYPE_PARITY_PATH_HOOK", str(tmp_path / "absent"))
+        assert parity.main() == 1
+        assert "could not be read" in capsys.readouterr().out
+
+    def test_the_pattern_matches_the_hook_as_path_writes_it(self, local_path_hook):
+        local_path_hook.write_text(
+            "import sys\n\nTYPES = ('feat', 'fix', 'docs', 'style', 'refactor', 'perf', 'test', 'build',\n"
+            "         'ci', 'chore', 'revert', 'security')\nMAX_HEADER = 100\n",
+            encoding="utf-8",
+        )
+        url, override, pattern, parse = parity.REMOTE_SOURCES[PATH_HOOK]
+        assert parity.read_remote(PATH_HOOK, url, override, pattern, parse) == CANON
 
 
 def load_script_from(root, rel):
