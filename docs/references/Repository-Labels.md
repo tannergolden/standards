@@ -209,7 +209,7 @@ _71 labels._ The registry is [`data/labels.yml`](../../data/labels.yml).
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

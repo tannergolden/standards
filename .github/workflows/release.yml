@@ -218,6 +218,17 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "Every referenced action exists at this commit."
 
+      # Every repository links to these standards' documents at blob/v1/,
+      # so a document and its gate move together, on a release. A document
+      # the last release of this major published has to keep resolving once
+      # the major tag moves, and the link checker skips blob links, so this
+      # is the one check that would notice a rename or a deletion.
+      - name: '📄 Verify Published Documents Stay'
+        if: ${{ github.repository == 'tannergolden/standards' }}
+        env:
+          VERSION: ${{ inputs.version }}
+        run: python3 .github/scripts/check-documents-stay.py "$VERSION"
+
       # The same promise for what these standards call from other
       # repositories, such as the environment's toolchain action: each has
       # to exist at the ref it is called at, or every consumer's checks that

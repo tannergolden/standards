@@ -354,7 +354,7 @@ jobs:
             {
               echo "#### 💡 Linting Tips"
               echo "- Run \`make lint-fix\` locally to resolve many issues automatically."
-              echo "- The style standards: https://github.com/tannergolden/standards/tree/Development/docs/technical/interface"
+              echo "- The style standards: https://github.com/tannergolden/standards/tree/v1/docs/technical/interface"
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
@@ -362,7 +362,7 @@ jobs:
             {
               echo "#### 📝 Docs & Governance Tips"
               echo "- Run \`make lint-docs\` locally; the output names each violating file and rule."
-              echo "- The style spec: https://github.com/tannergolden/standards/blob/Development/docs/technical/interface/Document-Styling-&-Formatting.md"
+              echo "- The style spec: https://github.com/tannergolden/standards/blob/v1/docs/technical/interface/Document-Styling-&-Formatting.md"
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 

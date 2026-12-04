@@ -52,6 +52,7 @@ _Every script, every shell block._
 | [`doc-index-gate.py`](doc-index-gate.py)                                           | A check that inspected zero files must not report success.                                    |
 | [`documentation-inventories.py`](documentation-inventories.py)                     | An inventory that claims to be complete must be complete.                                     |
 | [`documented-commands-exist.py`](documented-commands-exist.py)                     | Every `make` command a script here tells someone to run must exist.                           |
+| [`documents-stay.py`](documents-stay.py)                                           | Cut Release must refuse to drop a document the last release published.                        |
 | [`draft-prune-scope.py`](draft-prune-scope.py)                                     | The draft prune must only delete drafts this workflow created.                                |
 | [`footer-licence-link.py`](footer-licence-link.py)                                 | Every footer links to the licence file and names no licence.                                  |
 | [`frontmatter-check.py`](frontmatter-check.py)                                     | Every document says what it is before it is opened.                                           |
