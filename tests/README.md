@@ -45,6 +45,7 @@ _Every script, every shell block._
 | [`commit-identity.py`](commit-identity.py)                                         | Who a commit is by: never an AI, and signed off by its author.                                |
 | [`commit-rule-parity.py`](commit-rule-parity.py)                                   | The local commitlint config must reject what the CI gate rejects.                             |
 | [`commit-type-parity.py`](commit-type-parity.py)                                   | The Conventional Commit type list is encoded five times, not three.                           |
+| [`config-parity.py`](config-parity.py)                                             | The root editor and markdownlint configs match the golden path template's.                    |
 | [`conftest.py`](conftest.py)                                                       | Shared fixtures for the standards test suite.                                                 |
 | [`container-tagging.py`](container-tagging.py)                                     | `latest` must never follow a prerelease, whatever fired the run.                              |
 | [`dco-truncation.py`](dco-truncation.py)                                           | A required gate must not pass because it only saw part of the evidence.                       |
