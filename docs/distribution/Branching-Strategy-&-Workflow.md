@@ -32,16 +32,16 @@ We use a quad-tier long-lived branch architecture to isolate work-in-progress fr
 
 <strong>🧱 Branch Types (what they're for)</strong>
 
-| Branch                      | Purpose                                 | Who writes                    | How it changes                                                       | Deploy target       |
-| --------------------------- | --------------------------------------- | ----------------------------- | -------------------------------------------------------------------- | ------------------- |
-| **`Experimental`**          | Stable base                             | Nobody directly (via PR only) | Integration from upstream or core architecture shifts                | Sandbox             |
-| **`Development`** (Default) | High-velocity integration line          | Nobody directly (via PR only) | **Promoted** from `Experimental`; Merges topic branches              | Default environment |
-| **`Preview`**               | Staging for validation and UAT          | Nobody directly (via PR only) | **Promoted** from `Development`; critical fix PRs allowed            | Preview environment |
-| **`Release`**               | Production line; tagged versions        | Nobody directly (via PR only) | **Promoted** from `Preview`; emergency hotfix PRs allowed            | Production          |
-| `feat/*`                    | New work (feature flags encouraged)     | Authors of the feature        | Rebase/merge with `Development` until ready; then PR → `Development` | None                |
-| `fix/*`                     | Fixes for issues discovered pre-release | Authors of the fix            | PR → `Development` (or `Preview` if needed)                          | None                |
-| `hotfix/*`                  | Emergency production fixes              | Release managers + owners     | PR → `Release` (then back-merge)                                     | Production          |
-| `experiment/*`              | Prototypes/spikes                       | Authors                       | PR → `Development` (guarded behind flags)                            | None                |
+| Branch                      | Purpose                                 | Who writes                                    | How it changes                                                       | Deploy target       |
+| --------------------------- | --------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------- | ------------------- |
+| **`Experimental`**          | Stable base                             | Anyone with write access, force-push included | Integration from upstream or core architecture shifts                | Sandbox             |
+| **`Development`** (Default) | High-velocity integration line          | Nobody directly (via PR only)                 | **Promoted** from `Experimental`; Merges topic branches              | Default environment |
+| **`Preview`**               | Staging for validation and UAT          | Nobody directly (via PR only)                 | **Promoted** from `Development`; critical fix PRs allowed            | Preview environment |
+| **`Release`**               | Production line; tagged versions        | Nobody directly (via PR only)                 | **Promoted** from `Preview`; emergency hotfix PRs allowed            | Production          |
+| `feat/*`                    | New work (feature flags encouraged)     | Authors of the feature                        | Rebase/merge with `Development` until ready; then PR → `Development` | None                |
+| `fix/*`                     | Fixes for issues discovered pre-release | Authors of the fix                            | PR → `Development` (or `Preview` if needed)                          | None                |
+| `hotfix/*`                  | Emergency production fixes              | Release managers + owners                     | PR → `Release` (then back-merge)                                     | Production          |
+| `experiment/*`              | Prototypes/spikes                       | Authors                                       | PR → `Development` (guarded behind flags)                            | None                |
 
 ---
 
@@ -121,16 +121,16 @@ flowchart LR
 
 <strong>✅ Branch Protection (the shipped ruleset)</strong>
 
-| Rule                                                | Experimental | Development |  Preview  |  Release  |
-| --------------------------------------------------- | :----------: | :---------: | :-------: | :-------: |
-| Require PR before merge (squash-only)               |      ✅      |     ✅      |    ✅     |    ✅     |
-| Required checks (build, dependencies, secrets, DCO) |      ✅      |     ✅      |    ✅     |    ✅     |
-| Restrict pushes (no direct push, no deletion)       |      ✅      |     ✅      |    ✅     |    ✅     |
-| Restrict force-push (see note)                      |  owner-only  | owner-only  |    ✅     |    ✅     |
-| Required reviews                                    |  0 shipped   |  0 shipped  | 0 shipped | 0 shipped |
+| Rule                                                | Experimental  | Development |  Preview  |  Release  |
+| --------------------------------------------------- | :-----------: | :---------: | :-------: | :-------: |
+| Require PR before merge (squash-only)               |      ❌       |     ✅      |    ✅     |    ✅     |
+| Required checks (build, dependencies, secrets, DCO) |      ❌       |     ✅      |    ✅     |    ✅     |
+| Restrict pushes (no direct push, no deletion)       | deletion only |     ✅      |    ✅     |    ✅     |
+| Restrict force-push (see note)                      |  open to all  | owner-only  |    ✅     |    ✅     |
+| Required reviews                                    |      n/a      |  0 shipped  | 0 shipped | 0 shipped |
 
 > [!NOTE]
-> **Force-push is owner-only on the integration line.** `Preview` and `Release` are force-push-immutable for everyone. On `Development` and `Experimental` force-push is blocked for everyone **except the repository owner** (the integration ruleset grants the Repository-admin role a full ruleset bypass - which, among other things, permits the force-push), which is what lets the owner normalize the generation root commit at Day 0. See [Branch Protection](../operations/Branch-Protection.md) for the two shipped rulesets.
+> **Force-push is open on `Experimental` and owner-only on `Development`.** `Preview` and `Release` are force-push-immutable for everyone. `Experimental` has a ruleset of its own that blocks only its deletion, so anyone with write access can push to it directly or force-push it, and nothing there waits on a check; its work reaches `Development` only through a pull request that every check gates. On `Development` force-push is blocked for everyone **except the repository owner** (the integration ruleset grants the Repository-admin role a full ruleset bypass - which, among other things, permits the force-push), which is what lets the owner normalize the generation root commit at Day 0. See [Branch Protection](../operations/Branch-Protection.md) for the shipped rulesets.
 
 > [!NOTE]
 > **Why 0 reviews ship**: solo maintainers and automation PRs (dependency bumps, the formatting sweep) must never deadlock - CI still gates every merge. **Recommended hardening as the team grows**: raise required reviews to ≥1 (code owners for risky changes on `Preview`, release-manager approval on `Release`), require branches to be up to date with the base, and enable signed commits.

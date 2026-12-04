@@ -32,7 +32,8 @@ labeler action at run time, so they are configuration, not state.
 
 | File                                         | Applied to                                                                                                                                                       |
 | :------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rulesets/protect-integration-branches.json` | Your default branch, plus `Experimental`/`Development`                                                                                                           |
+| `rulesets/protect-experimental-branch.json`  | `Experimental`, kept from deletion alone: anyone with write access may push to it or force-push it                                                               |
+| `rulesets/protect-integration-branches.json` | Your default branch, plus `Development`                                                                                                                          |
 | `rulesets/protect-promotion-branches.json`   | `Preview` and `Release`                                                                                                                                          |
 | `rulesets/protect-release-tags.json`         | Full version tags: never moved while they exist, pruned when superseded                                                                                          |
 | `labels.yml`                                 | The label taxonomy, create-or-update, never pruning                                                                                                              |

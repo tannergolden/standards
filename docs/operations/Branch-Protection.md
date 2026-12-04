@@ -20,17 +20,18 @@ _PR-only merges. Linear history. Restricted pushes._
 ---
 
 > [!TIP]
-> **Branch protection is code.** The rules below ship as **three** importable rulesets in
+> **Branch protection is code.** The rules below ship as **four** importable rulesets in
 > [`data/rulesets/`](../../data/rulesets/) and are applied through the GitHub API by
 > `apply-standards.yml`, matched by name so an existing ruleset is updated rather than
 > duplicated.
 >
-> - **`protect-integration-branches.json`** covers `Experimental` and `Development` (the working lines). Force-push is blocked for everyone **except the repository owner** (the Repository-admin role is a ruleset bypass actor), so the owner can rewrite history on those two branches - most notably to normalize the generation root commit at Day 0.
+> - **`protect-integration-branches.json`** covers your default branch and `Development` (the integration line). Force-push is blocked for everyone **except the repository owner** (the Repository-admin role is a ruleset bypass actor), so the owner can rewrite history there - most notably to normalize the generation root commit at Day 0.
+> - **`protect-experimental-branch.json`** covers `Experimental` (the spike line) and blocks only its deletion. Anyone with write access can push to it directly and force-push it, so a spike can be rewritten as freely as a topic branch; a pull request into it still works, but no check is required. Its work reaches `Development` only through a pull request that the integration ruleset holds to every check.
 > - **`protect-promotion-branches.json`** covers `Preview` and `Release` (the promotion lines). Force-push and deletion are blocked for **everyone**: their history is immutable.
 > - **`protect-release-tags.json`** covers the `v*.*.*` **tag** namespace: once minted, an exact version tag can never be moved by a push, by anyone, so what it resolved yesterday it resolves today. It can be deleted, because `release.yml` prunes every version but the latest after each release, and creating tags stays unrestricted, because the release automation creates them. Together those leave one way round the rule: a tag deleted and created again can name another commit. So anyone who wants a pin that outlives the next release, or that nothing can re-point, pins a commit SHA. An admin can temporarily disable the ruleset in Settings for genuine emergencies.
 > - **The pattern is `v*.*.*`, not `v*`, and that is load-bearing.** A moving major tag like `v1` is _supposed_ to be re-pointed at every release in its line - that is the entire mechanism by which a fix reaches consumers. `v*` would protect it too and quietly break every future release. Two dots is what separates the version, never re-pointed, from the movable major.
 >
-> Both **branch** rulesets require green CI before any merge (status checks `🧪 Lint, Test & Build`, `📦 Dependency Review`, `🔍 Scan for Secrets`, and `✍️ DCO Sign-Off`), each from GitHub Actions alone: the `integration_id` on every check is the Actions app's, so a status posted under the same name with a personal token or by another app does not count. The DCO check runs on every PR and passes automatically for bot-authored commits, so Dependabot and sync PRs are never blocked. If you rename those CI job names, update the `required_status_checks` contexts in **both** rulesets to match. Every stub behind those checks in the template also triggers on `merge_group`, so a merge queue gets a result from each: CI runs in full on the group, and dependency review, the secret scan and the DCO check skip there, which GitHub reports as passing.
+> The **integration** and **promotion** rulesets require green CI before any merge (status checks `🧪 Lint, Test & Build`, `📦 Dependency Review`, `🔍 Scan for Secrets`, and `✍️ DCO Sign-Off`), each from GitHub Actions alone: the `integration_id` on every check is the Actions app's, so a status posted under the same name with a personal token or by another app does not count. The DCO check runs on every PR and passes automatically for bot-authored commits, so Dependabot and sync PRs are never blocked. If you rename those CI job names, update the `required_status_checks` contexts in **both** rulesets to match. Every stub behind those checks in the template also triggers on `merge_group`, so a merge queue gets a result from each: CI runs in full on the group, and dependency review, the secret scan and the DCO check skip there, which GitHub reports as passing.
 >
 > **How the rulesets arrive.** For a repository you administer, the shortest path is to run the script yourself - you already hold the rights, so there is nothing to store:
 >
@@ -60,15 +61,15 @@ We treat our primary branch lines as sacred. By enforcing strict protection rule
 
 Reviews column = the **recommended team posture** once you have reviewers; the shipped default is `0` everywhere until you harden it.
 
-| Branch Line                 | Intent                       | Recommended Reviews | Critical Gate                     |
-| :-------------------------- | :--------------------------- | :-----------------: | :-------------------------------- |
-| **`Experimental`**          | Spike sandbox / stable base. |          1          | CI Validation + Review            |
-| **`Development`** (Default) | Main integration line.       |          1          | CI Validation (Lint/Test/Build)   |
-| **`Preview`**               | Environmental Staging.       |          1          | Approval + Environment Protection |
-| **`Release`**               | Production Truth.            |         1+          | Managerial sign-off + Tagging     |
+| Branch Line                 | Intent                       | Recommended Reviews | Critical Gate                                         |
+| :-------------------------- | :--------------------------- | :-----------------: | :---------------------------------------------------- |
+| **`Experimental`**          | Spike sandbox / stable base. |          -          | None: anyone with write access pushes or force-pushes |
+| **`Development`** (Default) | Main integration line.       |          1          | CI Validation (Lint/Test/Build)                       |
+| **`Preview`**               | Environmental Staging.       |          1          | Approval + Environment Protection                     |
+| **`Release`**               | Production Truth.            |         1+          | Managerial sign-off + Tagging                         |
 
 > [!IMPORTANT]
-> **Always Squash & Merge.** The rulesets enforce it: `allowed_merge_methods` is `["squash"]` on both branch rulesets, so a linear history is policy rather than etiquette.
+> **Always Squash & Merge.** The rulesets enforce it: `allowed_merge_methods` is `["squash"]` on the integration and promotion rulesets, so a linear history is policy rather than etiquette.
 >
 > Repository _settings_ are a separate matter, and initialisation does not touch them: `init-template.yml` rewrites identity and deletes what only the template needs, and on a public repository the vulnerability issue form, nothing more. Dispatch **🎯 Apply Standards** with `apply-settings: true` to write them, or set them by hand. Either way they are squash-only merges with the pull request title and body as the commit, head branches deleted on merge, auto-merge available, sign-off required on web edits, Issues and Discussions on, every Actions policy under Settings → Actions → General, the security features on where the plan has them, and release immutability off. The full list, with the reason each one is required, is [`data/repository-settings.json`](../../data/repository-settings.json), and the complete map - written, gated, file-carried, or deliberately manual - is [&#x2699;&#xFE0F; Repository Settings](./Repository-Settings.md).
 >
@@ -77,7 +78,7 @@ Reviews column = the **recommended team posture** once you have reviewers; the s
 > **_Workflow permissions_ stay read-only.** That is GitHub's default for a new repository, and it is only the token a job gets when it declares no permissions. It caps nothing that does: a `permissions:` key in a workflow sets the token for its job whatever the default says, and every stub names the permissions each of its jobs needs. So read-only costs the stubs nothing, and protects a workflow that forgets the key. `apply-settings` writes this one too, and puts it back if something widened it.
 
 > [!NOTE]
-> **Shipped default vs. team hardening.** Both branch rulesets in `data/rulesets/` ship with `required_approving_review_count: 0` - PRs are gated on **green CI only**, so a solo maintainer is never deadlocked approving their own pull requests. The review counts in the matrix above are the **recommended team configuration**: once you have a second maintainer, raise the count (and consider `dismiss_stale_reviews_on_push` and `require_code_owner_review`) by editing the ruleset JSON before you apply it, or afterwards under **Settings → Rules → Rulesets**.
+> **Shipped default vs. team hardening.** The integration and promotion rulesets in `data/rulesets/` ship with `required_approving_review_count: 0` - PRs are gated on **green CI only**, so a solo maintainer is never deadlocked approving their own pull requests. The review counts in the matrix above are the **recommended team configuration**: once you have a second maintainer, raise the count (and consider `dismiss_stale_reviews_on_push` and `require_code_owner_review`) by editing the ruleset JSON before you apply it, or afterwards under **Settings → Rules → Rulesets**.
 >
 > **Raise it together with one setting.** `apply-settings` turns on **Allow GitHub Actions to create and approve pull requests**, because with it the built-in token opens the pull requests of auto-format, auto-index and template sync, and approves Dependabot's. At 0 required approvals an approval from a workflow decides nothing. At 1 or more it is a way around review: a workflow can approve a pull request in a reviewer's place. So when you raise the count, turn the setting off with `can_approve_pull_request_reviews: false` in a [`settings-file` override](./Repository-Settings.md#departing-from-the-standard), and add a `BOT_ACCESS_TOKEN`, also as a Dependabot secret, which those workflows use instead. Any workflow that a collaborator with write access pushes can read that secret, and an approval it gives counts as its account's, so make it a machine account's token rather than a maintainer's, require review from code owners, and keep that account out of `.github/CODEOWNERS`, so its approval never satisfies the rule.
 
@@ -87,11 +88,11 @@ Reviews column = the **recommended team posture** once you have reviewers; the s
 
 **Shipped by the ruleset** (active as soon as it is applied):
 
-- [x] **Require a Pull Request**: Direct pushes to long-lived branches are prohibited - for automation too. (One caveat: the Repository-admin bypass on the **integration** ruleset exempts the owner from _every_ rule on `Experimental`/`Development` - PR requirement included - which is what lets the owner normalize the generation root commit at Day 0; `Preview`/`Release` have no bypass actors at all.)
-- [x] **Require Status Checks**: `🧪 Lint, Test & Build`, `📦 Dependency Review`, `🔍 Scan for Secrets`, and `✍️ DCO Sign-Off` must be green to merge, reported by GitHub Actions and nothing else.
+- [x] **Require a Pull Request**: Direct pushes to `Development`, `Preview` and `Release` are prohibited - for automation too; `Experimental` takes direct pushes from anyone with write access. (One caveat: the Repository-admin bypass on the **integration** ruleset exempts the owner from _every_ rule on `Development` - PR requirement included - which is what lets the owner normalize the generation root commit at Day 0; `Preview`/`Release` have no bypass actors at all.)
+- [x] **Require Status Checks**: `🧪 Lint, Test & Build`, `📦 Dependency Review`, `🔍 Scan for Secrets`, and `✍️ DCO Sign-Off` must be green to merge into `Development`, `Preview` or `Release`, reported by GitHub Actions and nothing else.
 - [x] **Squash-Only Merges**: Linear history; standard merge commits are disabled.
 - [x] **No Deletion**: None of the four long-lived branches can be deleted.
-- [x] **Force Push - owner-only on the integration line**: `Preview` and `Release` are immutable (force-push blocked for everyone). On `Experimental` and `Development` force-push is blocked for everyone **except the repository owner** (Repository-admin bypass), so the owner can rewrite history there when needed - e.g. normalizing the generation root commit at Day 0.
+- [x] **Force Push - open on `Experimental`, owner-only on `Development`**: `Preview` and `Release` are immutable (force-push blocked for everyone). On `Development` force-push is blocked for everyone **except the repository owner** (Repository-admin bypass), so the owner can rewrite history there when needed - e.g. normalizing the generation root commit at Day 0. On `Experimental` anyone with write access can force-push.
 
 **Recommended team hardening** (enable as your team grows):
 
@@ -108,7 +109,7 @@ Reviews column = the **recommended team posture** once you have reviewers; the s
 
 ## 🔧 Automated Setup (GH CLI)
 
-The JSON in [`data/rulesets/`](../../data/rulesets/) is the source of truth: PR-only, squash-only, deletion blocked, required checks `🧪 Lint, Test & Build` + `📦 Dependency Review` + `🔍 Scan for Secrets` + `✍️ DCO Sign-Off`, each tied to GitHub Actions, 0 required approvals; force-push owner-only on `Experimental`/`Development` and blocked on `Preview`/`Release`.
+The JSON in [`data/rulesets/`](../../data/rulesets/) is the source of truth: on `Development`, `Preview` and `Release`, PR-only, squash-only, deletion blocked, required checks `🧪 Lint, Test & Build` + `📦 Dependency Review` + `🔍 Scan for Secrets` + `✍️ DCO Sign-Off`, each tied to GitHub Actions, 0 required approvals; force-push owner-only on `Development` and blocked on `Preview`/`Release`; `Experimental` blocks deletion alone.
 
 ```bash
 # From a clone of the standards repository, with `gh auth login` done.
@@ -243,12 +244,13 @@ and `dry-run` left **on**. Read the plans, then run it again with `dry-run` off.
 
 ## 🧯 Common Policy Failures
 
-| Symptom                                                 | Probable Cause                      | Corrective Action                                                                                                       |
-| :------------------------------------------------------ | :---------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
-| **Merge Blocked (Out of Date)**                         | Base branch has advanced.           | Click "Update Branch" in the PR UI.                                                                                     |
-| **Check Missing**                                       | CI Job name mismatch.               | Verify the job name in the YAML matches the protection context.                                                         |
-| **Force push rejected on `Preview`/`Release`**          | Immutable by policy.                | Expected - promotion branches never accept force-push. Land the change through a PR.                                    |
-| **Force push rejected on `Experimental`/`Development`** | Pusher is not the repository owner. | By design: only the Repository-admin (owner) bypasses non-fast-forward there. Others push a topic branch and open a PR. |
+| Symptom                                        | Probable Cause                                                               | Corrective Action                                                                                                       |
+| :--------------------------------------------- | :--------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| **Merge Blocked (Out of Date)**                | Base branch has advanced.                                                    | Click "Update Branch" in the PR UI.                                                                                     |
+| **Check Missing**                              | CI Job name mismatch.                                                        | Verify the job name in the YAML matches the protection context.                                                         |
+| **Force push rejected on `Preview`/`Release`** | Immutable by policy.                                                         | Expected - promotion branches never accept force-push. Land the change through a PR.                                    |
+| **Force push rejected on `Development`**       | Pusher is not the repository owner.                                          | By design: only the Repository-admin (owner) bypasses non-fast-forward there. Others push a topic branch and open a PR. |
+| **Force push rejected on `Experimental`**      | The repository still has the rulesets from before `Experimental` was opened. | Apply the current rulesets: dispatch **🎯 Apply Standards** with `apply-rulesets: true`.                                |
 
 ---
 

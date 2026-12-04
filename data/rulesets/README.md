@@ -32,6 +32,7 @@ The [apply-rulesets action](../../.github/actions/apply-rulesets/README.md) crea
 
 | Entry                                                                    | Purpose    |
 | :----------------------------------------------------------------------- | :--------- |
+| [`protect-experimental-branch.json`](protect-experimental-branch.json)   | -          |
 | [`protect-integration-branches.json`](protect-integration-branches.json) | -          |
 | [`protect-promotion-branches.json`](protect-promotion-branches.json)     | -          |
 | [`protect-release-tags.json`](protect-release-tags.json)                 | -          |
