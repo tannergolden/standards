@@ -23,7 +23,7 @@ _Small changes. Clear intent. Zero-friction reviews._
 
 We treat every Pull Request as an atomic unit of change. High-quality PRs reduce cycle time, minimize technical debt, and ensure that the `Development` branch remains stable and deployable at all times.
 
-- **Integrate Early**: Target `Development` with one goal per pull request, a commit per task.
+- **Integrate Early**: Target the default branch, `Development` while the repository is in development, with one goal per pull request, a commit per task.
 - **Automate First**: Let Continuous Integration (CI) handle the mundane checks.
 - **Review with Intent**: Focus on correctness, security, and architectural alignment.
 

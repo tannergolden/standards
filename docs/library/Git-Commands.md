@@ -21,7 +21,7 @@ _Linear history. Conventional commits. Automated validation._
 
 ## 🎯 Our Strategic Workflow
 
-We utilize an **Experimental → Development → Preview → Release** promotion path. All contributions flow through Pull Requests (PRs) and are validated by Continuous Integration (CI) before merging, except on `Experimental`, which also takes direct pushes and force-pushes from anyone with write access.
+We use an **Experimental → Development → Preview → Release** promotion path. All contributions flow through Pull Requests (PRs) and are validated by Continuous Integration (CI) before merging, except on `Experimental`, which also takes direct pushes and force-pushes from anyone with write access once it is no longer the default. Before the in-development phase, `Experimental` is the default branch: use it wherever this page says `Development`.
 
 - **Squash & Merge**: We keep the timeline clean by squashing feature commits into a single, high-signal entry.
 - **Convention First**: Every commit must follow the [&#x1F33F; Conventional Commits](../distribution/Conventional-Commits.md).

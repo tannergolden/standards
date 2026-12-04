@@ -30,20 +30,21 @@ That is also the line between this folder and `config/`. Anything **written to**
 here; anything **read by** a tool during a run lives in `config/`. The labeler rules are read by the
 labeler action at run time, so they are configuration, not state.
 
-| File                                         | Applied to                                                                                                                                                       |
-| :------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `rulesets/protect-experimental-branch.json`  | `Experimental`, kept from deletion alone: anyone with write access may push to it or force-push it                                                               |
-| `rulesets/protect-integration-branches.json` | Your default branch, plus `Development`                                                                                                                          |
-| `rulesets/protect-promotion-branches.json`   | `Preview` and `Release`                                                                                                                                          |
-| `rulesets/protect-release-tags.json`         | Full version tags: never moved while they exist, pruned when superseded                                                                                          |
-| `labels.yml`                                 | The label taxonomy, create-or-update, never pruning                                                                                                              |
-| `repository-settings.json`                   | Every repository setting with a standard value: the repository object, the Actions policies, the security features and release immutability, one reason per line |
+| File                                         | Applied to                                                                                                                                                                           |
+| :------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rulesets/protect-experimental-branch.json`  | `Experimental`, kept from deletion alone: anyone with write access may push to it or force-push it, except while it is the default branch, when the integration ruleset holds it too |
+| `rulesets/protect-integration-branches.json` | Your default branch, plus `Development`                                                                                                                                              |
+| `rulesets/protect-promotion-branches.json`   | `Preview` and `Release`                                                                                                                                                              |
+| `rulesets/protect-release-tags.json`         | Full version tags: never moved while they exist, pruned when superseded                                                                                                              |
+| `labels.yml`                                 | The label taxonomy, create-or-update, never pruning                                                                                                                                  |
+| `repository-settings.json`                   | Every repository setting with a standard value: the repository object, the Actions policies, the security features and release immutability, one reason per line                     |
 
 > [!NOTE]
-> **These do not assume your branch names.** The first ruleset targets `~DEFAULT_BRANCH`, a ref
-> selector GitHub resolves to whatever your default branch is actually called, so `main` is covered
-> as surely as `Development`. The named branches alongside it are additive and match nothing in a
-> repository that does not have them.
+> **These do not assume your branch names.** The integration ruleset targets `~DEFAULT_BRANCH`, a
+> ref selector GitHub resolves to whatever your default branch is actually called, so `main` is
+> covered as surely as `Development`, and it follows the default as a repository moves through its
+> phases, from `Experimental` to `Development` and on to `Release` or `Archived`. The named branches
+> alongside it are additive and match nothing in a repository that does not have them.
 
 ---
 

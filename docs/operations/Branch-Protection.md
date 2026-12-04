@@ -25,9 +25,9 @@ _PR-only merges. Linear history. Restricted pushes._
 > `apply-standards.yml`, matched by name so an existing ruleset is updated rather than
 > duplicated.
 >
-> - **`protect-integration-branches.json`** covers your default branch and `Development` (the integration line). Force-push is blocked for everyone **except the repository owner** (the Repository-admin role is a ruleset bypass actor), so the owner can rewrite history there - most notably to normalize the generation root commit at Day 0.
-> - **`protect-experimental-branch.json`** covers `Experimental` (the spike line) and blocks only its deletion. Anyone with write access can push to it directly and force-push it, so a spike can be rewritten as freely as a topic branch; a pull request into it still works, but no check is required. Its work reaches `Development` only through a pull request that the integration ruleset holds to every check.
-> - **`protect-promotion-branches.json`** covers `Preview` and `Release` (the promotion lines). Force-push and deletion are blocked for **everyone**: their history is immutable.
+> - **`protect-integration-branches.json`** covers your default branch and `Development` (the integration line). It follows the default as a repository moves through its phases, so it also covers `Experimental` before the in-development phase, and `Release` or `Archived` later, as [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md) sets out. Force-push is blocked for everyone **except the repository owner** (the Repository-admin role is a ruleset bypass actor), so the owner can rewrite history there - most notably to normalize the generation root commit at Day 0.
+> - **`protect-experimental-branch.json`** covers `Experimental` (the spike line) and blocks only its deletion. Once it is no longer the default, anyone with write access can push to it directly and force-push it, so a spike can be rewritten as freely as a topic branch; a pull request into it still works, but no check is required. Its work reaches `Development` only through a pull request that the integration ruleset holds to every check. While `Experimental` is itself the default, the integration ruleset holds it too, so it takes pull requests and checks like `Development`, and only the owner pushes to it directly.
+> - **`protect-promotion-branches.json`** covers `Preview` and `Release` (the promotion lines). Force-push and deletion are blocked for **everyone**: their history is immutable. So archiving a repository, which deletes every branch but `Archived`, starts by removing this ruleset, and it is applied again if the repository opens back up.
 > - **`protect-release-tags.json`** covers the `v*.*.*` **tag** namespace: once minted, an exact version tag can never be moved by a push, by anyone, so what it resolved yesterday it resolves today. It can be deleted, because `release.yml` prunes every version but the latest after each release, and creating tags stays unrestricted, because the release automation creates them. Together those leave one way round the rule: a tag deleted and created again can name another commit. So anyone who wants a pin that outlives the next release, or that nothing can re-point, pins a commit SHA. An admin can temporarily disable the ruleset in Settings for genuine emergencies.
 > - **The pattern is `v*.*.*`, not `v*`, and that is load-bearing.** A moving major tag like `v1` is _supposed_ to be re-pointed at every release in its line - that is the entire mechanism by which a fix reaches consumers. `v*` would protect it too and quietly break every future release. Two dots is what separates the version, never re-pointed, from the movable major.
 >
@@ -61,12 +61,13 @@ We treat our primary branch lines as sacred. By enforcing strict protection rule
 
 Reviews column = the **recommended team posture** once you have reviewers; the shipped default is `0` everywhere until you harden it.
 
-| Branch Line                 | Intent                       | Recommended Reviews | Critical Gate                                         |
-| :-------------------------- | :--------------------------- | :-----------------: | :---------------------------------------------------- |
-| **`Experimental`**          | Spike sandbox / stable base. |          -          | None: anyone with write access pushes or force-pushes |
-| **`Development`** (Default) | Main integration line.       |          1          | CI Validation (Lint/Test/Build)                       |
-| **`Preview`**               | Environmental Staging.       |          1          | Approval + Environment Protection                     |
-| **`Release`**               | Production Truth.            |         1+          | Managerial sign-off + Tagging                         |
+| Branch Line                                      | Intent                                | Recommended Reviews | Critical Gate                                                                                        |
+| :----------------------------------------------- | :------------------------------------ | :-----------------: | :--------------------------------------------------------------------------------------------------- |
+| **`Experimental`** (Default while experimental)  | Spike sandbox / stable base.          |          -          | While it is the default, CI Validation; after, none: anyone with write access pushes or force-pushes |
+| **`Development`** (Default while in development) | Main integration line.                |          1          | CI Validation (Lint/Test/Build)                                                                      |
+| **`Preview`**                                    | Environmental Staging.                |          1          | Approval + Environment Protection                                                                    |
+| **`Release`** (Default once completed)           | Production Truth.                     |         1+          | Managerial sign-off + Tagging                                                                        |
+| **`Archived`** (Default once archived)           | The last state, the only branch left. |          -          | The integration ruleset, as the default                                                              |
 
 > [!IMPORTANT]
 > **Always Squash & Merge.** The rulesets enforce it: `allowed_merge_methods` is `["squash"]` on the integration and promotion rulesets, so a linear history is policy rather than etiquette.
@@ -88,11 +89,11 @@ Reviews column = the **recommended team posture** once you have reviewers; the s
 
 **Shipped by the ruleset** (active as soon as it is applied):
 
-- [x] **Require a Pull Request**: Direct pushes to `Development`, `Preview` and `Release` are prohibited - for automation too; `Experimental` takes direct pushes from anyone with write access. (One caveat: the Repository-admin bypass on the **integration** ruleset exempts the owner from _every_ rule on `Development` - PR requirement included - which is what lets the owner normalize the generation root commit at Day 0; `Preview`/`Release` have no bypass actors at all.)
+- [x] **Require a Pull Request**: Direct pushes to `Development`, `Preview` and `Release` are prohibited - for automation too; `Experimental` takes direct pushes from anyone with write access once it is no longer the default; while it is, the integration ruleset holds it like `Development`. (One caveat: the Repository-admin bypass on the **integration** ruleset exempts the owner from _every_ rule on `Development` - PR requirement included - which is what lets the owner normalize the generation root commit at Day 0; `Preview`/`Release` have no bypass actors at all.)
 - [x] **Require Status Checks**: `🧪 Lint, Test & Build`, `📦 Dependency Review`, `🔍 Scan for Secrets`, and `✍️ DCO Sign-Off` must be green to merge into `Development`, `Preview` or `Release`, reported by GitHub Actions and nothing else.
 - [x] **Squash-Only Merges**: Linear history; standard merge commits are disabled.
-- [x] **No Deletion**: None of the four long-lived branches can be deleted.
-- [x] **Force Push - open on `Experimental`, owner-only on `Development`**: `Preview` and `Release` are immutable (force-push blocked for everyone). On `Development` force-push is blocked for everyone **except the repository owner** (Repository-admin bypass), so the owner can rewrite history there when needed - e.g. normalizing the generation root commit at Day 0. On `Experimental` anyone with write access can force-push.
+- [x] **No Deletion**: None of the four long-lived branches can be deleted, except through the owner's bypass on `Experimental` and `Development`. `Preview` and `Release` have no bypass, so archiving removes the promotion ruleset before deleting them.
+- [x] **Force Push - open on `Experimental`, owner-only on `Development`**: `Preview` and `Release` are immutable (force-push blocked for everyone). On `Development` force-push is blocked for everyone **except the repository owner** (Repository-admin bypass), so the owner can rewrite history there when needed - e.g. normalizing the generation root commit at Day 0. On `Experimental` anyone with write access can force-push once it is no longer the default; while it is, only the owner can.
 
 **Recommended team hardening** (enable as your team grows):
 

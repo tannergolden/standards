@@ -167,12 +167,13 @@ We believe that clear, unambiguous language is the foundation of effective engin
 
 ## 🌿 Long-lived Branches
 
-| Branch             | Logical Category | Strategic Purpose                         |
-| :----------------- | :--------------- | :---------------------------------------- |
-| **`Experimental`** | Sandbox          | CI-only spike line (the stable base).     |
-| **`Development`**  | Integration      | The default line where features land.     |
-| **`Preview`**      | Staging          | High-fidelity sandbox for E2E validation. |
-| **`Release`**      | Production       | The immutable line of stable truth.       |
+| Branch             | Logical Category | Strategic Purpose                                                                     |
+| :----------------- | :--------------- | :------------------------------------------------------------------------------------ |
+| **`Experimental`** | Sandbox          | CI-only spike line (the stable base), and the default until the in-development phase. |
+| **`Development`**  | Integration      | Where features land, and the default while the repository is in development.          |
+| **`Preview`**      | Staging          | High-fidelity sandbox for E2E validation.                                             |
+| **`Release`**      | Production       | The immutable line of stable truth, and the default once the project is completed.    |
+| **`Archived`**     | End of life      | The only branch an archived repository keeps, and its default.                        |
 
 ---
 

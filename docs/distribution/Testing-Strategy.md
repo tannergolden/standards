@@ -59,15 +59,15 @@ flowchart TB
 
 <strong>🗺️ Where Tests Run in the Pipeline</strong>
 
-| Stage                          | What runs                                              | Gate                                                                             |
-| ------------------------------ | ------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| **Push/PR → Experimental**     | Unit, Integration (Emulators), Lint, Build             | Reported, not required: must pass before the work is promoted to **Development** |
-| **Pull Request → Development** | Unit, Integration (Emulators), Lint, Build             | Must pass to merge into **Development**                                          |
-| **Push → Preview**             | E2E Smoke (critical flows), optional a11y/perf budgets | Must pass to **promote**                                                         |
-| **Promote → Release**          | (Optional) E2E Regression on candidate, tag + notes    | Must be green to **tag**                                                         |
+| Stage                          | What runs                                              | Gate                                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Push/PR → Experimental**     | Unit, Integration (Emulators), Lint, Build             | Required to merge while **Experimental** is the default; after that, reported, not required: must pass before the work is promoted to **Development** |
+| **Pull Request → Development** | Unit, Integration (Emulators), Lint, Build             | Must pass to merge into **Development**                                                                                                               |
+| **Push → Preview**             | E2E Smoke (critical flows), optional a11y/perf budgets | Must pass to **promote**                                                                                                                              |
+| **Promote → Release**          | (Optional) E2E Regression on candidate, tag + notes    | Must be green to **tag**                                                                                                                              |
 
 > [!NOTE]
-> **Experimental** is CI-only (no deploy). Use it to de-risk architectural spikes behind feature flags before opening a Pull Request (PR) to **Development**.
+> **Experimental** is CI-only (no deploy). Before the in-development phase it is the default branch, where all work lands; after that, use it to de-risk architectural spikes behind feature flags before opening a Pull Request (PR) to **Development**.
 
 ---
 

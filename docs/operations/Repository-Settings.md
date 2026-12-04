@@ -127,12 +127,12 @@ A repository that needs a different value names a file of its own with `settings
 
 These are correct before Apply Standards ever runs, and running it never touches them:
 
-| Concern            | How it is set                                                                                                                                                                                                                                          |
-| :----------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Default branch** | Generated repositories inherit `Development` from the template.                                                                                                                                                                                        |
-| **Identity**       | `init-template.yml` rewrites the licence holder, funding target, documentation footers, issue-chooser links, and a YAML `author:`, and leaves a sealed block, such as the intelligence block in `AGENTS.md`, as it is.                                 |
-| **Licence year**   | Stamped to the generation year by initialisation, then static - the year a work was fixed does not move.                                                                                                                                               |
-| **Template flag**  | A repository created _from_ a template starts as an ordinary one. Making it a template of its own is the owner's choice, and [Template Sync](../distribution/automation/Template-Sync.md#-a-template-derived-from-another) keeps it following its own. |
+| Concern            | How it is set                                                                                                                                                                                                                                                                                 |
+| :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Default branch** | Generated repositories inherit `Development` from the template. On Day 0 the owner makes `Experimental` the default, then moves it by hand at each later phase, as [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md) sets out: Apply Standards never sets it. |
+| **Identity**       | `init-template.yml` rewrites the licence holder, funding target, documentation footers, issue-chooser links, and a YAML `author:`, and leaves a sealed block, such as the intelligence block in `AGENTS.md`, as it is.                                                                        |
+| **Licence year**   | Stamped to the generation year by initialisation, then static - the year a work was fixed does not move.                                                                                                                                                                                      |
+| **Template flag**  | A repository created _from_ a template starts as an ordinary one. Making it a template of its own is the owner's choice, and [Template Sync](../distribution/automation/Template-Sync.md#-a-template-derived-from-another) keeps it following its own.                                        |
 
 ---
 

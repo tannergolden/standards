@@ -23,10 +23,11 @@ _Trunk-based development. Linear history. Automated promotion._
 
 The repository serves as a **single source of truth** managed through a strict promotion lifecycle. We use local feature branches to propose changes, which are then validated by Continuous Integration (CI) and peer-reviewed via Pull Requests (PRs).
 
-- **Experimental**: The CI-only spike line - the stable base beneath integration.
-- **Development**: The active integration branch (and the default). All work starts and lands here.
+- **Experimental**: The CI-only spike line - the stable base beneath integration. Before the in-development phase it is the default, and all work starts and lands here.
+- **Development**: The active integration branch, and the default while the repository is in development, when all work starts and lands here.
 - **Preview**: The staging environment. Used for validation and smoke testing.
-- **Release**: The production line. Holds the canonical state of truth.
+- **Release**: The production line. Holds the canonical state of truth, and becomes the default once the project is completed.
+- **Archived**: The only branch an archived repository keeps, and its default.
 
 ---
 
@@ -63,6 +64,8 @@ flowchart LR
 ---
 
 ## 🚦 Everyday Lifecycle
+
+Until the in-development phase, use `Experimental` wherever these steps say `Development`; once the project is completed, a fix starts from `Release` and targets it.
 
 ### 1. Start new work (feature)
 
