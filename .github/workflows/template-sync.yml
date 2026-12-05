@@ -33,14 +33,12 @@
 # owner never runs it is never offered a change, let alone given one. The
 # template's fixes wait, released and tagged, until somebody wants them.
 #
-# ⚠️ THE GITHUB APP, OR A BOT_ACCESS_TOKEN, IS WHAT LETS IT UPDATE WORKFLOWS.
-# The default GITHUB_TOKEN cannot push anything under .github/workflows/, and
-# the stubs there are most of what a template changes. Without either those
-# files are held back, recorded as waiting, and named in the pull request and
-# in the waiting-files issue - never dropped. Whichever is configured must be
-# able to READ the template when the template is private: the App reads it
-# with a second, read-only token for every repository of this owner it is
-# installed on, so install it on the template too.
+# ⚠️ A BOT_ACCESS_TOKEN IS WHAT LETS IT UPDATE WORKFLOWS. The default
+# GITHUB_TOKEN cannot push anything under .github/workflows/, and the stubs
+# there are most of what a template changes. Without the secret those files
+# are held back, recorded as waiting, and named in the pull request and in
+# the waiting-files issue - never dropped. The same secret must be able to
+# READ the template when the template is private.
 #
 # ⚠️ A TEMPLATE'S REDRAW COMMAND NEVER RUNS WHERE A SECRET CAN BE READ. A
 # template can name, as `# redraw: COMMAND` in its list, the command that
@@ -77,10 +75,7 @@
 #         issues: write # keep the waiting-files issue current
 #         pull-requests: write # open or update the sync pull request
 #       uses: tannergolden/standards/.github/workflows/template-sync.yml@v1
-#       with:
-#         app-id: ${{ vars.BOT_APP_ID }}
 #       secrets:
-#         BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
 #         BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
 #
 # ---
@@ -114,31 +109,13 @@ on:
         required: false
         type: string
         default: ''
-      app-id:
-        description: >-
-          The ID of the GitHub App the sync and delivery jobs mint their
-          tokens from, with the BOT_APP_PRIVATE_KEY secret. A stub passes the
-          BOT_APP_ID repository variable. The App needs Contents, Pull
-          requests and Workflows, each Read and write, and must be installed
-          on a private template as well as here. Empty uses BOT_ACCESS_TOKEN,
-          as before.
-        required: false
-        type: string
-        default: ''
     secrets:
       BOT_ACCESS_TOKEN:
         description: >-
           Optional PAT with repo and workflow scopes. Without it, files under
           .github/workflows/ are held back and the pull request opened cannot
           trigger CI. It must be able to read the template when the template
-          is private. Not needed when the GitHub App is configured.
-        required: false
-      BOT_APP_PRIVATE_KEY:
-        description: >-
-          The private key of the GitHub App that app-id names. With both set,
-          the sync and delivery jobs act with tokens minted from the App
-          instead of BOT_ACCESS_TOKEN, and fail, naming the fix, when one
-          cannot be minted.
+          is private.
         required: false
 
 permissions: {}
@@ -196,31 +173,6 @@ jobs:
           egress-policy: audit
           notice: "🔄 Template Sync: bringing the template's latest release into this repository as a pull request."
 
-      # The App's token for this repository when the caller configured one,
-      # else BOT_ACCESS_TOKEN, else nothing, and then the default
-      # GITHUB_TOKEN below. It pushes, and proposes the pull request.
-      - name: '🔑 Token'
-        id: token
-        uses: tannergolden/standards/.github/actions/app-token@v1
-        with:
-          app-id: ${{ inputs.app-id }}
-          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-          token: ${{ secrets.BOT_ACCESS_TOKEN }}
-
-      # The template is found and fetched before anything names it, and a
-      # private one can live in any repository of this owner, so the App
-      # reads it with a second token: read-only, for every repository of
-      # this owner it is installed on. Without the App, BOT_ACCESS_TOKEN.
-      - name: '🔑 Token To Read The Template'
-        id: template-token
-        uses: tannergolden/standards/.github/actions/app-token@v1
-        with:
-          app-id: ${{ inputs.app-id }}
-          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-          token: ${{ secrets.BOT_ACCESS_TOKEN }}
-          repositories: '*'
-          permissions: 'contents:read metadata:read'
-
       # Full history: a repository that never got a lock has its baseline
       # recovered from its first commit. And the branch the pull request
       # TARGETS, whatever branch the run was dispatched from: a sync worked
@@ -251,7 +203,7 @@ jobs:
         id: derive
         env:
           IS_TEMPLATE: ${{ github.event.repository.is_template }}
-          GH_TOKEN: ${{ steps.template-token.outputs.token || github.token }}
+          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || github.token }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -284,7 +236,7 @@ jobs:
         if: ${{ steps.derive.outputs.follows == 'true' }}
         id: resolve
         env:
-          GH_TOKEN: ${{ steps.template-token.outputs.token || github.token }}
+          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || github.token }}
           INPUT_TEMPLATE: ${{ inputs.template }}
           MAP: ${{ steps.derive.outputs.map }}
           REPO: ${{ github.repository }}
@@ -325,14 +277,14 @@ jobs:
       - name: '📥 Fetch The Template'
         if: ${{ steps.derive.outputs.follows == 'true' }}
         env:
-          TOKEN: ${{ steps.template-token.outputs.token || github.token }}
+          TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || github.token }}
           TEMPLATE: ${{ steps.resolve.outputs.template }}
         run: |
           set -euo pipefail
           auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           if ! git -c "http.extraheader=AUTHORIZATION: basic ${auth}" clone --bare --quiet \
               "https://github.com/${TEMPLATE}.git" "${RUNNER_TEMP}/template.git"; then
-            echo "::error title=Template sync::Could not fetch ${TEMPLATE}. A private template needs the GitHub App installed on it, or a BOT_ACCESS_TOKEN secret that can read it; a BOT_ACCESS_TOKEN that has expired fails here for a public one too."
+            echo "::error title=Template sync::Could not fetch ${TEMPLATE}. A private template needs a BOT_ACCESS_TOKEN secret that can read it; a BOT_ACCESS_TOKEN that has expired fails here for a public one too."
             exit 1
           fi
 
@@ -349,11 +301,11 @@ jobs:
           # the workflow scope, holds workflow files back instead of
           # failing the push - and the whole pull request with it.
           workflow-files: auto
-          workflow-token: ${{ steps.token.outputs.token }}
+          workflow-token: ${{ secrets.BOT_ACCESS_TOKEN }}
           name: ${{ steps.resolve.outputs.name }}
           map: ${{ steps.derive.outputs.map }}
-          # Never here: this job names BOT_ACCESS_TOKEN and the App's key,
-          # and the command runs the repository's own code. See `redraw`.
+          # Never here: this job names BOT_ACCESS_TOKEN, and the command
+          # runs the repository's own code. See `redraw` below.
           redraw: later
 
       # What the sync wrote, committed as it stands and pushed where the
@@ -364,7 +316,7 @@ jobs:
         id: stage
         if: ${{ steps.sync.outputs.redraw != '' }}
         env:
-          TOKEN: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
+          TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
@@ -385,7 +337,7 @@ jobs:
         id: hold
         if: ${{ steps.sync.outputs.changed == 'true' && steps.sync.outputs.redraw == '' && !(inputs.automerge && steps.sync.outputs.clean == 'true') }}
         env:
-          GH_TOKEN: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: gh pr merge --disable-auto chore/template-sync --repo "$REPO" >/dev/null 2>&1 || true
 
@@ -393,7 +345,7 @@ jobs:
         if: ${{ steps.sync.outputs.changed == 'true' && steps.sync.outputs.redraw == '' }}
         uses: tannergolden/standards/.github/actions/open-pr@v1
         with:
-          token: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           branch: 'chore/template-sync'
           base: ${{ inputs.base }}
           automerge: ${{ inputs.automerge && steps.sync.outputs.clean == 'true' }}
@@ -426,7 +378,7 @@ jobs:
           {
             echo "### 🔄 Template Sync failed"
             echo ""
-            echo "1. **The template could not be fetched:** a private template needs the GitHub App installed on it, or a \`BOT_ACCESS_TOKEN\` that can read it."
+            echo "1. **The template could not be fetched:** a private template needs a \`BOT_ACCESS_TOKEN\` that can read it."
             echo "2. **The lock was refused:** \`.github/template-sync.lock\` is written by the sync alone; restore it from history."
             echo "3. **Delivery:** a push or pull-request failure on \`chore/template-sync\`; check the token and branch protection."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -487,17 +439,6 @@ jobs:
           egress-policy: audit
           notice: '🔄 Template Sync: proposing the sync and its redraw as one pull request.'
 
-      # The App's token when the caller configured one, else BOT_ACCESS_TOKEN,
-      # else nothing, and then the default GITHUB_TOKEN below. Each job mints
-      # its own: a token never crosses from one job to another.
-      - name: '🔑 Token'
-        id: token
-        uses: tannergolden/standards/.github/actions/app-token@v1
-        with:
-          app-id: ${{ inputs.app-id }}
-          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-          token: ${{ secrets.BOT_ACCESS_TOKEN }}
-
       # The staged commit and its parent, the branch the pull request
       # targets, which is all taking the commit back needs.
       - name: '📂 Checkout The Staged Sync'
@@ -525,14 +466,14 @@ jobs:
       - name: '⏸️ Hold Any Earlier Auto-Merge'
         if: ${{ !(inputs.automerge && steps.redrawn.outputs.clean == 'true') }}
         env:
-          GH_TOKEN: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: gh pr merge --disable-auto chore/template-sync --repo "$REPO" >/dev/null 2>&1 || true
 
       - name: '🚀 Propose The Sync As A Pull Request'
         uses: tannergolden/standards/.github/actions/open-pr@v1
         with:
-          token: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           branch: 'chore/template-sync'
           base: ${{ inputs.base }}
           automerge: ${{ inputs.automerge && steps.redrawn.outputs.clean == 'true' }}
@@ -550,7 +491,7 @@ jobs:
 
       - name: '🧹 Remove The Staging Branch'
         env:
-          GH_TOKEN: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
           gh api -X DELETE "repos/${REPO}/git/refs/heads/chore/template-sync-staged" --silent ||

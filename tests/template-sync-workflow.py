@@ -108,8 +108,7 @@ class TestTheReusableWorkflow:
     def test_workflow_files_follow_what_the_token_can_do(self):
         step = next(s for s in self.jobs()["sync"]["steps"] if s.get("id") == "sync")
         assert step["with"]["workflow-files"] == "auto"
-        # The token that pushes: the App's when configured, else BOT_ACCESS_TOKEN.
-        assert step["with"]["workflow-token"] == "${{ steps.token.outputs.token }}"
+        assert step["with"]["workflow-token"] == "${{ secrets.BOT_ACCESS_TOKEN }}"
 
     def test_the_sync_is_worked_out_on_the_branch_its_pull_request_targets(self):
         checkout = next(s for s in self.jobs()["sync"]["steps"] if s.get("uses", "").startswith(
@@ -120,9 +119,7 @@ class TestTheReusableWorkflow:
 
     def test_a_private_template_is_looked_up_with_the_token_that_can_see_it(self):
         resolve = next(s for s in self.jobs()["sync"]["steps"] if s.get("id") == "resolve")
-        # The App's read-only token for the owner's repositories when the App
-        # is configured, else BOT_ACCESS_TOKEN, else the built-in token.
-        assert resolve["env"]["GH_TOKEN"].replace(" ", "") == "${{steps.template-token.outputs.token||github.token}}"
+        assert resolve["env"]["GH_TOKEN"].replace(" ", "") == "${{secrets.BOT_ACCESS_TOKEN||github.token}}"
 
     def test_an_earlier_auto_merge_comes_off_before_a_run_that_did_not_earn_one_pushes(self):
         steps = self.jobs()["sync"]["steps"]

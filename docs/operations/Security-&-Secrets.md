@@ -50,48 +50,6 @@ We prioritize security from the very first commit. Our objective is to minimize 
 
 ---
 
-## 🤖 The Automation App
-
-Five shared workflows do what the built-in `GITHUB_TOKEN` cannot: push workflow files, open pull requests whose checks run, approve Dependabot's pull requests, and write settings and rulesets. They used to need personal access tokens, `BOT_ACCESS_TOKEN` and `ADMIN_TOKEN`, stored in every repository that runs them, and a leaked classic token is its owner's whole account. **A GitHub App is the preferred route.** Each job that needs more than the built-in token mints an installation token from it, which lasts an hour, holds only the permissions the App was granted, reaches only the repositories the App is installed on, and acts as the App rather than as you. The personal tokens still work, unchanged, as the fallback.
-
-A stub passes the App by name, beside the personal token it already passes:
-
-```yaml
-uses: tannergolden/standards/.github/workflows/auto-format.yml@v1
-with:
-  app-id: ${{ vars.BOT_APP_ID }} # a repository variable: an App ID is not secret
-secrets:
-  BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-  BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
-```
-
-| The calling repository has                                     | Each job acts with                                                                                                                                         |
-| :------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The `BOT_APP_ID` variable and the `BOT_APP_PRIVATE_KEY` secret | A token minted from the App. A key GitHub refuses, or an App not installed on the repository, fails the job and names the fix: it never falls back quietly |
-| Only one of the two                                            | The personal token, with a warning that half the App is configured                                                                                         |
-| Neither                                                        | `BOT_ACCESS_TOKEN` or `ADMIN_TOKEN`, exactly as before, and without those the built-in token wherever the workflow can use it                              |
-
-The minting is one composite action, [`app-token`](../../.github/actions/app-token/README.md), with openssl and curl: the key is written to a file only the runner's user can read and deleted in the same step, and the token is masked before anything could print it.
-
-### What the App needs, workflow by workflow
-
-| Workflow                            | Repository permissions, each **Read and write** unless marked | For                                                                                                     |
-| :---------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
-| `apply-standards.yml`               | Administration; Contents: Read                                | Settings and rulesets; Contents to read a private repository's workflows before a ruleset requires them |
-| `auto-format.yml`, `auto-index.yml` | Contents, Pull requests, Workflows                            | Push the topic branch and open its pull request, files under `.github/workflows/` included              |
-| `template-sync.yml`                 | Contents, Pull requests, Workflows                            | The same, and reading a private template, on which the App must be installed too                        |
-| `dependabot-automerge.yml`          | Pull requests                                                 | Retitle and approve Dependabot's pull requests                                                          |
-
-GitHub adds **Metadata: Read** to every App by itself, and none of these needs **Issues**: the issues they keep are written with the built-in token. One App for all of them holds the union, **Administration**, **Contents**, **Pull requests** and **Workflows**, with no account permissions; how to create and install it is in [🙋 What You Do By Hand](../introduction/What-You-Do-By-Hand.md#the-automation-app).
-
-> [!IMPORTANT]
-> **A Dependabot run reads only Dependabot secrets.** For `dependabot-automerge.yml`, store `BOT_APP_PRIVATE_KEY` under **Settings → Secrets and variables → Dependabot** as well. Without it there, that run warns that half the App is configured and falls back to `BOT_ACCESS_TOKEN`, as before.
-
-> [!NOTE]
-> **🔁 Intelligence Sync still takes `BOT_ACCESS_TOKEN`.** It calls `tannergolden/intelligence`'s workflow, which declares that secret and no App inputs, and a token minted in one job cannot be handed to a workflow another job calls. It moves to the App once the hub's workflow can mint one itself.
-
----
-
 ## 🧭 Rotation & Expiry Policy
 
 | Secret Category          | Persistence | Target Lifetime | Rotation Event        |

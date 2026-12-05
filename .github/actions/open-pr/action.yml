@@ -23,20 +23,11 @@
 # so without the trailer the required check fails and auto-merge could never
 # fire.
 #
-# Used as, with the token from the GitHub App where one is configured, from
-# BOT_ACCESS_TOKEN where not, and the default GITHUB_TOKEN without either:
-#
-#   - name: '🔑 Token'
-#     id: token
-#     uses: tannergolden/standards/.github/actions/app-token@v1
-#     with:
-#       app-id: ${{ inputs.app-id }}
-#       private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-#       token: ${{ secrets.BOT_ACCESS_TOKEN }}
+# Used as:
 #
 #   - uses: tannergolden/standards/.github/actions/open-pr@v1
 #     with:
-#       token: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
+#       token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
 #       branch: style/auto-format
 #       commit-title: 'style(auto): 🎨 fix formatting drift in 12 file(s)'
 #       pr-title: 'style(auto): 🎨 fix formatting drift'

@@ -50,9 +50,8 @@
 #                    own default branch, resolved at run time)
 #   AUTOMERGE - when 'true', queue the PR to squash-merge itself once the
 #                    required checks pass (needs 'Allow auto-merge' in the
-#                    repository settings, and the GitHub App's token or
-#                    BOT_ACCESS_TOKEN so the checks can run). Still gated on
-#                    green CI - nothing merges
+#                    repository settings, and BOT_ACCESS_TOKEN so the checks
+#                    can run). Still gated on green CI - nothing merges
 #                    unvalidated. Default: off (delivery waits for a human).
 # Token contract: every checkout in this repository runs with
 # persist-credentials: false (credential hygiene), so pushes ALWAYS use an
@@ -60,9 +59,8 @@
 # (GITHUB_REPOSITORY set); outside Actions the ordinary origin remote is
 # used. PRs opened with the default GITHUB_TOKEN do not trigger new
 # workflow runs, so required checks stay pending until a maintainer
-# re-runs them (or closes/reopens the PR). Configure the GitHub App, or a
-# BOT_ACCESS_TOKEN secret, to lift that limitation and to allow
-# workflow-file pushes.
+# re-runs them (or closes/reopens the PR). Configure a BOT_ACCESS_TOKEN
+# secret to lift that limitation and to allow workflow-file pushes.
 # =============================================================================
 set -euo pipefail
 
@@ -189,7 +187,7 @@ else
   PUSH_ARGS=(-u origin "$BRANCH")
 fi
 if ! git push --force "${PUSH_ARGS[@]}"; then
-  echo "::error title=Pull request::Failed to push branch '$BRANCH'. If this change includes .github/workflows/ files, the token must be able to write them: the default GITHUB_TOKEN never can, the GitHub App needs Workflows: write, and a BOT_ACCESS_TOKEN needs the workflow scope (classic) or Workflows: write (fine-grained). Otherwise verify branch-protection rules and the token's contents:write permission. No pull request was opened."
+  echo "::error title=Pull request::Failed to push branch '$BRANCH'. If this change includes .github/workflows/ files, the token must be able to write them: the default GITHUB_TOKEN never can, and a BOT_ACCESS_TOKEN needs the workflow scope (classic) or Workflows: write (fine-grained). Otherwise verify branch-protection rules and the token's contents:write permission. No pull request was opened."
   exit 1
 fi
 
@@ -213,7 +211,7 @@ if [ -n "$EXISTING" ]; then
 else
   if ! PR_URL=$(gh pr create --base "$BASE" --head "$BRANCH" \
     --title "$PR_TITLE" --body "$PR_BODY"); then
-    echo "::error title=Pull request::Could not open the pull request. If this repository blocks Actions-created PRs, enable 'Allow GitHub Actions to create and approve pull requests' (Settings → Actions → General), or configure the GitHub App or a BOT_ACCESS_TOKEN secret. The branch '$BRANCH' was pushed - you can open the PR manually."
+    echo "::error title=Pull request::Could not open the pull request. If this repository blocks Actions-created PRs, enable 'Allow GitHub Actions to create and approve pull requests' (Settings → Actions → General), or configure a BOT_ACCESS_TOKEN secret. The branch '$BRANCH' was pushed - you can open the PR manually."
     exit 1
   fi
   PR_REF="$PR_URL"
@@ -238,5 +236,5 @@ fi
 if [ "${AUTOMERGE:-}" = "true" ] && [ -n "$PR_REF" ]; then
   gh pr merge --auto --squash "$PR_REF" \
     && echo "::notice::Auto-merge enabled - the PR will merge automatically once required CI checks pass." \
-    || echo "::warning::Could not enable auto-merge (enable 'Allow auto-merge' in repository settings, and configure the GitHub App or BOT_ACCESS_TOKEN so required checks can run)."
+    || echo "::warning::Could not enable auto-merge (enable 'Allow auto-merge' in repository settings, and set BOT_ACCESS_TOKEN so required checks can run)."
 fi

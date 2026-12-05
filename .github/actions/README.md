@@ -50,7 +50,6 @@ working for a caller pinned to `v1` until the next major version
 | Action                | Ships                                   | Does                                                                                                  |
 | :-------------------- | :-------------------------------------- | :---------------------------------------------------------------------------------------------------- |
 | `harden`              |                                         | Pins the runner-hardening action in one place, and posts the job notice                               |
-| `app-token`           |                                         | Mints a GitHub App token when the caller configured an App, and hands on the personal token when not  |
 | `setup`               |                                         | Makes the toolchains a repository uses available, detected from its manifests                         |
 | `config`              | `config/*`                              | Hands a workflow a shared config file, honoring a caller override                                     |
 | `dco-check`           | `.github/scripts/dco-check.sh`          | Verifies the sign-off trailer on every human commit in a pull request                                 |
@@ -78,7 +77,6 @@ working for a caller pinned to `v1` until the next major version
 
 | Entry                                                   | Purpose                                                                                                                           |
 | :------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------- |
-| [`app-token/`](app-token/README.md)                     | Mints a GitHub App installation token when an App is configured, and hands on the personal access token when not.                 |
 | [`apply-rulesets/`](apply-rulesets/README.md)           | Creates or updates the published branch and tag rulesets on a repository, matched by name.                                        |
 | [`apply-settings/`](apply-settings/README.md)           | Brings a repository's settings in line with the published set, comparing before it writes.                                        |
 | [`check-frontmatter/`](check-frontmatter/README.md)     | Verifies every Markdown document opens with the hidden frontmatter the documentation standard defines.                            |

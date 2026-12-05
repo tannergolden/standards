@@ -178,7 +178,7 @@ ISSUE_TITLE = "🔄 Template sync is waiting on you"
 ISSUE_LABEL = "automated"
 REASONS = {
     "conflict": "You and the template changed the same part of it",
-    "needs a token": "It is a workflow file, and neither the GitHub App nor a BOT_ACCESS_TOKEN can write it",
+    "needs a token": "It is a workflow file, and no BOT_ACCESS_TOKEN can write it",
 }
 
 
@@ -208,7 +208,7 @@ def issue_body(template: str, pending: dict[str, dict], mapping: Mapping | None 
         "**A conflict** settles when the lines the template changed read as the template has them - "
         f"the sync pull request shows the change - {settle} Make the change on your default branch, "
         "never on the sync branch: each sync rewrites that branch from your default branch.\n\n"
-        "**A workflow file** settles once the GitHub App, or a `BOT_ACCESS_TOKEN` secret, can write workflows.\n\n"
+        "**A workflow file** settles once a `BOT_ACCESS_TOKEN` secret that can write workflows exists.\n\n"
         "This issue is redrawn on every sync and closes itself when nothing is waiting.\n"
     )
 

@@ -161,12 +161,11 @@ What the workflows do today decides what a `v2.0.0` involves:
 A change that would break a caller pinned to `@v1` waits here, so it is made once, together, rather
 than forgotten. Each was held back from v1 on purpose:
 
-| Change                                                                                   | Why it waits                                                                                                    |
-| :--------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| Delete the forwarders under `actions/`                                                   | A caller of an old address fails the day they go                                                                |
-| Pin each first-party reference inside a release to that release's commit, not `@v1`      | A release would then run its own actions, but the rewrite changes what every tag holds and how a release is cut |
-| Make `frontmatter: 'synced'` the CI default, in place of `warn`                          | A default that starts failing builds is a behaviour change for every caller that set nothing                    |
-| Drop the token fallbacks, `ADMIN_TOKEN` and `BOT_ACCESS_TOKEN`, for the GitHub App alone | A caller with a token and no App would stop applying settings, syncing workflow files and opening pull requests |
+| Change                                                                              | Why it waits                                                                                                    |
+| :---------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| Delete the forwarders under `actions/`                                              | A caller of an old address fails the day they go                                                                |
+| Pin each first-party reference inside a release to that release's commit, not `@v1` | A release would then run its own actions, but the rewrite changes what every tag holds and how a release is cut |
+| Make `frontmatter: 'synced'` the CI default, in place of `warn`                     | A default that starts failing builds is a behaviour change for every caller that set nothing                    |
 
 The golden path template's next major holds these, and a repository moves to it by changing `ref:`
 in its 🔄 Template Sync stub:

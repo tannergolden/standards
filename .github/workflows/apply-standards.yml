@@ -28,12 +28,9 @@
 # generating from a template rather than by a pull request from here.
 #
 # ⚠️ SETTINGS AND RULESETS REQUIRE AN ADMIN TOKEN. The default GITHUB_TOKEN
-# cannot write either, no matter what permissions the job requests. The
-# preferred one is a GitHub App's: pass its ID as `app-id` and its key as
-# BOT_APP_PRIVATE_KEY, and each of the two jobs mints a token from it that
-# lasts an hour. Without the App, a PAT with administration write as
-# ADMIN_TOKEN works as it always has. Without either, labels still apply and
-# the other two jobs say clearly why they stopped.
+# cannot write either, no matter what permissions the job requests. Provide a
+# PAT or GitHub App token with administration write as ADMIN_TOKEN. Without
+# one, labels still apply and the other two jobs say clearly why they stopped.
 #
 # ⚠️ RUN IT WITH dry-run FIRST. A ruleset names required status checks, and
 # a check that never reports blocks every merge in the repository. The dry
@@ -63,9 +60,7 @@
 #       with:
 #         apply-rulesets: true
 #         dry-run: ${{ inputs.dry-run }}
-#         app-id: ${{ vars.BOT_APP_ID }}
 #       secrets:
-#         BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
 #         ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
 #
 # ---
@@ -131,16 +126,6 @@ on:
         required: false
         type: string
         default: ''
-      app-id:
-        description: >-
-          The ID of the GitHub App the settings and rulesets jobs mint their
-          token from, with the BOT_APP_PRIVATE_KEY secret. A stub passes the
-          BOT_APP_ID repository variable. The App needs Administration: Read
-          and write, and for the rulesets on a private repository Contents:
-          Read. Empty uses ADMIN_TOKEN, as before.
-        required: false
-        type: string
-        default: ''
     outputs:
       settings-changes:
         description: >-
@@ -156,16 +141,8 @@ on:
       ADMIN_TOKEN:
         description: >-
           Token with administration write on this repository. Required for
-          settings and for rulesets unless the GitHub App is configured; the
-          default GITHUB_TOKEN can write neither, whatever permissions the
-          job requests.
-        required: false
-      BOT_APP_PRIVATE_KEY:
-        description: >-
-          The private key of the GitHub App that app-id names. With both set,
-          the settings and rulesets jobs act with a token minted from the App
-          instead of ADMIN_TOKEN, and fail, naming the fix, when it cannot be
-          minted.
+          settings and for rulesets; the default GITHUB_TOKEN can write
+          neither, whatever permissions the job requests.
         required: false
 
 permissions: {}
@@ -230,24 +207,14 @@ jobs:
         with:
           egress-policy: audit
 
-      # The App's token when the caller configured one, else ADMIN_TOKEN, else
-      # nothing. A configured App that cannot mint one fails here.
-      - name: '🔑 Admin Token'
-        id: token
-        uses: tannergolden/standards/.github/actions/app-token@v1
-        with:
-          app-id: ${{ inputs.app-id }}
-          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-          token: ${{ secrets.ADMIN_TOKEN }}
-
       # Same failure mode as the rulesets job, same early exit. A 403 from
       # the settings endpoint reads like a bug rather than a missing token.
       - name: '🔑 Verify Admin Token'
         env:
-          HAVE_ADMIN: ${{ steps.token.outputs.token != '' }}
+          HAVE_ADMIN: ${{ secrets.ADMIN_TOKEN != '' }}
         run: |
           if [ "$HAVE_ADMIN" != "true" ]; then
-            echo "::error title=Admin token required::Repository settings need a token with administration write. The default GITHUB_TOKEN cannot change them regardless of the permissions this job requests. Configure the GitHub App (the app-id input and the BOT_APP_PRIVATE_KEY secret), or add a PAT as the ADMIN_TOKEN secret, or set apply-settings to false."
+            echo "::error title=Admin token required::Repository settings need a token with administration write. The default GITHUB_TOKEN cannot change them regardless of the permissions this job requests. Add a PAT or GitHub App token as the ADMIN_TOKEN secret, or set apply-settings to false."
             exit 1
           fi
 
@@ -261,7 +228,7 @@ jobs:
         id: apply
         uses: tannergolden/standards/.github/actions/apply-settings@v1
         with:
-          token: ${{ steps.token.outputs.token }}
+          token: ${{ secrets.ADMIN_TOKEN }}
           settings-file: ${{ inputs.settings-file }}
           dry-run: ${{ inputs.dry-run }}
           fail-on-drift: ${{ inputs.fail-on-drift }}
@@ -287,24 +254,14 @@ jobs:
         with:
           egress-policy: audit
 
-      # The App's token when the caller configured one, else ADMIN_TOKEN, else
-      # nothing. A configured App that cannot mint one fails here.
-      - name: '🔑 Admin Token'
-        id: token
-        uses: tannergolden/standards/.github/actions/app-token@v1
-        with:
-          app-id: ${{ inputs.app-id }}
-          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-          token: ${{ secrets.ADMIN_TOKEN }}
-
       # Fail early and say why. The alternative is a 403 from the API that
       # reads like a bug rather than a missing token.
       - name: '🔑 Verify Admin Token'
         env:
-          HAVE_ADMIN: ${{ steps.token.outputs.token != '' }}
+          HAVE_ADMIN: ${{ secrets.ADMIN_TOKEN != '' }}
         run: |
           if [ "$HAVE_ADMIN" != "true" ]; then
-            echo "::error title=Admin token required::Rulesets need a token with administration write. The default GITHUB_TOKEN cannot write them regardless of the permissions this job requests. Configure the GitHub App (the app-id input and the BOT_APP_PRIVATE_KEY secret), or add a PAT as the ADMIN_TOKEN secret, or set apply-rulesets to false."
+            echo "::error title=Admin token required::Rulesets need a token with administration write. The default GITHUB_TOKEN cannot write them regardless of the permissions this job requests. Add a PAT or GitHub App token as the ADMIN_TOKEN secret, or set apply-rulesets to false."
             exit 1
           fi
 
@@ -317,7 +274,7 @@ jobs:
       - name: '🛡️ Apply Rulesets'
         uses: tannergolden/standards/.github/actions/apply-rulesets@v1
         with:
-          token: ${{ steps.token.outputs.token }}
+          token: ${{ secrets.ADMIN_TOKEN }}
           rulesets-dir: ${{ inputs.rulesets-dir }}
           dry-run: ${{ inputs.dry-run }}
 

@@ -666,9 +666,9 @@ def plan(
         if defer(path) or (decision.pair and defer(decision.pair)):
             for name in filter(None, (path, decision.pair)):
                 decisions[name] = Decision(name, "deferred", detail=(
-                    "A workflow file, and this run's token cannot write workflows. Configure the "
-                    "GitHub App with Workflows write, or set a BOT_ACCESS_TOKEN that can - the "
-                    "`workflow` scope, or Workflows write - and the next sync delivers it."),
+                    "A workflow file, and this run's token cannot write workflows. Set a "
+                    "BOT_ACCESS_TOKEN that can - the `workflow` scope, or Workflows write - and the "
+                    "next sync delivers it."),
                     diff=decisions[name].diff)
     return [decisions[p] for p in sorted(decisions)]
 

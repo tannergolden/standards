@@ -16,20 +16,11 @@
 # checks will never report and every pull request will wait forever. Match
 # the ids, or pass your own rulesets directory.
 #
-# Used as, with the token from the GitHub App where one is configured and
-# from ADMIN_TOKEN where not:
-#
-#   - name: '🔑 Token'
-#     id: token
-#     uses: tannergolden/standards/.github/actions/app-token@v1
-#     with:
-#       app-id: ${{ inputs.app-id }}
-#       private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
-#       token: ${{ secrets.ADMIN_TOKEN }}
+# Used as:
 #
 #   - uses: tannergolden/standards/.github/actions/apply-rulesets@v1
 #     with:
-#       token: ${{ steps.token.outputs.token }}
+#       token: ${{ secrets.ADMIN_TOKEN }}
 #       repository: owner/repo
 #       dry-run: true
 #
