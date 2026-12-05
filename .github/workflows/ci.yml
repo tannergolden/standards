@@ -94,6 +94,11 @@ on:
         required: false
         type: string
         default: '22.x'
+      node-version-file:
+        description: "A file naming the Node.js version, such as .nvmrc. When given, it decides the version and `node-version` is not read."
+        required: false
+        type: string
+        default: ''
       python-version:
         description: 'Python version, used when the repository has Python files.'
         required: false
@@ -310,6 +315,7 @@ jobs:
         uses: tannergolden/standards/.github/actions/setup@v1
         with:
           node-version: ${{ inputs.node-version }}
+          node-version-file: ${{ inputs.node-version-file }}
           python-version: ${{ inputs.python-version }}
           java-version: ${{ inputs.java-version }}
           install: ${{ inputs.setup-command == '' }}

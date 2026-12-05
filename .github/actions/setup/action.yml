@@ -85,6 +85,10 @@ inputs:
     description: 'Node.js version, used when a package.json is present.'
     required: false
     default: '22.x'
+  node-version-file:
+    description: "A file naming the Node.js version, such as .nvmrc or package.json. When given, it decides the version and `node-version` is not read."
+    required: false
+    default: ''
   python-version:
     description: 'Python version, used when a Python manifest is present.'
     required: false
@@ -172,7 +176,8 @@ runs:
       if: hashFiles('package.json') != ''
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: ${{ inputs.node-version }}
+        node-version: ${{ inputs.node-version-file == '' && inputs.node-version || '' }}
+        node-version-file: ${{ inputs.node-version-file }}
         # Cache only alongside a lockfile: `npm ci` requires one, and the
         # cache step fails outright in a repository that has none.
         cache: ${{ (inputs.cache == 'true' && hashFiles('package-lock.json') != '') && 'npm' || '' }}
@@ -219,7 +224,8 @@ runs:
       if: steps.corepack.outputs.cache != ''
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
-        node-version: ${{ inputs.node-version }}
+        node-version: ${{ inputs.node-version-file == '' && inputs.node-version || '' }}
+        node-version-file: ${{ inputs.node-version-file }}
         cache: ${{ steps.corepack.outputs.cache }}
 
     - name: '🐍 Setup Python'
