@@ -154,6 +154,7 @@ The third column is the heading the file is listed under in the pull request.
 | -                    | is deleted                        | 🙈 Switched off, because you deleted it: recorded, never re-created |
 | -                    | was deleted, and switched back on | ♻️ Switched back on and restored                                    |
 | reshaped its list    | is switched off                   | ✋ Held off, as you chose: your choice is written back by name      |
+| left its folder      | is new there                      | ✋ Held off, as you chose: its line arrives with a `#`              |
 | changed a workflow   | -                                 | ⏸️ Waiting on a token, until one that can write workflows exists    |
 | ships an unsafe path | -                                 | ⛔ Skipped as unsafe: never written                                 |
 | -                    | is switched off                   | Never touched                                                       |
@@ -249,13 +250,25 @@ list at the version synced to; one in your copy decides nothing.
 
 **A `docs/` or `assets/` you hid is synced where it lives.** A repository may keep the template's
 `docs/` as `.docs/`, or its `assets/` as `.assets/`, out of the way of its own folders, as a notes
-vault does. When yours tracks files under `.docs/` and none under `docs/`, every file the template
-keeps under `docs/` is read and written in `.docs/` instead: a change merges into your copy there, a
-new file arrives there, and no sync ever brings `docs/` back. The same holds for `assets/`. Your list
+vault does. When more of the template's `docs/` files are under `.docs/` than under `docs/` - or,
+with none on either side, yours tracks files under `.docs/` and none under `docs/` - every file the
+template keeps under `docs/` is read and written in `.docs/` instead: a change merges into your copy
+there, a new file arrives there, and no sync ever brings `docs/` back. A `docs/` of your own beside
+it, such as a site GitHub Pages publishes, leaves it so. The same holds for `assets/`. Your list
 and the lock keep naming the template's paths, such as `/docs/README.md`, so a lock recorded before
 you moved the folder still holds; a `# keep mine:` note may name the file by either path. A folder
 the template itself ships under the hidden name is never relocated onto. Only paths move, never the
 words in a file, so a page that names `docs/` still does.
+
+**These two are the only moves a sync follows.** A folder renamed or moved anywhere else reads as
+deleted: each file the template keeps current there is switched off, and the copies you moved are
+yours. A sync cannot tell a move from a deletion, so the pull request says either may be the case.
+
+**A folder you left stays left.** A file the template adds later to a folder you deleted, moved or
+took over - every file the template keeps current there switched off - arrives switched off: its line
+is written with a `#`, the pull request lists it under ✋ Held off, and the folder is not brought
+back. Take the `#` away and the next sync delivers it. A file in a folder the template never shipped
+before, or at the root, arrives as ever.
 
 **In `.gitignore`, other ignore files and `.gitattributes`, two additions in one place are kept.**
 Both appending to the end of `.gitignore` is the commonest change either side makes, and git calls

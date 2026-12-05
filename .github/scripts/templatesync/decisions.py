@@ -391,7 +391,8 @@ def decide(
                             detail="You switched this file back on in .github/template-sync.")
         recorded = target if base is MISSING else base
         return Decision(path, "owner-deleted", state=FileState(recorded.sha, recorded.mode, True),
-                        detail="You deleted this file, so it is now switched off in .github/template-sync.")
+                        detail="You deleted this file, or moved it somewhere a sync does not follow, so it is "
+                               "now switched off in .github/template-sync.")
 
     # A file the owner writes, with sections the template keeps, syncs those
     # sections alone, even where it has no baseline to merge from - unless the

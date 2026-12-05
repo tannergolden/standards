@@ -603,12 +603,32 @@ class TestAHiddenFolderIsSyncedWhereItLives:
         world.generate()
         world.owner({"docs/guide.md": None, ".docs/guide.md": world.text("docs/guide.md")}, message="hide docs")
 
-    def test_it_needs_the_hidden_folder_and_nothing_at_the_template_path(self):
+    def test_the_templates_own_files_say_which_folder_holds_them(self):
         assert sync.hidden_folders([".docs/a.md", "README.md"], ["docs/a.md"]).pairs == (("docs", ".docs"),)
         assert sync.hidden_folders([".assets/logo.svg"], ["assets/logo.svg"]).pairs == (("assets", ".assets"),)
-        assert sync.hidden_folders([".docs/a.md", "docs/b.md"], ["docs/a.md"]).pairs == ()
+        # A docs/ of the owner's own, such as a site GitHub Pages publishes, leaves the hidden one hidden.
+        assert sync.hidden_folders([".docs/a.md", "docs/index.html"], ["docs/a.md"]).pairs == (("docs", ".docs"),)
+        # The template's files where it ships them, and a stray copy of one under .docs/: nothing is hidden.
+        assert sync.hidden_folders(["docs/a.md", "docs/b.md", ".docs/a.md"], ["docs/a.md", "docs/b.md"]).pairs == ()
+        # As many of the template's files on each side: hidden only with nothing at all under docs/.
+        assert sync.hidden_folders(["docs/a.md", ".docs/b.md"], ["docs/a.md", "docs/b.md"]).pairs == ()
+        assert sync.hidden_folders([".docs/notes.md"], ["docs/a.md"]).pairs == (("docs", ".docs"),)
         assert sync.hidden_folders([".docs/a.md"], ["docs/a.md", ".docs/x.md"]).pairs == ()
         assert sync.hidden_folders(["docs/a.md"], ["docs/a.md"]).pairs == ()
+        # These two are the only moves followed: any other name is not a hidden folder.
+        assert sync.hidden_folders(["documentation/a.md"], ["docs/a.md"]).pairs == ()
+
+    def test_a_docs_folder_of_the_owners_own_leaves_the_hidden_one_synced(self, sync_world):
+        self.hide_docs(sync_world)
+        sync_world.owner({"docs/index.html": "<h1>Our site</h1>\n"}, message="publish a site")
+        sync_world.release("v1.1.0", {"docs/guide.md": "# Guide v2\n", "docs/new.md": "# New\n",
+                                      ".github/template-sync": listed("docs/new.md")})
+        result = sync_world.run_sync()
+        assert sync_world.outcomes(result)["docs/guide.md"] == "updated"
+        assert sync_world.outcomes(result)["docs/new.md"] == "added"
+        assert sync_world.text(".docs/guide.md") == "# Guide v2\n" and sync_world.text(".docs/new.md") == "# New\n"
+        assert sorted(p.name for p in (sync_world.repo / "docs").rglob("*") if p.is_file()) == ["index.html"]
+        assert not sync_world.run_sync().changed
 
     def test_a_change_and_a_new_file_land_in_the_hidden_folder(self, sync_world):
         self.hide_docs(sync_world)
@@ -652,6 +672,83 @@ class TestAHiddenFolderIsSyncedWhereItLives:
         result = sync_world.run_sync()
         assert sync_world.outcomes(result)["docs/guide.md"] == "yours-kept"
         assert sync_world.text(".docs/guide.md").startswith("# Our guide")
+
+
+class TestAFolderTheOwnerLeftStaysLeft:
+    """A file the template adds later never brings back a folder the owner deleted, moved or took over."""
+
+    @staticmethod
+    def grow_docs(world, **more):
+        files = {"docs/new.md": "# New\n", "docs/deep/more.md": "# More\n", **more}
+        world.release("v1.1.0", {**files, ".github/template-sync": listed(*files)})
+
+    @staticmethod
+    def docs_files(world):
+        return sorted(str(p.relative_to(world.repo)) for p in (world.repo / "docs").rglob("*") if p.is_file())
+
+    def test_a_new_file_in_a_deleted_folder_starts_switched_off(self, sync_world):
+        sync_world.release("v1.0.1", {})
+        sync_world.generate()
+        sync_world.owner({"docs/guide.md": None}, message="no docs")
+        self.grow_docs(sync_world)
+        result = sync_world.run_sync()
+        outcomes = sync_world.outcomes(result)
+        assert outcomes["docs/guide.md"] == "owner-deleted"
+        assert outcomes["docs/new.md"] == "held-off" and outcomes["docs/deep/more.md"] == "held-off"
+        assert self.docs_files(sync_world) == []
+        listing = sync_world.text(".github/template-sync")
+        assert "\n#/docs/new.md\n" in listing and "\n#/docs/deep/more.md\n" in listing
+        assert "in a folder you deleted, moved or keep switched off" in result.report
+        assert not sync_world.run_sync().changed
+
+    def test_taking_the_hash_away_brings_the_file_after_all(self, sync_world):
+        sync_world.release("v1.0.1", {})
+        sync_world.generate()
+        sync_world.owner({"docs/guide.md": None}, message="no docs")
+        self.grow_docs(sync_world)
+        sync_world.run_sync()
+        sync_world.owner({".github/template-sync": sync_world.text(".github/template-sync").replace(
+            "#/docs/new.md\n", "/docs/new.md\n")}, message="I want this one")
+        result = sync_world.run_sync()
+        assert sync_world.outcomes(result)["docs/new.md"] == "added"
+        assert self.docs_files(sync_world) == ["docs/new.md"]
+        assert not sync_world.run_sync().changed
+
+    def test_a_folder_moved_elsewhere_reads_as_deleted(self, sync_world):
+        sync_world.release("v1.0.1", {})
+        sync_world.generate()
+        sync_world.owner({"docs/guide.md": None, "documentation/guide.md": sync_world.text("docs/guide.md")},
+                         message="docs/ is documentation/ here")
+        sync_world.release("v1.1.0", {"docs/guide.md": "# Guide v2\n", "docs/new.md": "# New\n",
+                                      ".github/template-sync": listed("docs/new.md")})
+        result = sync_world.run_sync()
+        guide = next(d for d in result.decisions if d.path == "docs/guide.md")
+        assert guide.outcome == "owner-deleted" and "moved it somewhere a sync does not follow" in guide.detail
+        assert sync_world.outcomes(result)["docs/new.md"] == "held-off"
+        assert self.docs_files(sync_world) == []
+        assert sync_world.text("documentation/guide.md").startswith("# Guide\n")
+
+    def test_a_folder_the_owner_took_over_gets_no_strangers(self, sync_world):
+        sync_world.release("v1.0.1", {})
+        sync_world.generate()
+        sync_world.owner({"docs/guide.md": "# Our own guide\n", "docs/site.md": "# Site\n",
+                          ".github/template-sync": sync_world.text(".github/template-sync").replace(
+                              "\n/docs/guide.md\n", "\n#/docs/guide.md\n")}, message="docs/ is our site")
+        self.grow_docs(sync_world)
+        result = sync_world.run_sync()
+        assert sync_world.outcomes(result)["docs/new.md"] == "held-off"
+        assert self.docs_files(sync_world) == ["docs/guide.md", "docs/site.md"]
+        assert sync_world.text("docs/guide.md") == "# Our own guide\n"
+
+    def test_a_new_file_in_a_folder_still_kept_arrives_as_ever(self, sync_world):
+        sync_world.release("v1.0.1", {})
+        sync_world.generate()
+        self.grow_docs(sync_world, **{"tools/new.py": "print('new')\n"})
+        result = sync_world.run_sync()
+        outcomes = sync_world.outcomes(result)
+        assert {outcomes[p] for p in ("docs/new.md", "docs/deep/more.md", "tools/new.py")} == {"added"}
+        assert self.docs_files(sync_world) == ["docs/deep/more.md", "docs/guide.md", "docs/new.md"]
+        assert not sync_world.run_sync().changed
 
 
 class TestTheTemplatesSectionsAreChecked:

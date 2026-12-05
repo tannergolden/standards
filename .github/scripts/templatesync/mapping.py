@@ -84,12 +84,16 @@ class Mapping:
 # docs/ and assets/ to .docs/ and .assets/, where an editor that hides
 # dot-folders leaves them out of the way. Read naively, every file in a moved
 # folder is one the owner deleted, and every file the template adds there
-# re-creates the folder they moved. So a generated repository that tracks
-# files under .docs/ and none under docs/ has the template's docs/ synced
-# into .docs/, and the same for assets/. The list and the lock keep naming
-# the template's own paths, so a lock recorded before the move still holds;
-# only the files are read and written where they live here. A mapped
+# re-creates the folder they moved. So a generated repository that keeps the
+# template's files under .docs/ rather than docs/ has the template's docs/
+# synced into .docs/, and the same for assets/. The list and the lock keep
+# naming the template's own paths, so a lock recorded before the move still
+# holds; only the files are read and written where they live here. A mapped
 # repository says where each folder lives in its mapping instead.
+#
+# These two are the only moves followed. A folder moved anywhere else reads
+# as deleted: its files stop syncing, and a file the template adds to it
+# later is held off rather than re-creating it.
 HIDEABLE = ("docs", "assets")
 
 
@@ -123,17 +127,26 @@ class Relocation:
 
 
 def hidden_folders(paths: Iterable[str], shipped: Iterable[str]) -> Relocation:
-    """The folders a generated repository hid: files under `.docs/` and none under `docs/`, and so on.
+    """The folders a generated repository hid: the template's `docs/` files kept under `.docs/`, and so on.
 
-    A folder the template itself ships under the hidden name is never
+    The template's own files decide, never the owner's: more of them under
+    `.docs/` than under `docs/` means the folder was hidden, so a `docs/` the
+    owner keeps for something else, such as a site GitHub Pages publishes,
+    leaves the hidden folder hidden. With none of the template's files on
+    either side, files under `.docs/` and none under `docs/` still mean
+    hidden. A folder the template itself ships under the hidden name is never
     relocated onto, since its files and the relocated ones would collide.
     """
     here, ships = set(paths), set(shipped)
     pairs = []
     for name in HIDEABLE:
         hidden = "." + name
-        if (any(covers([hidden], p) for p in here) and not any(covers([name], p) for p in here)
-                and not any(covers([hidden], p) for p in ships)):
+        if any(covers([hidden], p) for p in ships):
+            continue
+        theirs = [p for p in ships if covers([name], p)]
+        shown = sum(p in here for p in theirs)
+        tucked = sum(hidden + p[len(name):] in here for p in theirs)
+        if tucked > shown or (not any(covers([name], p) for p in here) and any(covers([hidden], p) for p in here)):
             pairs.append((name, hidden))
     return Relocation(tuple(pairs))
 

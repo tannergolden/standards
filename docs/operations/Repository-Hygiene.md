@@ -31,7 +31,7 @@ A clean repository is a fast repository. We prioritize organization and automati
 
 ## 🏗️ Standard Repository Topology
 
-We adhere to a standardized structure so that any developer - or agent - can navigate the project within seconds of cloning. This is the shipped layout; add `src/`, `tests/`, `packages/`, `benchmarks/`, and `examples/` as your project grows (all five are pre-reserved in the template's layout):
+We adhere to a standardized structure so that any developer - or agent - can navigate the project within seconds of cloning. This is the shipped layout, a starting point rather than a rule: a repository generated from the template may delete, hide or reshape any of its folders, as its own [Your Layout](https://github.com/tannergolden/path/blob/HEAD/.github/template-sync.md#-your-layout) section says. Add `src/`, `tests/`, `packages/`, `benchmarks/`, and `examples/` as your project grows (all five are pre-reserved in the template's layout):
 
 ```txt
 / (repo root)
@@ -92,16 +92,16 @@ The root is deliberately minimal: everything relocatable already lives in `confi
 
 ## 🧱 The Mandatory Root Layer
 
-Every fork or new project seeded from this standards-based repository must maintain these core artifacts to remain compliant with our delivery standards.
+Every fork or new project seeded from this standards-based repository must maintain these core artifacts to remain compliant with our delivery standards, `assets/` aside: the template ships it as a starting place, and a repository may hide it as `.assets/` or delete it.
 
-| File              | Purpose                               | Why it Matters                                                                                                                                                                                      |
-| :---------------- | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`README.md`**   | First contact and navigation.         | Orients new contributors instantly.                                                                                                                                                                 |
-| **`LICENSE`**     | Legal governance.                     | Defines how the code can be consumed.                                                                                                                                                               |
-| **`SECURITY.md`** | Responsibility disclosure.            | Provides a path for ethical vulnerability reporting.                                                                                                                                                |
-| **`CODEOWNERS`**  | Review accountability.                | Ensures changes are routed to the right experts.                                                                                                                                                    |
-| **`.gitignore`**  | Noise cancellation.                   | Prevents secrets and artifacts from leaking into Git.                                                                                                                                               |
-| **`assets/`**     | A home for what presents the project. | Every repository carries it, whatever the project: it starts with `branding/`, `screenshots/`, `diagrams/` and `html/`, and the Markdown Kit makes a folder there for each part of a page it draws. |
+| File              | Purpose                               | Why it Matters                                                                                                                                                                                |
+| :---------------- | :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`README.md`**   | First contact and navigation.         | Orients new contributors instantly.                                                                                                                                                           |
+| **`LICENSE`**     | Legal governance.                     | Defines how the code can be consumed.                                                                                                                                                         |
+| **`SECURITY.md`** | Responsibility disclosure.            | Provides a path for ethical vulnerability reporting.                                                                                                                                          |
+| **`CODEOWNERS`**  | Review accountability.                | Ensures changes are routed to the right experts.                                                                                                                                              |
+| **`.gitignore`**  | Noise cancellation.                   | Prevents secrets and artifacts from leaking into Git.                                                                                                                                         |
+| **`assets/`**     | A home for what presents the project. | The template ships it, whatever the project: it starts with `branding/`, `screenshots/`, `diagrams/` and `html/`, and the Markdown Kit makes a folder there for each part of a page it draws. |
 
 ---
 

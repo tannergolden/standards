@@ -161,6 +161,38 @@ class Result:
     redraw_later: list[str] = dataclasses.field(default_factory=list)
 
 
+def left_folders(arriving: set[str], known: set[str], current: set[str], alive: set[str],
+                 here: set[str]) -> set[str]:
+    """The new files whose folder the owner left, which arrive switched off rather than re-creating it.
+
+    Walking up from each new file's folder, the nearest folder the template
+    shipped files in before decides. When none of those files is here any
+    more, the owner deleted the folder or moved it somewhere a sync does not
+    follow. When some are here but none the template keeps current is still
+    switched on, the owner took the folder over. Either way the new file
+    starts switched off. A file in a folder the template never shipped
+    before, or at the root, arrives as ever.
+
+    `known` is every path the lock records, `current` those the template's
+    list keeps current, `alive` those switched on and present here, and
+    `here` every path present, each by the template's own paths.
+    """
+    left = set()
+    for path in arriving:
+        folder = path.rpartition("/")[0]
+        while folder:
+            under = {p for p in known if p.startswith(folder + "/")}
+            if under:
+                kept = under & current
+                if not under & here or (kept and not kept & alive):
+                    left.add(path)
+                    break
+                if kept:
+                    break
+            folder = folder.rpartition("/")[0]
+    return left
+
+
 def text_of(data: bytes, path: str) -> str:
     """A file this script reads as text, or a sentence naming why it cannot be."""
     try:
@@ -326,9 +358,10 @@ def run(
                     into[old_here] = new_here
         synced = set(shipped) | {p for p in known if mapping.there(p) is not None}
         held: set[str] = set()
+        left: set[str] = set()
     else:
         moves, replaced = template_moves(template_dir, known, commit)
-        held = set()
+        held, left = set(), set()
         if ours_list is None:
             synced = set()
         else:
@@ -344,6 +377,16 @@ def run(
             # file out from under a folder pattern anyway.
             asked = exact_on(ours_list)
             synced -= {p for p, s in known.items() if s.deleted and p not in asked}
+            # ⚠️ NOR DOES A FOLDER THE OWNER LEFT. A file the template adds
+            # to a folder the owner deleted, moved or took over would bring
+            # the folder back, or drop a stranger into their own; it starts
+            # switched off instead, unless its own line is already on. A
+            # file the template moved is the move's to settle, not this.
+            arriving = {p for p in synced if p in shipped and p not in known and p not in ours} - set(
+                moves.values()) - set(replaced.values())
+            left = left_folders(arriving, set(known), matched(target_list, set(shipped)) & set(known),
+                                synced & set(ours), set(ours)) - asked
+            synced -= left
 
     # The template's own notes, from its list at this version: the files it
     # keeps whole, at the paths they live at here, and the blocks a generated
@@ -406,6 +449,10 @@ def run(
             for old, new in sorted(replaced.items())
             if new in shipped and new not in synced and old not in synced and escape(new) not in already
             and new not in mentioned and new not in held]
+        notes += [Decision(path, "held-off", detail=(
+            "It is new in the template, in a folder you deleted, moved or keep switched off, so it starts "
+            "switched off too rather than bringing the folder back. If you want it, take the `#` away from its "
+            "line.")) for path in sorted(left) if path not in {n.path for n in notes}]
         noted = {d.path for d in notes}
         decisions = sorted([d for d in decisions if d.path not in noted] + notes, key=lambda d: d.path)
 
@@ -426,7 +473,7 @@ def run(
             base_list,
             target_list,
             ours_list,
-            disabled=[d.path for d in decisions if d.outcome == "owner-deleted"],
+            disabled=[d.path for d in decisions if d.outcome == "owner-deleted"] + sorted(left),
             renames=moves,
             carry_off=replaced,
             waiting=[d.path for d in decisions if d.path not in shipped and (
@@ -436,7 +483,8 @@ def run(
         if ours_list is not None:
             reference = base_list if base_list is not None else target_list
             list_text, _ = honour_choices(list_text, ours_list, reference, set(shipped), {**moves, **replaced},
-                                          settled=[d.path for d in decisions if d.outcome == "owner-deleted"])
+                                          settled=[d.path for d in decisions if d.outcome == "owner-deleted"]
+                                          + sorted(left))
     list_changed = list_text != ours_list
 
     writes = {d.path: d.write for d in decisions if d.write is not None}
