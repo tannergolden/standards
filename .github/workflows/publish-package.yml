@@ -68,7 +68,13 @@
 #         npm: true
 #         build-command: 'npm ci && npm run build'
 #         dry-run: ${{ inputs.dry-run || false }}
-#       secrets: inherit
+#       # Only what this project publishes with: a secret not passed is empty.
+#       secrets:
+#         NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+#         PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+#         CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+#         REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
+#         REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
 #
 # ---
 
@@ -332,7 +338,7 @@ jobs:
             echo "method=trusted" >> "$GITHUB_OUTPUT"
             echo "No NPM_TOKEN: publishing through trusted publishing with npm ${NPM}, as ${GITHUB_REPOSITORY} and ${CALLER}."
           else
-            echo "::error title=No npm credential::This workflow was asked to publish to npm, but it has no NPM_TOKEN and no OIDC identity to publish with. Grant 'id-token: write' to the calling job, or add NPM_TOKEN and pass 'secrets: inherit', or set dry-run to rehearse without either. Failing rather than skipping, because a skipped publish looks identical to a successful one."
+            echo "::error title=No npm credential::This workflow was asked to publish to npm, but it has no NPM_TOKEN and no OIDC identity to publish with. Grant 'id-token: write' to the calling job, or add NPM_TOKEN and pass it from the stub by name, under its 'secrets:', or set dry-run to rehearse without either. Failing rather than skipping, because a skipped publish looks identical to a successful one."
             exit 1
           fi
 
@@ -698,7 +704,7 @@ jobs:
           elif [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
             echo "No CARGO_REGISTRY_TOKEN: the publish step mints a short-lived token through trusted publishing."
           else
-            echo "::error title=No crates.io credential::This workflow was asked to publish to crates.io, but it has no CARGO_REGISTRY_TOKEN and no OIDC identity to publish with. Grant 'id-token: write' to the calling job, or add CARGO_REGISTRY_TOKEN and pass 'secrets: inherit', or set dry-run to rehearse without either."
+            echo "::error title=No crates.io credential::This workflow was asked to publish to crates.io, but it has no CARGO_REGISTRY_TOKEN and no OIDC identity to publish with. Grant 'id-token: write' to the calling job, or add CARGO_REGISTRY_TOKEN and pass it from the stub by name, under its 'secrets:', or set dry-run to rehearse without either."
             exit 1
           fi
 

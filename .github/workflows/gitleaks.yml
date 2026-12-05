@@ -33,7 +33,6 @@
 #       permissions:
 #         contents: read # full-history checkout for the secret scan
 #       uses: tannergolden/standards/.github/workflows/gitleaks.yml@v1
-#       secrets: inherit
 #
 # ---
 

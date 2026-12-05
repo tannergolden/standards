@@ -34,7 +34,8 @@
 #       uses: tannergolden/standards/.github/workflows/preview-deploy.yml@v1
 #       with:
 #         deploy-command: 'npx vercel deploy --prebuilt --token "$DEPLOY_TOKEN"'
-#       secrets: inherit
+#       secrets:
+#         DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
 #
 # ---
 

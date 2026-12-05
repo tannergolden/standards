@@ -60,7 +60,8 @@
 #       with:
 #         apply-rulesets: true
 #         dry-run: ${{ inputs.dry-run }}
-#       secrets: inherit
+#       secrets:
+#         ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
 #
 # ---
 

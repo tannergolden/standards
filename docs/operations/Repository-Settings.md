@@ -114,7 +114,8 @@ jobs:
       apply-settings: true
       dry-run: true
       fail-on-drift: true
-    secrets: inherit
+    secrets:
+      ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
 ```
 
 ### Departing from the standard

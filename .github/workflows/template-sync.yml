@@ -75,7 +75,8 @@
 #         issues: write # keep the waiting-files issue current
 #         pull-requests: write # open or update the sync pull request
 #       uses: tannergolden/standards/.github/workflows/template-sync.yml@v1
-#       secrets: inherit
+#       secrets:
+#         BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
 #
 # ---
 

@@ -53,7 +53,8 @@
 #         contents: write # push the fixed topic branch (PR-only flow)
 #         pull-requests: write # open or update the auto-format pull request
 #       uses: tannergolden/standards/.github/workflows/auto-format.yml@v1
-#       secrets: inherit
+#       secrets:
+#         BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
 #
 # ---
 

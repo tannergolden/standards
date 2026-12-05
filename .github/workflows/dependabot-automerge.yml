@@ -34,7 +34,8 @@
 #         contents: write # allow the squash merge once required checks pass
 #         pull-requests: write # approve the pull request
 #       uses: tannergolden/standards/.github/workflows/dependabot-automerge.yml@v1
-#       secrets: inherit
+#       secrets:
+#         BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
 #
 # ---
 
