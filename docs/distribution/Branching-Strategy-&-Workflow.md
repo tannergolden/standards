@@ -1,6 +1,6 @@
 <!--
 title: '🌿 BRANCHING STRATEGY & WORKFLOW'
-description: 'The quad-tier branching model, the default branch for each phase of a repository, and the workflow for moving code to production.'
+description: 'The quad-tier branching model, the default branch for each phase of a repository, the simple mode a small repository can run instead, and the workflow for moving code to production.'
 type: standard
 -->
 
@@ -41,6 +41,19 @@ Each change of default branch is made by hand, in the repository's settings (Set
 2. **Completed**: make `Release` the default. It stays there unless the repository is archived.
 3. **Archived**: push the most up-to-date changes to a new `Archived` branch, one last time; make `Archived` the default; then delete every other branch.
 4. **Opened back up**: an archived repository goes back to `Development`. Create `Development` again from `Archived` and make it the default, then create the other long-lived branches from it, as on Day 0.
+
+---
+
+## 🌱 The Simple Mode
+
+**A repository that ships by tag, with one maintainer or a few and no environment to stage in, can run on one long-lived branch.** `Development` stays the default for its whole working life: every topic branch opens its pull request against it, and each release is a tag cut from it, with 🏷️ Cut Release or the project's own release workflow. Nothing else changes. The same rulesets protect the default branch and the tags, and the ones written for `Experimental`, `Preview` and `Release` name branches that do not exist, so they wait, doing nothing, until those branches are created. No workflow needs editing: every stub runs on whichever long-lived branch is the default.
+
+| Choose                  | When                                                                                                       |
+| :---------------------- | :--------------------------------------------------------------------------------------------------------- |
+| **The simple mode**     | A library, a tool or a kit consumed by tag, a solo project, or no preview environment to deploy to         |
+| **The quad-tier model** | Users on a release line, a preview environment to validate in, or more than a few people merging each week |
+
+On Day 0, the simple mode skips creating `Experimental`, `Preview` and `Release`, and `Development` stays the default branch the template gave it. **Moving to the quad-tier model later** is that step, taken at any time: create the three from `Development`, which stays the default, because a repository already in development never goes back to `Experimental`. Once the project is complete or archived, the last two rows of the phase table apply in either mode: create `Release`, or `Archived`, from `Development`, and make it the default.
 
 ---
 
