@@ -38,6 +38,7 @@ _Every script, every shell block._
 | [`apply-settings-validation.py`](apply-settings-validation.py)                     | A settings file that yields nothing, or names what it cannot, must fail.                          |
 | [`apply-standards-dry-run.py`](apply-standards-dry-run.py)                         | A dry run must be visible in every job that performs one.                                         |
 | [`auto-format-isolation.py`](auto-format-isolation.py)                             | The code that formats never runs where a secret can be read.                                      |
+| [`auto-format-own-config.py`](auto-format-own-config.py)                           | Auto-format formats with the repository's own Prettier configuration when it has one.             |
 | [`auto-format-preconditions.py`](auto-format-preconditions.py)                     | Auto-format must skip when it cannot run, not fail.                                               |
 | [`automerge-requires-a-check.py`](automerge-requires-a-check.py)                   | Auto-merge is queued only once the base branch requires a check.                                  |
 | [`branch-name-promotions.py`](branch-name-promotions.py)                           | A promotion is not a misnamed branch, and a fork's branch is not ours to name.                    |
@@ -87,10 +88,14 @@ _Every script, every shell block._
 | [`make-target-probes.py`](make-target-probes.py)                                   | Every `make` target probe finds a target that is there, under the shell Actions runs it with.     |
 | [`merge-queue.py`](merge-queue.py)                                                 | Every required check passes on a merge group, where there is no pull request.                     |
 | [`node-package-managers.py`](node-package-managers.py)                             | The package manager package.json names is the one that runs, with its cache.                      |
+| [`node-version-file.py`](node-version-file.py)                                     | A `.nvmrc` can name CI's Node.js version.                                                         |
 | [`npm-publish-probe.py`](npm-publish-probe.py)                                     | The already-published probe must read the registry as the publisher.                              |
+| [`npm-workspace-ranges.py`](npm-workspace-ranges.py)                               | A package with a `workspace:` range is refused before anything is published.                      |
+| [`open-pr-own-branch.py`](open-pr-own-branch.py)                                   | Open-pr.sh adopts only a pull request from this repository's own branch.                          |
 | [`private-pull-request-scan.py`](private-pull-request-scan.py)                     | Every event is scanned by the toolchain's gitleaks, without the pull request API.                 |
 | [`prune-deployment-scope.py`](prune-deployment-scope.py)                           | An empty environment name must not widen a destructive prune.                                     |
 | [`prune-run-defaults.py`](prune-run-defaults.py)                                   | Two wrappers around one destructive action must not disagree on safety.                           |
+| [`publish-checkout-inputs.py`](publish-checkout-inputs.py)                         | The publishing workflows fetch what CI fetches: Git LFS objects and submodules.                   |
 | [`pypi-tooling-hashes.py`](pypi-tooling-hashes.py)                                 | The PyPI job installs its default tooling by hash, for every Python it may run.                   |
 | [`pypi-version-check.py`](pypi-version-check.py)                                   | The PyPI job says when nothing new will reach the index.                                          |
 | [`README.md`](README.md)                                                           | This file.                                                                                        |

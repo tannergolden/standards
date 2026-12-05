@@ -19,7 +19,7 @@ inputs:
     required: false
     default: '22.x'
   node-version-file:
-    description: "A file naming the Node.js version, such as .nvmrc or package.json. When given, it decides the version and `node-version` is not read."
+    description: 'A file naming the Node.js version, such as .nvmrc or package.json. When given, it decides the version and `node-version` is not read.'
     required: false
     default: ''
   python-version:
