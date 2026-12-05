@@ -48,6 +48,7 @@ from .plumbing import (
     literal,
     unescape,
 )
+from .plumbing import command as workflow_command
 from .syncing import mapped_lock, run, text_of
 
 # =============================================================================
@@ -293,7 +294,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             redraw_later=args.redraw == "later",
         )
     except Skip as skip:
-        print(f"::notice title=Template sync::{skip}")
+        print(workflow_command("notice", str(skip), title="Template sync"))
         write_summary(f"### {mapping.name if mapping else '🔄 Template Sync'}\n\n{skip}\n")
         write_output("changed", "false")
         write_output("clean", "true")
@@ -304,11 +305,12 @@ def cmd_run(args: argparse.Namespace) -> int:
     deferred = [d for d in result.decisions if d.outcome == "deferred"]
     touched = sum(1 for d in result.decisions if d.write is not None or d.delete)
     for d in conflicts:
-        print(f"::warning file={d.path},title=Template sync conflict::{d.detail}")
+        print(workflow_command("warning", d.detail, file=d.path, title="Template sync conflict"))
     if result.redraw_problem:
         # One line: a workflow command ends at the first newline.
-        print(f"::warning title=Template sync redraw::The template's redraw command "
-              f"{result.redraw_problem.splitlines()[0].rstrip(':')}. The pull request says what it said.")
+        print(workflow_command("warning", "The template's redraw command "
+                               f"{result.redraw_problem.splitlines()[0].rstrip(':')}. The pull request says what it said.",
+                               title="Template sync redraw"))
     print(f"{result.lock.template} {result.version}: {touched} file(s) changed, "
           f"{len(conflicts)} conflict(s), {len(deferred)} waiting on a token.")
     write_summary(result.report)
@@ -335,7 +337,7 @@ def cmd_run(args: argparse.Namespace) -> int:
 def cmd_check(args: argparse.Namespace) -> int:
     problems = check(pathlib.Path(args.repo_dir).resolve())
     for p in problems:
-        print(f"::error file={LIST_PATH},title=Template sync list::{p}")
+        print(workflow_command("error", p, file=LIST_PATH, title="Template sync list"))
     verdict = f"{LIST_PATH}: {len(problems)} problem(s)."
     print(verdict)
     write_summary(f"### 🔄 Template Sync List\n\n{verdict}\n" + "".join(f"\n- ❌ {p}" for p in problems) + "\n")
@@ -348,7 +350,7 @@ def cmd_track(args: argparse.Namespace) -> int:
     path = pathlib.Path(args.repo_dir) / lock_path
     lock = load_lock(text_of(path.read_bytes(), lock_path), lock_path) if path.is_file() else None
     for warning in track(args.repository, lock, args.version, mapping):
-        print(f"::warning title=Template sync::{warning}")
+        print(workflow_command("warning", warning, title="Template sync"))
     return 0
 
 
@@ -433,6 +435,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args)
     except SyncError as exc:
-        print(f"::error title=Template sync::{exc}")
+        print(workflow_command("error", str(exc), title="Template sync"))
         write_summary(f"### 🔄 Template Sync\n\n❌ {exc}\n")
         return 1

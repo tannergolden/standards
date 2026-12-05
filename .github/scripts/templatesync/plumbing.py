@@ -39,6 +39,34 @@ class Skip(Exception):
 
 
 # =============================================================================
+# Saying things: workflow commands and the report
+# =============================================================================
+#
+# ⚠️ A FILE NAME IS DATA, AND MAY HOLD ANYTHING. A name with a line break in
+# it, printed raw in a workflow command, starts a command of its own on the
+# next line, and a backtick in it ends the code span a report wraps it in.
+# Every name and message this script prints goes through one of these two.
+
+
+def command(kind: str, message: str, **properties: str) -> str:
+    """A workflow command line, `::kind prop=value,...::message`, escaped as GitHub reads it."""
+    def data(text: str) -> str:
+        return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+    props = ",".join(f"{key}={data(str(value)).replace(':', '%3A').replace(',', '%2C')}"
+                     for key, value in properties.items())
+    return f"::{kind}{' ' + props if props else ''}::{data(str(message))}"
+
+
+def code(text: str) -> str:
+    """`text` as a Markdown code span: control characters shown as `?`, and fenced past any backtick run inside."""
+    text = re.sub(r"[\x00-\x1f\x7f]", "?", text)
+    fence = "`" * (1 + max((len(run) for run in re.findall(r"`+", text)), default=0))
+    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
+
+
+# =============================================================================
 # Git
 # =============================================================================
 
@@ -164,6 +192,8 @@ def unsafe(path: str) -> str | None:
     """
     if not path or path.startswith("/") or "\\" in path or "\0" in path:
         return "it is not a relative POSIX path"
+    if re.search(r"[\x00-\x1f\x7f]", path):
+        return "its name holds a control character, such as a line break"
     try:
         path.encode("utf-8")
     except UnicodeEncodeError:

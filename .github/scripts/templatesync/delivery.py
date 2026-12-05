@@ -30,7 +30,8 @@ from collections.abc import Iterable
 
 from .mapping import Mapping, Relocation
 from .merging import Decision, Side
-from .plumbing import SyncError, decode, encode, git, unsafe
+from .plumbing import SyncError, code, decode, encode, git, unsafe
+from .plumbing import command as workflow_command
 
 # GitHub refuses a pull request body over 65,536 characters.
 REPORT_LIMIT = 60_000
@@ -103,7 +104,7 @@ def redraw_indexes(repo: pathlib.Path, paths: Iterable[str], title: str = "Templ
                 if indexer.process(path, True):
                     redrawn.append(path)
             except (SystemExit, OSError, ValueError) as exc:
-                print(f"::warning title={title}::Could not redraw the machined index in {path}: {exc}")
+                print(workflow_command("warning", f"Could not redraw the machined index in {path}: {exc}", title=title))
     finally:
         os.chdir(here)
     return redrawn
@@ -247,7 +248,7 @@ def render_report(*, template: str, version: str, previous: str, decisions: list
             continue
         lines += [f"#### {title}", ""]
         for d in items:
-            lines.append(f"- `{where(d.path)}`" + (f" - {d.detail}" if d.detail and key in EXPLAINED else ""))
+            lines.append(f"- {code(where(d.path))}" + (f" - {d.detail}" if d.detail and key in EXPLAINED else ""))
             if d.diff and key in ("conflict", "yours-kept"):
                 # Longer than any backtick run inside: a Markdown file's own
                 # fences would otherwise close this one partway through.
@@ -366,8 +367,9 @@ def cmd_redraw(args: argparse.Namespace) -> int:
                        "proposes them" + (f"\n{problem}" if problem else ""))
             remade, packed = [], ""
     if problem:
-        print(f"::warning title=Template sync redraw::The template's redraw command "
-              f"{problem.splitlines()[0].rstrip(':')}. The pull request says what it said.")
+        print(workflow_command("warning", "The template's redraw command "
+                               f"{problem.splitlines()[0].rstrip(':')}. The pull request says what it said.",
+                               title="Template sync redraw"))
     print(f"{shlex.join(command)}: {len(remade)} file(s) redrawn.")
     write_output("problem", problem)
     write_output("patch", packed)
@@ -462,8 +464,9 @@ def cmd_redrawn(args: argparse.Namespace) -> int:
     else:
         report = report.rstrip("\n") + "\n\n" + section + "\n"
     if problem:
-        print(f"::warning title=Template sync redraw::The template's redraw command "
-              f"{problem.splitlines()[0].rstrip(':')}. The pull request says what it said.")
+        print(workflow_command("warning", "The template's redraw command "
+                               f"{problem.splitlines()[0].rstrip(':')}. The pull request says what it said.",
+                               title="Template sync redraw"))
     write_summary("### 🧮 Redraw\n\n" + section + "\n")
     write_output("report", pr_body(report))
     write_output("clean", "true" if args.clean == "true" and not problem and not automation else "false")
