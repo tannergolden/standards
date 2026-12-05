@@ -14,8 +14,8 @@ of it instead, offline or in the tests. A copy that cannot be read fails the
 check, as a missing file here does. Change the template's first, then this
 one, since this is what reads it.
 
-Run it with `make check-config`, or as part of `make lint-docs`, which is
-what `self-checks.yml` calls.
+Run it with `make check-config`, or as part of `make lint-docs`, which
+`make check` runs and Cut Release with it.
 
 Exit 0 when every pair matches, 1 naming each that does not.
 """

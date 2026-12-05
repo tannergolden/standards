@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `standards-version` composite action: opens one issue when a newer major of the shared standards is published. Another repository calls it as `tannergolden/standards/.github/actions/standards-version@v1`, and this repository's own self-checks as `./.github/actions/standards-version`. It ships [`.github/scripts/check-standards-version.py`](../../scripts/check-standards-version.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `standards-version` composite action: opens one issue when a newer major of the shared standards is published. Another repository calls it as `tannergolden/standards/.github/actions/standards-version@v1`. It ships [`.github/scripts/check-standards-version.py`](../../scripts/check-standards-version.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

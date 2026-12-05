@@ -41,8 +41,7 @@ Python scripts and the Markdown documents.
 <!-- AUTO-INDEX:END -->
 
 `make docs-index` redraws this log, from what each file says about itself. Read
-the next section before you add one. 🚦 Self Checks fails a push that leaves it
-stale.
+the next section before you add one. `make lint-docs` fails while it is stale.
 
 ---
 
@@ -61,7 +60,7 @@ depend on the language. Add them once the project has something to launch.
 Markdown lint rules do not live here. They are in `.markdownlint.json` at the
 root, where the editor extension and a command-line run read the same file.
 
-Both JSON files here are strict JSON, with no comments, because 🚦 Self Checks
+Both JSON files here are strict JSON, with no comments, because the suite
 parses every JSON file in the repository as JSON. What a comment would have
 said is in the log above.
 

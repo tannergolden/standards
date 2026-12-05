@@ -27,8 +27,8 @@ The five:
                                      branch; TYPE_PARITY_PATH_HOOK names a
                                      local copy instead, offline or in tests
 
-Run it with `make check-types`, or as part of `make lint-docs`, which is
-what `self-checks.yml` calls.
+Run it with `make check-types`, or as part of `make lint-docs`, which
+`make check` runs and Cut Release with it.
 
 Exit 0 when they agree, 1 when they do not, naming what differs.
 """

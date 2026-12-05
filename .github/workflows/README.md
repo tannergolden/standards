@@ -235,21 +235,16 @@ the full set, already pinned to `@v1`. No token needed.
 
 ## 🔬 Validating A Change Here
 
-This repository publishes these workflows and calls two of them on itself, both by local path, so
-nothing here resolves `@v1` against its own tree. `self-checks.yml` calls `codeql.yml`, and
-`self-dependabot.yml` calls `dependabot-automerge.yml` (a separate file because a `workflow_call`
-workflow has no trigger of its own and cannot call itself). In both, the workflow that runs is the
-one in the diff under review, while the actions inside it resolve their published pins exactly as
-they would for a consumer.
+Every file in this directory is published, and this repository calls none of them on itself: no
+workflow runs here on a push or a pull request. A stub here would resolve `@v1` and exercise the
+released copy rather than the diff, so it could not validate a change anyway.
 
-`intelligence-sync.yml` is the third local file, and calls nothing here: it is the stub from
-[tannergolden/intelligence](https://github.com/tannergolden/intelligence) that keeps the universal
-rules for AI agents in this repository's `AGENTS.md` current, as one pull request each release.
-
-Check a change against the working tree before it ships: `actionlint` over `.github/workflows/`,
-`shellcheck` over `.github/scripts/`, `ruff` over the Python, and the generators under `.github/scripts/` run with
-`--check`. Reading the tree directly is the only way to validate a change **to** an action, since
-every published path resolves a pin and would exercise the released copy rather than the diff.
+Check a change against the working tree before it ships, with `make check`: `ruff` over the Python,
+the generators under `.github/scripts/` run with `--check`, Prettier, `actionlint` and `zizmor` over
+the workflows and actions, and the suite, which runs the shell inside each of them.
+**🏷️ Cut Release** runs the same command before it tags a version of these standards, in a job
+whose token cannot write, so a commit that fails it never becomes `v1`
+([Working On These Standards](../../docs/introduction/Working-On-These-Standards.md#-every-check-one-command)).
 
 ---
 

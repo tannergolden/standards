@@ -113,6 +113,8 @@ rules:
   # repository's 🔁 Intelligence Sync stub calls its workflow, and that
   # workflow its action, at the moving major: moving that tag is how a release
   # of the universal rules reaches every repository that carries the stub.
+  # These standards carry no such stub, but a calling repository that does
+  # reads this file through `lint-workflows.yml`, so the policy stays.
   #
   # tannergolden/environment is the same case again. The checks here install
   # their tools through its toolchain action at the moving major, and moving

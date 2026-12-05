@@ -1,6 +1,6 @@
 <!--
 title: '🐳 DEVELOPMENT CONTAINER'
-description: 'The development container for working on these standards: the environment image, with every tool the checks run at the versions CI installs, and jq for the suite.'
+description: 'The development container for working on these standards: the environment image, with every tool the checks run at the versions a release installs, and jq for the suite.'
 type: index
 -->
 
@@ -10,7 +10,7 @@ type: index
 
 <a name="top"></a>
 
-**A container that runs every check CI runs.**
+**A container that runs every check a release runs.**
 
 _The same tools, at the same versions._
 
@@ -23,10 +23,10 @@ _The same tools, at the same versions._
 Open the repository in a dev container - <kbd>Reopen in Container</kbd> in VS
 Code, or a Codespace - and this folder decides what you get: the environment
 image, `ghcr.io/tannergolden/environment:1`. It holds git, Python, Node.js
-and every tool the checks run, at the versions 🚦 Self Checks installs through
+and every tool the checks run, at the versions 🏷️ Cut Release installs through
 the environment's toolchain action, and jq is added when the container is
-created, for the suite's fake `gh`. So `make test`, `make lint` and
-`make lint-format` run here as they run in CI.
+created, for the suite's fake `gh`. So `make check` runs here as it runs
+before a release.
 
 `.gitattributes` marks this folder `export-ignore`, so `git archive` leaves it
 out of a source tarball. It is for developing these standards, not for shipping
@@ -45,16 +45,16 @@ them.
 
 <!-- AUTO-INDEX:END -->
 
-`make docs-index` redraws this log, from what each file says about itself. 🚦
-Self Checks fails a push that leaves it stale.
+`make docs-index` redraws this log, from what each file says about itself.
+`make lint-docs` fails while it is stale.
 
 ---
 
 ## ⚙️ Keeping It In Step
 
-- Nothing here pins a checker. The image and 🚦 Self Checks take every version
+- Nothing here pins a checker. The image and 🏷️ Cut Release take every version
   from the same toolchain, in `tannergolden/environment`, so they agree once
-  this container runs the release Self Checks does. It keeps the image it
+  this container runs the environment's latest release. It keeps the image it
   pulled until it pulls `:1` again, and a release moves the action's `v1`
   minutes before it publishes the image.
 - jq comes from Ubuntu's archive when the container is created, as the
@@ -69,7 +69,7 @@ Self Checks fails a push that leaves it stale.
 > anywhere else, so a copy here would be a second source of truth, and the copy
 > that drifts is always the one nobody remembers.
 
-`devcontainer.json` is strict JSON, with no comments, because 🚦 Self Checks
+`devcontainer.json` is strict JSON, with no comments, because the suite
 parses every JSON file in the repository as JSON.
 
 ---

@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `machined-blocks` composite action: verifies every hash-marked block in the repository still matches the hash its marker carries. Another repository calls it as `tannergolden/standards/.github/actions/machined-blocks@v1`, and this repository's own self-checks as `./.github/actions/machined-blocks`. It ships [`.github/scripts/machined-blocks.py`](../../scripts/machined-blocks.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `machined-blocks` composite action: verifies every hash-marked block in the repository still matches the hash its marker carries. Another repository calls it as `tannergolden/standards/.github/actions/machined-blocks@v1`. It ships [`.github/scripts/machined-blocks.py`](../../scripts/machined-blocks.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

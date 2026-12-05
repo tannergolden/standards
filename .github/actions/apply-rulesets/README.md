@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `apply-rulesets` composite action: creates or updates the published branch and tag rulesets on a repository, matched by name. Another repository calls it as `tannergolden/standards/.github/actions/apply-rulesets@v1`, and this repository's own self-checks as `./.github/actions/apply-rulesets`. It ships [`data/rulesets`](../../../data/rulesets), [`.github/scripts/apply-rulesets.sh`](../../scripts/apply-rulesets.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `apply-rulesets` composite action: creates or updates the published branch and tag rulesets on a repository, matched by name. Another repository calls it as `tannergolden/standards/.github/actions/apply-rulesets@v1`. It ships [`data/rulesets`](../../../data/rulesets), [`.github/scripts/apply-rulesets.sh`](../../scripts/apply-rulesets.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

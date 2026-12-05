@@ -13,10 +13,15 @@ candidate step refuses a missing file and runs the check it is handed.
 
 from __future__ import annotations
 
-from conftest import load_yaml, workflow_on, workflow_step_shell
+from conftest import ROOT, load_yaml, workflow_on, workflow_step_shell
 
 RELEASE = ".github/workflows/release.yml"
+# The job that proves the candidate, and the step in it a caller's
+# required-files and check-command reach.
+VERIFY = "verify"
 STEP = "🧪 Verify The Release Candidate"
+# The job that proves these standards themselves, and runs nowhere else.
+STANDARDS = "standards"
 
 
 class TestTheCallMatchesTheDispatch:
@@ -66,7 +71,7 @@ class TestTheCandidateStep:
     def test_a_missing_required_file_refuses_the_release(self, run_shell, tmp_path):
         (tmp_path / "action.yml").write_text("name: x\n", encoding="utf-8")
         result = run_shell(
-            workflow_step_shell(RELEASE, "release", STEP),
+            workflow_step_shell(RELEASE, VERIFY, STEP),
             cwd=tmp_path,
             env={"REQUIRED_FILES": "action.yml src/kit.py", "CHECK_COMMAND": ""},
         )
@@ -75,13 +80,13 @@ class TestTheCandidateStep:
 
     def test_the_check_command_runs_and_its_failure_is_the_releases(self, run_shell, tmp_path):
         ok = run_shell(
-            workflow_step_shell(RELEASE, "release", STEP),
+            workflow_step_shell(RELEASE, VERIFY, STEP),
             cwd=tmp_path,
             env={"REQUIRED_FILES": "", "CHECK_COMMAND": "echo proven && test 1 = 1"},
         )
         assert ok.returncode == 0 and "proven" in ok.output
         bad = run_shell(
-            workflow_step_shell(RELEASE, "release", STEP),
+            workflow_step_shell(RELEASE, VERIFY, STEP),
             cwd=tmp_path,
             env={"REQUIRED_FILES": "", "CHECK_COMMAND": "false"},
         )
@@ -89,12 +94,139 @@ class TestTheCandidateStep:
 
     def test_nothing_to_prove_passes_and_says_so(self, run_shell, tmp_path):
         result = run_shell(
-            workflow_step_shell(RELEASE, "release", STEP),
+            workflow_step_shell(RELEASE, VERIFY, STEP),
             cwd=tmp_path,
             env={"REQUIRED_FILES": "", "CHECK_COMMAND": ""},
         )
         assert result.returncode == 0
         assert "No check-command given" in result.output
+
+
+class TestTheCandidateIsProvenWhereNothingCanPublishIt:
+    """What a release runs that it did not write stays away from the token that tags.
+
+    The candidate step, a caller's script requirements and its
+    check-command once ran in the job that holds `contents: write`. Any of
+    them, or a tool one of them installed, could have read that job's token
+    off the runner and moved the major every consumer follows.
+    """
+
+    @staticmethod
+    def jobs() -> dict:
+        return load_yaml(RELEASE)["jobs"]
+
+    def test_the_proof_runs_on_a_token_that_cannot_write(self):
+        for job in (VERIFY, STANDARDS):
+            assert self.jobs()[job]["permissions"] == {"contents": "read"}, job
+
+    def test_the_release_waits_for_the_proof(self):
+        """A failed proof must leave nothing tagged."""
+        assert self.jobs()["release"]["needs"] == [VERIFY, STANDARDS]
+
+    def test_the_callers_proof_always_runs(self):
+        """It says so when it had nothing to prove, rather than being skipped."""
+        assert "if" not in self.jobs()[VERIFY]
+
+    def test_the_release_runs_only_on_a_proven_candidate(self):
+        """The standards' own proof is skipped in every calling repository,
+        and a skip carries down to every job that needs it unless that job's
+        `if:` names a status function. So the release names one, and lets
+        through exactly two outcomes: both proofs passed, or the caller's
+        passed and the standards' own never ran. A failed or cancelled
+        proof, of either kind, tags nothing."""
+        condition = self.jobs()["release"]["if"].replace(" ", "")
+        assert condition == (
+            "${{!cancelled()&&needs.verify.result=='success'"
+            "&&(needs.standards.result=='success'||needs.standards.result=='skipped')}}"
+        ), condition
+
+    def test_the_prune_follows_only_a_release_that_published(self):
+        condition = self.jobs()["prune"]["if"].replace(" ", "")
+        assert "needs.release.result=='success'" in condition, condition
+        assert condition.startswith("${{!cancelled()&&"), (
+            "without a status function the skipped standards job would skip the prune in every caller"
+        )
+
+    def test_the_release_job_runs_nothing_it_was_handed(self):
+        steps = self.jobs()["release"]["steps"]
+        uses = sorted(str(step["uses"]).split("@", 1)[0] for step in steps if "uses" in step)
+        assert uses == ["actions/checkout", "step-security/harden-runner"], (
+            f"the job that tags calls more than the checkout and the hardening: {uses}"
+        )
+        text = "\n".join(str(step.get("run", "")) + str(step.get("env", "")) for step in steps)
+        for handed in ("CHECK_COMMAND", "check-command", "pip install", "make "):
+            assert handed not in text, f"the job that tags still runs {handed!r}"
+
+    def test_every_job_takes_the_commit_the_run_started_on(self):
+        """No checkout names a ref, so what is proven is what is tagged.
+        Each fetches the whole history, so a check-command still finds the
+        tags and commits it found when it ran in the release job."""
+        for job in (VERIFY, STANDARDS, "release"):
+            checkout = next(s for s in self.jobs()[job]["steps"] if str(s.get("uses", "")).startswith("actions/checkout@"))
+            assert "ref" not in checkout["with"], f"the {job} job checks out a ref of its own"
+            assert checkout["with"]["fetch-depth"] == 0, f"the {job} job checks out a shallow history"
+            assert checkout["with"]["persist-credentials"] is False
+
+
+class TestTheseStandardsAreProvenByTheirOwnRelease:
+    """No workflow runs on this repository's pushes or pull requests, so a
+    release is where its own checks run, before anything is tagged."""
+
+    @staticmethod
+    def steps() -> list[dict]:
+        return load_yaml(RELEASE)["jobs"][STANDARDS]["steps"]
+
+    def by_name(self, name: str) -> dict:
+        return next(step for step in self.steps() if step.get("name") == name)
+
+    def test_the_proof_is_the_command_a_contributor_runs(self):
+        """`make check`, with the one difference a release can afford:
+        zizmor's audits that read GitHub, on a token that can."""
+        step = self.by_name("🧪 Prove These Standards")
+        assert step["run"].strip() == "make check ZIZMOR_FLAGS="
+        assert step["env"] == {"GH_TOKEN": "${{ github.token }}"}
+
+    def test_a_contributor_runs_the_audits_that_need_no_network(self):
+        """A sandbox's token cannot read the pinned actions' repositories,
+        and zizmor fails outright on it rather than skip the audits that
+        would, so the default is offline and the release lifts it."""
+        makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+        assert "\nZIZMOR_FLAGS ?= --offline\n" in makefile
+        assert "\tzizmor $(ZIZMOR_FLAGS) " in makefile
+
+    def test_it_runs_here_and_only_here(self):
+        """A calling repository proves itself through check-command, and is
+        never held to these standards' own suite."""
+        job = load_yaml(RELEASE)["jobs"][STANDARDS]
+        assert job["if"] == "${{ github.repository == 'tannergolden/standards' }}"
+
+    def test_a_callers_release_fetches_no_action_it_did_not_before(self):
+        """A runner fetches every action a job names before its first step,
+        whatever the step's `if:`, and fails the job on one it cannot fetch
+        or may not use. So the toolchain stays out of every job that runs in
+        a calling repository, and those jobs name only actions pinned by
+        commit."""
+        jobs = load_yaml(RELEASE)["jobs"]
+        for job in (VERIFY, "release"):
+            for step in jobs[job]["steps"]:
+                if "uses" not in step:
+                    continue
+                action, _, ref = str(step["uses"]).partition("@")
+                assert action in {"actions/checkout", "actions/setup-python", "step-security/harden-runner"}, (job, action)
+                assert len(ref) == 40 and all(c in "0123456789abcdef" for c in ref), (job, step["uses"])
+
+    def test_every_tool_is_installed_before_it(self):
+        names = [step.get("name") for step in self.steps()]
+        toolchain = self.by_name("🧰 Toolchain")
+        assert toolchain["uses"] == "tannergolden/environment/.github/actions/toolchain@v1"
+        assert toolchain["with"]["tools"] == "all"
+        assert names.index("🧰 Toolchain") < names.index("🧪 Prove These Standards")
+
+    def test_make_check_runs_every_check(self):
+        makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+        rule = next(line for line in makefile.splitlines() if line.startswith("check:"))
+        prerequisites = rule.split(":", 1)[1].split("##", 1)[0].split()
+        assert prerequisites == ["lint", "lint-docs", "lint-format", "lint-workflows", "test"]
 
 
 CROSS = "🔗 Verify Cross-Repository References Resolve"

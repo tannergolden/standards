@@ -4,8 +4,8 @@
 
 The checks used to install each tool their own way: typos and lychee through
 their actions, gitleaks through its action and a tarball, actionlint built
-with `go install`, zizmor and the self-checks' ruff and pytest from pip, and
-Prettier through `npx`. Each was a version pinned here, in a different file,
+with `go install`, zizmor and this repository's own ruff and pytest from pip,
+and Prettier through `npx`. Each was a version pinned here, in a different file,
 that nothing held to the environment's image. Now every job that runs one
 installs the toolchain through
 `tannergolden/environment/.github/actions/toolchain`, naming only the part
@@ -40,11 +40,12 @@ USERS = [
     (".github/workflows/gitleaks.yml", "scan", "🔍 Run Gitleaks", "gitleaks"),
     (".github/workflows/lint-workflows.yml", "lint", "🔍 actionlint (Actions semantics)", "actionlint"),
     (".github/workflows/lint-workflows.yml", "lint", "🛡️ zizmor (Actions security audit)", "zizmor"),
-    (".github/workflows/self-checks.yml", "tests", "🧪 pytest", "pytest"),
-    (".github/workflows/self-checks.yml", "scripts", "🧹 ruff (rules from .ruff.toml)", "ruff"),
-    (".github/workflows/self-checks.yml", "workflows", "🔍 actionlint (Actions semantics)", "actionlint"),
-    (".github/workflows/self-checks.yml", "workflows", "🛡️ zizmor (Actions security audit)", "zizmor"),
-    (".github/workflows/self-checks.yml", "data", "🎨 Formatting matches the published config", "prettier"),
+    # `make check`, which Cut Release runs on these standards, runs all five.
+    (".github/workflows/release.yml", "standards", "🧪 Prove These Standards", "pytest"),
+    (".github/workflows/release.yml", "standards", "🧪 Prove These Standards", "ruff"),
+    (".github/workflows/release.yml", "standards", "🧪 Prove These Standards", "actionlint"),
+    (".github/workflows/release.yml", "standards", "🧪 Prove These Standards", "zizmor"),
+    (".github/workflows/release.yml", "standards", "🧪 Prove These Standards", "prettier"),
 ]
 
 # The ways a tool used to arrive. Any of them back in a workflow, an action,

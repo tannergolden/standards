@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `ci-failure-alert` composite action: opens an issue when a watched workflow fails and closes it when the workflow recovers. Another repository calls it as `tannergolden/standards/.github/actions/ci-failure-alert@v1`, and this repository's own self-checks as `./.github/actions/ci-failure-alert`. It ships [`.github/scripts/ci-failure-alert.sh`](../../scripts/ci-failure-alert.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `ci-failure-alert` composite action: opens an issue when a watched workflow fails and closes it when the workflow recovers. Another repository calls it as `tannergolden/standards/.github/actions/ci-failure-alert@v1`. It ships [`.github/scripts/ci-failure-alert.sh`](../../scripts/ci-failure-alert.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

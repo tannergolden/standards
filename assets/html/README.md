@@ -42,8 +42,8 @@ capture in [`../screenshots/`](../screenshots/README.md).
 <!-- AUTO-INDEX:END -->
 
 `make docs-index` redraws this log. Name what each page shows and where it is
-linked from in its row: regeneration keeps it. 🚦 Self Checks fails a push that
-leaves it stale.
+linked from in its row: regeneration keeps it. `make lint-docs` fails while it
+is stale.
 
 ---
 

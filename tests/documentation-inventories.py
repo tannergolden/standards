@@ -25,22 +25,29 @@ from __future__ import annotations
 import re
 
 import pytest
-from conftest import ROOT, load_yaml
+from conftest import ROOT, load_yaml, workflow_on
 
 WF_README = ROOT / ".github/workflows/README.md"
 DATA_README = ROOT / "data/README.md"
 APPLY = ".github/workflows/apply-standards.yml"
 
-# Local to this repository, not published, so not part of the inventory.
-# (`release.yml` used to be here; it is callable now, and listed.)
-NOT_PUBLISHED = {"self-checks.yml"}
-
 
 class TestEveryPublishedWorkflowIsListed:
+    def test_every_file_in_the_directory_is_published(self):
+        """The directory holds the published set and nothing else. It once
+        held three workflows that ran on this repository alone, and each
+        needed an exception here and in every document that counted the
+        directory."""
+        local = sorted(
+            p.name
+            for p in (ROOT / ".github/workflows").glob("*.y*ml")
+            if "workflow_call" not in workflow_on(load_yaml(f".github/workflows/{p.name}"))
+        )
+        assert not local, f"not callable, so not for this directory: {local}"
+
     def test_none_are_missing(self):
-        published = {
-            p.name for p in (ROOT / ".github/workflows").glob("*.yml")
-        } - NOT_PUBLISHED
+        published = {p.name for p in (ROOT / ".github/workflows").glob("*.yml")}
+        assert published, "no workflow found, so the inventory below would pass having checked nothing"
         text = WF_README.read_text(encoding="utf-8")
         missing = sorted(name for name in published if f"`{name}`" not in text)
         assert not missing, (

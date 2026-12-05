@@ -1,6 +1,6 @@
 <!--
 title: '🧪 TESTS'
-description: 'The pytest suite over the scripts, the workflows'' shell and the actions, run by make test and 🚦 Self Checks.'
+description: 'The pytest suite over the scripts, the workflows'' shell and the actions, run by make test and, before a release, by 🏷️ Cut Release.'
 type: index
 -->
 
@@ -79,6 +79,7 @@ _Every script, every shell block._
 | [`private-pull-request-scan.py`](private-pull-request-scan.py)                     | Every event is scanned by the toolchain's gitleaks, without the pull request API.             |
 | [`prune-deployment-scope.py`](prune-deployment-scope.py)                           | An empty environment name must not widen a destructive prune.                                 |
 | [`prune-run-defaults.py`](prune-run-defaults.py)                                   | Two wrappers around one destructive action must not disagree on safety.                       |
+| [`published-files-are-well-formed.py`](published-files-are-well-formed.py)         | Everything that ships must at least parse, and every action must be whole.                    |
 | [`README.md`](README.md)                                                           | This file.                                                                                    |
 | [`release-assets.py`](release-assets.py)                                           | A release carries the licence its assets were released under.                                 |
 | [`release-callable.py`](release-callable.py)                                       | Cut Release is callable, and a call gets the same guards a dispatch does.                     |
@@ -88,7 +89,7 @@ _Every script, every shell block._
 | [`release-tag-contract.py`](release-tag-contract.py)                               | A repository consumed by tag carries two tags, and four files must agree.                     |
 | [`required-checks.py`](required-checks.py)                                         | Every required check comes from GitHub Actions, and nothing behind one can forge it.          |
 | [`ruleset-preflight.py`](ruleset-preflight.py)                                     | An unreadable workflow directory is a token problem, and must say so.                         |
-| [`schedule-documentation.py`](schedule-documentation.py)                           | The schedule page states two rules the repository itself breaks.                              |
+| [`schedule-documentation.py`](schedule-documentation.py)                           | The schedule page states two rules, and the repository must keep both.                        |
 | [`script-error-messages.py`](script-error-messages.py)                             | A script must name the problem, not print a Python traceback.                                 |
 | [`script-requirements.py`](script-requirements.py)                                 | The template's own scripts get their requirements before CI runs them.                        |
 | [`small-correctness.py`](small-correctness.py)                                     | Three narrow defects, each one an unknown being read as a benign answer.                      |

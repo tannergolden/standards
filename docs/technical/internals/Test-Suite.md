@@ -29,7 +29,7 @@ reach a script published beside it. So the suite never copies the shell:
 and runs it as Actions would. Editing a step without its test fails the test, and renaming a step fails
 it too, rather than leaving the step untested.
 
-`python3 -m pytest`, which `make test` and 🚦 Self Checks both run, collects every file in
+`python3 -m pytest`, which `make test` runs and 🏷️ Cut Release through `make check`, collects every file in
 [`tests/`](../../../tests/README.md). `tests/harness.py` tests the fixtures themselves, so a fixture
 that stops working fails there first instead of letting every test that uses it pass.
 
@@ -106,7 +106,7 @@ def test_refuses_an_older_version(run_shell, fake_gh, git_repo):
   without the fake finds none of your credentials.
 - **A stand-in, then the real tool.** A step that runs a check tool is run with a stand-in on `PATH`
   that records what it was asked, and again with the real tool wherever `requires(tool)` finds one,
-  as it does in 🚦 Self Checks, where the environment's toolchain puts every one on `PATH`.
+  as it does in 🏷️ Cut Release, where the environment's toolchain puts every one on `PATH`.
   `spelling-check.py`, `link-check-summary.py` and `private-pull-request-scan.py` do both, on files
   they write themselves.
 - **No warnings, no surprise passes.** `filterwarnings = error` turns a warning into a failure, and
@@ -132,7 +132,7 @@ change from a test that needs to move with it.
 
 - [`tests/README.md`](../../../tests/README.md), the log of every test file and what each holds.
 - [Working On These Standards](../../introduction/Working-On-These-Standards.md), for what to do when
-  🚦 Self Checks fails.
+  a check fails.
 - [Testing Strategy](../../distribution/Testing-Strategy.md), the testing standard for the
   repositories that follow these standards, which is a different subject.
 

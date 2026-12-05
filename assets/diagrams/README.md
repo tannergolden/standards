@@ -45,7 +45,7 @@ alt text.
 
 `make docs-index` redraws this log. A diagram cannot describe itself, so name
 the document that embeds it in its row: regeneration keeps it, and a drawing
-nothing uses any more is easy to find. 🚦 Self Checks fails a push that leaves it
+nothing uses any more is easy to find. `make lint-docs` fails while it is
 stale.
 
 ---

@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `harden` composite action: audits or blocks runner egress, and posts the job notice. Another repository calls it as `tannergolden/standards/.github/actions/harden@v1`, and this repository's own self-checks as `./.github/actions/harden`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `harden` composite action: audits or blocks runner egress, and posts the job notice. Another repository calls it as `tannergolden/standards/.github/actions/harden@v1`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

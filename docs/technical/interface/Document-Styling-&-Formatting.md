@@ -33,10 +33,9 @@ Our documentation is more than just text; it is a **visual engine** designed for
 ### What Is Enforced Mechanically, And What Is Not
 
 This repository has no configurable style profile and no `docs-style` checker.
-What it does have is `self-checks.yml`, which runs `make lint-docs` on every
-pull request, every push to `Development` and once a week, so the column below
-says where each rule is actually checked, and admits where the answer is
-nowhere:
+What it does have is `make lint-docs`, which a contributor runs before a push
+and 🏷️ Cut Release runs before it tags a version, so the column below says
+where each rule is actually checked, and admits where the answer is nowhere:
 
 | Rule                              | Checked by                                                                         |
 | :-------------------------------- | :--------------------------------------------------------------------------------- |

@@ -96,8 +96,8 @@ shared `config/` and `data/` folders one level further up.
 | **Negative (-)** | 19 forwarders to keep in step with their actions' inputs and outputs until v2                          |
 | **Neutral (~)**  | A hand-run path to a script changes once, and `config/` and `data/` stay at the root as shared folders |
 
-**At the next major version**, delete `actions/`, and drop it from the
-self-checks and the release's reference check.
+**At the next major version**, delete `actions/`, and drop it from
+`make lint-workflows`, the suite and the release's reference check.
 
 ---
 

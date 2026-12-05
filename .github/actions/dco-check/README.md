@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `dco-check` composite action: verifies the Signed-off-by trailer on every human-authored commit in a pull request. Another repository calls it as `tannergolden/standards/.github/actions/dco-check@v1`, and this repository's own self-checks as `./.github/actions/dco-check`. It ships [`.github/scripts/dco-check.sh`](../../scripts/dco-check.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `dco-check` composite action: verifies the Signed-off-by trailer on every human-authored commit in a pull request. Another repository calls it as `tannergolden/standards/.github/actions/dco-check@v1`. It ships [`.github/scripts/dco-check.sh`](../../scripts/dco-check.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

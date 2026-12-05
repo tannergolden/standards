@@ -82,7 +82,7 @@ Add the file to .github/workflows/ in that shape, with the stub that calls it in
 </constraints>
 
 <done_when>
-- actionlint and zizmor pass as AGENTS.md runs them, and make lint, make lint-docs, make lint-format and make test pass.
+- make check passes, which runs actionlint and zizmor with the rest.
 - You report the stub a caller adds and the scopes it grants.
 </done_when>
 ```
@@ -108,7 +108,7 @@ Make the change additively: a new input is optional with a default that keeps to
 </constraints>
 
 <done_when>
-- verify-stub-ceilings.py passes against this tree, and make lint, make lint-docs, make lint-format and make test pass.
+- verify-stub-ceilings.py passes against this tree, and make check passes.
 - You report each difference a caller can see, and why each keeps every v1 caller running.
 </done_when>
 ```
@@ -134,7 +134,7 @@ Add `.github/actions/<name>/action.yml` in that shape with a README.md like its 
 </constraints>
 
 <done_when>
-- make lint, make lint-docs, make lint-format and make test pass, and the action meets each check the actions job in .github/workflows/self-checks.yml runs inline, which no make target runs.
+- make check passes. Its suite holds the action to what tests/published-files-are-well-formed.py checks: a name, a description, composite steps, a shell on every run step, and every path it names in the tree.
 - You report how a workflow calls it, and that it reaches no one until the next release.
 </done_when>
 ```
@@ -213,7 +213,7 @@ Write the test: read the step with workflow_step_shell, pass it the environment 
 </constraints>
 
 <done_when>
-- python3 -m pytest on the new file passes, then make lint, make lint-docs, make lint-format and make test pass.
+- python3 -m pytest on the new file passes, then make check passes.
 - You report the behaviour it holds and the line whose breakage made it fail.
 </done_when>
 ```
@@ -272,7 +272,7 @@ Write or change the script in that shape, with its tests in tests/, and point th
 </constraints>
 
 <done_when>
-- make lint, make lint-docs, make lint-format and make test pass, as do python3 -m compileall -q .github/scripts/ and, for a .sh, bash -n.
+- make check passes. Its suite parses every script, a .sh with bash -n.
 - You report its inputs, what it writes, and what runs it.
 </done_when>
 ```
@@ -323,7 +323,7 @@ Change the file with its reason, apply-settings.py and its tests if it does not 
 </constraints>
 
 <done_when>
-- make lint, make lint-docs, make lint-format and make test pass.
+- make check passes.
 - You report the plan the preview printed, or the command that prints it.
 </done_when>
 ```
@@ -440,7 +440,7 @@ Make the change, and update anything here that states it, such as the file's lea
 ```text
 <context>
 The tool: {{TOOL}}.
-No file here pins it. Every check installs it through tannergolden/environment's toolchain action, and the version moves in that repository's toolchain/, as Moving A Version in its toolchain/README.md says. Once a release there moves its v1, 🚦 Self Checks and every consumer's checks run the new version the next time each runs.
+No file here pins it. Every check installs it through tannergolden/environment's toolchain action, and the version moves in that repository's toolchain/, as Moving A Version in its toolchain/README.md says. Once a release there moves its v1, 🏷️ Cut Release and every consumer's checks run the new version the next time each runs.
 </context>
 
 <task>
@@ -484,7 +484,7 @@ Show me the plan first: what a repository generated after the release gets that 
 </constraints>
 
 <done_when>
-- python3 -m pytest on those test files passes, then make lint, make lint-docs, make lint-format and make test pass.
+- python3 -m pytest on those test files passes, then make check passes.
 - You report what changes for the next repository generated.
 </done_when>
 ```
@@ -510,7 +510,7 @@ Change the script, the standard where it defines the style, and the tests that h
 </constraints>
 
 <done_when>
-- make docs-index changes no file here but the ones you meant, then make lint, make lint-docs, make lint-format and make test pass.
+- make docs-index changes no file here but the ones you meant, then make check passes.
 - You report what a repository's next redraw will look like, with a folder log here as the example.
 </done_when>
 ```
@@ -537,7 +537,7 @@ Show me the plan first: the decision that changes, the case that proves it, and 
 </constraints>
 
 <done_when>
-- python3 -m pytest tests/template-sync-*.py and TEMPLATE_SYNC_SEEDS=2000 python3 -m pytest tests/template-sync-properties.py -k random_history pass, and so do make lint, make lint-docs, make lint-format and make test.
+- python3 -m pytest tests/template-sync-*.py and TEMPLATE_SYNC_SEEDS=2000 python3 -m pytest tests/template-sync-properties.py -k random_history pass, and so does make check.
 - You report what a repository's next sync does differently.
 </done_when>
 ```
@@ -684,7 +684,7 @@ Whose fault it is and the evidence, the commit the run used, how you reproduced 
 
 ```text
 <context>
-A breaking change waits for the next major. Releasing A New Major, in docs/distribution/Releasing-These-Standards.md, says what cutting v2.0.0 does: v1 stops moving, the v1 line closes, every first-party reference here names @v1, so a v2 that kept them would run v1's actions, and ADR-0001 deletes the forwarders under actions/, with their place in Self Checks and in the release's reference check. Kept-until notes, such as each forwarder's, and code kept for old callers, such as LEGACY_ACTIONS_KEYS in apply-settings.py, mark the rest.
+A breaking change waits for the next major. Releasing A New Major, in docs/distribution/Releasing-These-Standards.md, says what cutting v2.0.0 does: v1 stops moving, the v1 line closes, every first-party reference here names @v1, so a v2 that kept them would run v1's actions, and ADR-0001 deletes the forwarders under actions/, with their place in make lint-workflows, in the suite and in the release's reference check. Kept-until notes, such as each forwarder's, and code kept for old callers, such as LEGACY_ACTIONS_KEYS in apply-settings.py, mark the rest.
 </context>
 
 <task>

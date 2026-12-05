@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `sync-labels` composite action: applies the shared label taxonomy to a repository, create-or-update, never pruning. Another repository calls it as `tannergolden/standards/.github/actions/sync-labels@v1`, and this repository's own self-checks as `./.github/actions/sync-labels`. It ships [`data/labels.yml`](../../../data/labels.yml), [`.github/scripts/sync-labels.sh`](../../scripts/sync-labels.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `sync-labels` composite action: applies the shared label taxonomy to a repository, create-or-update, never pruning. Another repository calls it as `tannergolden/standards/.github/actions/sync-labels@v1`. It ships [`data/labels.yml`](../../../data/labels.yml), [`.github/scripts/sync-labels.sh`](../../scripts/sync-labels.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

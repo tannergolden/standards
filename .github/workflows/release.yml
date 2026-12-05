@@ -96,8 +96,150 @@ on:
 permissions: {}
 
 jobs:
+  # ⚠️ THE CANDIDATE IS PROVEN WHERE NOTHING CAN PUBLISH IT. Everything a
+  # release runs that it did not write itself lives in the two jobs the
+  # release job needs: a caller's script requirements and its check-command
+  # in this one, these standards' own suite and its tools in the next. Both
+  # tokens read and cannot write, so a tool or a dependency that turned
+  # hostile in either could not tag a version or move the major every
+  # consumer follows. The release job runs nothing but git, gh and scripts
+  # from the commit it is releasing.
+  #
+  # Every job checks out the commit the run started on, so what is proven
+  # is what is tagged, whatever lands on the branch in between.
+  verify:
+    name: '🧪 Prove The Release Candidate'
+    # One proof of a commit at a time: a second dispatch on the same commit
+    # waits for the first's proof instead of running the suite beside it.
+    # Never the release job's group. That one keeps two releases from
+    # publishing at once, and a proof queued in it would stand between a
+    # finished proof and its own release.
+    concurrency:
+      group: ${{ github.workflow }}-verify-${{ github.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # read the commit being released; nothing here tags or publishes
+    steps:
+      - name: '🛡️ Harden Runner'
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      # The whole history and every tag, as the release job fetches them: a
+      # check-command may read either, and ran in that checkout before the
+      # proof had a job of its own.
+      - name: '📂 Checkout'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A check-command that runs the repository's own scripts needs what
+      # they import. A repository generated from the golden path template
+      # names that in `.github/scripts/requirements.txt`, and its check is
+      # the validator, which parses YAML. Installed here, with the hashes
+      # the file pins, into a Python set up for the purpose, rather than
+      # left to the runner's system Python, which carries PyYAML only by
+      # accident of the image.
+      - name: '🐍 Setup Python'
+        if: ${{ hashFiles('.github/scripts/requirements.txt') != '' }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.python-version || '3.12' }}
+
+      - name: '📜 Install Script Requirements'
+        if: ${{ hashFiles('.github/scripts/requirements.txt') != '' }}
+        run: python -m pip install --require-hashes --requirement .github/scripts/requirements.txt
+
+      # What the calling repository promises its consumers, proven at the
+      # commit about to become the tag: the files a `uses:` resolves, and
+      # the check that shows the code works. A stub passes both; a dispatch
+      # here passes neither, being proven by the standards job below, and
+      # the step says so and moves on.
+      - name: '🧪 Verify The Release Candidate'
+        env:
+          REQUIRED_FILES: ${{ inputs.required-files }}
+          CHECK_COMMAND: ${{ inputs.check-command }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for f in $REQUIRED_FILES; do
+            if [ ! -f "$f" ]; then
+              echo "::error title=Release::${f} does not exist at this commit, but a consumer resolves it at the tag."
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+          if [ -n "$CHECK_COMMAND" ]; then
+            echo "Running the release candidate's check: $CHECK_COMMAND"
+            bash -eo pipefail -c "$CHECK_COMMAND"
+          else
+            echo "No check-command given; nothing beyond the file list to prove."
+          fi
+
+  # ⚠️ THIS IS THE ONLY PLACE THESE STANDARDS ARE CHECKED BY A WORKFLOW.
+  # Nothing runs on this repository's pushes or pull requests: every file in
+  # this directory is published for other repositories to call, and none of
+  # them is a private gate for this one. So the proof runs here, at the one
+  # moment a mistake stops being this repository's and becomes every
+  # consumer's: `make check`, the command a contributor runs, with every
+  # tool at the version the environment pins. A commit that fails it is
+  # refused before the release job starts, so nothing is tagged.
+  #
+  # A job of its own, rather than steps in the one above: a runner fetches
+  # every action a job names before its first step runs, a skipped step's
+  # included, so a toolchain step there would have every caller's release
+  # fetch an action it never runs, and fail on one it may not use. A job
+  # whose `if:` is false never gets a runner. A caller proves its own
+  # candidate through check-command, above.
+  standards:
+    name: '🧪 Prove These Standards'
+    if: ${{ github.repository == 'tannergolden/standards' }}
+    # One proof of a commit at a time, as the job above, and never the
+    # release job's group, for the reason given there.
+    concurrency:
+      group: ${{ github.workflow }}-standards-${{ github.sha }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read # read the commit being released; nothing here tags or publishes
+    steps:
+      - name: '🛡️ Harden Runner'
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      - name: '📂 Checkout'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: '🧰 Toolchain'
+        uses: tannergolden/environment/.github/actions/toolchain@v1
+        with:
+          tools: all
+
+      # `ZIZMOR_FLAGS=` lifts the target's offline default, so zizmor also
+      # runs the audits that read GitHub: each pinned action is checked
+      # against its own repository, which is what the token is for.
+      - name: '🧪 Prove These Standards'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: make check ZIZMOR_FLAGS=
+
   release:
     name: '🏷️ Publish Version & Move Major Tag'
+    needs: [verify, standards]
+    # Only on a proven candidate: the caller's proof passed, and these
+    # standards' own passed or, in any other repository, never ran. A job
+    # whose dependency was skipped is skipped with it unless its `if:` names
+    # a status function, and `!cancelled()` is that function here; the
+    # results below are what actually decide.
+    if: ${{ !cancelled() && needs.verify.result == 'success' && (needs.standards.result == 'success' || needs.standards.result == 'skipped') }}
     # One release at a time. Declared on the job rather than the workflow:
     # a called workflow carries no top-level concurrency of its own, and the
     # calling stub's is the caller's to set.
@@ -268,48 +410,6 @@ jobs:
           [ "$missing" -eq 0 ] || exit 1
           echo "Every action and workflow called from another repository exists at its ref."
 
-      # A check-command that runs the repository's own scripts needs what
-      # they import. A repository generated from the golden path template
-      # names that in `.github/scripts/requirements.txt`, and its check is
-      # the validator, which parses YAML. Installed here, with the hashes
-      # the file pins, into a Python set up for the purpose, rather than
-      # left to the runner's system Python, which carries PyYAML only by
-      # accident of the image.
-      - name: '🐍 Setup Python'
-        if: ${{ hashFiles('.github/scripts/requirements.txt') != '' }}
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ inputs.python-version || '3.12' }}
-
-      - name: '📜 Install Script Requirements'
-        if: ${{ hashFiles('.github/scripts/requirements.txt') != '' }}
-        run: python -m pip install --require-hashes --requirement .github/scripts/requirements.txt
-
-      # What the calling repository promises its consumers, proven at the
-      # commit about to become the tag: the files a `uses:` resolves, and
-      # the check that shows the code works. A stub passes both; a dispatch
-      # here passes neither, and the step says so and moves on.
-      - name: '🧪 Verify The Release Candidate'
-        env:
-          REQUIRED_FILES: ${{ inputs.required-files }}
-          CHECK_COMMAND: ${{ inputs.check-command }}
-        run: |
-          set -euo pipefail
-          missing=0
-          for f in $REQUIRED_FILES; do
-            if [ ! -f "$f" ]; then
-              echo "::error title=Release::${f} does not exist at this commit, but a consumer resolves it at the tag."
-              missing=1
-            fi
-          done
-          [ "$missing" -eq 0 ] || exit 1
-          if [ -n "$CHECK_COMMAND" ]; then
-            echo "Running the release candidate's check: $CHECK_COMMAND"
-            bash -eo pipefail -c "$CHECK_COMMAND"
-          else
-            echo "No check-command given; nothing beyond the file list to prove."
-          fi
-
       # ⚠️ THE TAGS HERE ARE LIGHTWEIGHT, DELIBERATELY. A lightweight tag is a
       # ref and nothing else: no tag object, so no tagger, no message, and
       # nothing that can carry a signature or lack one. What GitHub displays
@@ -406,10 +506,15 @@ jobs:
   # Named in full rather than as `./`: a local path resolves against the
   # repository whose workflow started the run, and when a stub elsewhere
   # calls this file that is not this repository.
+  #
+  # ⚠️ ONLY AFTER A RELEASE THAT PUBLISHED. In a calling repository the
+  # standards job above is skipped, and a skip carries down the whole chain
+  # of jobs that need it, this one included, unless the `if:` names a status
+  # function. So it names one, and asks for the release's success itself.
   prune:
     name: '🧹 Prune Superseded Releases'
     needs: release
-    if: ${{ !inputs.keep-versions }}
+    if: ${{ !cancelled() && needs.release.result == 'success' && !inputs.keep-versions }}
     permissions:
       contents: write # deleting release pages and their tags requires write
     uses: tannergolden/standards/.github/workflows/prune-releases.yml@v1

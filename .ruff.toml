@@ -2,11 +2,12 @@
 #
 # The rule set is declared EXPLICITLY rather than left to ruff's defaults,
 # because those defaults move between releases. An unpinned, undeclared
-# linter means CI can start failing on a commit that changed nothing, which
+# linter means a check can start failing on a commit that changed nothing, which
 # is precisely what happened here: a release turned on flake8-datetimez and
 # the check went red on untouched code.
 #
-# Ruff itself is pinned in the workflow. This file pins WHAT it checks.
+# Ruff itself is pinned by the environment's toolchain. This file pins WHAT
+# it checks.
 #
 # ---
 

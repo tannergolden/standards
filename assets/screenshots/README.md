@@ -47,7 +47,7 @@ capture the terminal when its look is the point.
 
 `make docs-index` redraws this log. A screenshot cannot describe itself, so name
 the page that shows it in its row: regeneration keeps it, and a capture nothing
-shows any more is easy to find. 🚦 Self Checks fails a push that leaves it stale.
+shows any more is easy to find. `make lint-docs` fails while it is stale.
 
 ---
 

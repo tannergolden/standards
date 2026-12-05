@@ -62,9 +62,11 @@ graph LR
    registry edited here before it is released means naming the file. The `config` action works the
    same way: it copies the file from its own checkout unless the workflow's override input names one
    in the calling repository ([Who Reads Each File](../../../config/README.md#%EF%B8%8F-who-reads-each-file)).
-4. **🚦 Self Checks is the one caller that reads the tree.** It calls `./.github/actions/harden` and
-   `./.github/workflows/codeql.yml` by local path, so a pull request tests its own change. Inside
-   `codeql.yml` the actions still resolve `@v1`, as they do for every consumer.
+4. **Nothing here calls a workflow or an action from its own tree.** No workflow runs on this
+   repository's pushes or pull requests, so no local path tests a change before its release.
+   `make check` reads the tree instead: it runs the shell inside each workflow and action, and
+   checks every file is whole, and 🏷️ Cut Release runs it before it tags. The first job to load a
+   changed action as a runner does is a consumer's, after the release.
 
 ---
 
@@ -106,10 +108,10 @@ exception: it pins the runner-hardening action itself.
 - **`name` and `description`.** The description is the row its folder log shows, and its forwarder
   repeats it.
 - **`runs.using: composite`, and `shell: bash` on every `run:` step**, most of them opening with
-  `set -euo pipefail`. 🚦 Self Checks fails a `run:` step with no `shell:`.
+  `set -euo pipefail`. `make test` fails a `run:` step with no `shell:`.
 - **Inputs through `env:`**, never interpolated into the shell.
 - **Its files by path from `${GITHUB_ACTION_PATH}`**: `../../scripts/` for a script, `../../../data/`
-  and `../../../config/` for shared files. Self Checks fails a path that does not exist, and fails
+  and `../../../config/` for shared files. `make test` fails a path that does not exist, and fails
   when it finds no paths at all, since that means its pattern stopped matching.
 - **A `README.md` beside it**, in the form its siblings share.
 

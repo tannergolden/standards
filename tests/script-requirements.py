@@ -109,9 +109,13 @@ class TestCutReleaseInstallsThemToo:
     """
 
     RELEASE = ".github/workflows/release.yml"
+    # The job that proves the candidate. Its token reads and cannot write,
+    # so nothing installed for a check-command shares a runner with the
+    # token that tags.
+    JOB = "verify"
 
     def steps(self) -> list[dict]:
-        return load_yaml(self.RELEASE)["jobs"]["release"]["steps"]
+        return load_yaml(self.RELEASE)["jobs"][self.JOB]["steps"]
 
     def by_name(self, name: str) -> dict:
         return next(step for step in self.steps() if step.get("name") == name)
@@ -127,7 +131,7 @@ class TestCutReleaseInstallsThemToo:
 
     def test_it_installs_the_file_with_its_hashes(self, run_shell, tmp_path):
         env, log = fake_python(tmp_path)
-        result = run_shell(workflow_step_shell(self.RELEASE, "release", STEP), cwd=tmp_path / "repo", env=env)
+        result = run_shell(workflow_step_shell(self.RELEASE, self.JOB, STEP), cwd=tmp_path / "repo", env=env)
         assert result.returncode == 0, result
         assert log.read_text(encoding="utf-8").split() == [
             "-m", "pip", "install", "--require-hashes", "--requirement", REQUIREMENTS,

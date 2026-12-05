@@ -1,18 +1,18 @@
 # SPDX-FileCopyrightText: 2026 Tanner Golden
 # SPDX-License-Identifier: MIT
-"""The schedule page states two rules the repository itself breaks.
+"""The schedule page states two rules, and the repository must keep both.
 
-It opens with "Every workflow in this repository is reusable: it declares
-`on: workflow_call` and nothing else, so it carries no cron of its own and
-cannot fire on its own". `self-checks.yml` declares `push`, `pull_request`,
-`schedule` and `workflow_dispatch`, and its `0 4 * * 1` is the only cron
-that actually fires in this repository. `release.yml` has no schedule.
-`docs/README.md` bills this page as "Every cron, in one table", and the one
-real cron was the one missing from it.
+It opens by saying every workflow here is reusable: it declares
+`on: workflow_call`, so it carries no cron of its own and cannot fire on
+its own. Three files in the directory once broke that sentence. One
+declared `push`, `pull_request`, `schedule` and `workflow_dispatch`, and
+its cron was missing from the page that bills itself as "Every cron, in one
+table". They are gone, the directory holds the published set alone, and the
+sentence is held here for every file rather than qualified for some.
 
 Then "The On-The-Hour Rule": every recurring cron fires at minute `00` and
 each takes a distinct off-peak hour. The example shipped in
-`prune-runs.yml`'s header is `30 6 * * 1`, which breaks both halves at
+`prune-runs.yml`'s header was `30 6 * * 1`, which broke both halves at
 once - minute 30, and hour 6 already taken by `prune.yml`. A consumer
 copying it lands a schedule violating the rule they were just told to
 follow, and stacks it into the collision the staggering paragraph exists to
@@ -38,30 +38,45 @@ def stub_crons() -> dict[str, str]:
     return found
 
 
-class TestTheReusableClaimIsQualified:
-    def test_local_workflows_are_not_described_as_reusable(self):
-        """The defect: two files in this directory contradict all four
-        clauses of that sentence."""
-        text = PAGE.read_text(encoding="utf-8")
-        local = [
-            p.name
-            for p in WORKFLOWS.glob("*.yml")
-            if "workflow_call" not in workflow_on(load_yaml(f".github/workflows/{p.name}"))
-        ]
-        assert local, "no local workflows any more; this test can go"
-        claim = re.search(r"Every workflow in this repository is \*\*reusable\*\*", text)
-        assert not claim, (
-            f"the page claims every workflow here is reusable, and these are not: {sorted(local)}"
-        )
+def triggers(name: str) -> set[str]:
+    """The events a workflow file declares under `on:`."""
+    on = workflow_on(load_yaml(f".github/workflows/{name}"))
+    return {on} if isinstance(on, str) else set(on)
 
-    def test_the_only_real_cron_is_in_the_table(self):
+
+def workflow_files() -> list[str]:
+    return sorted(p.name for p in WORKFLOWS.glob("*.y*ml"))
+
+
+class TestNothingHereFiresOnItsOwn:
+    def test_there_are_workflows_to_check(self):
+        assert workflow_files(), "no workflow found, so every check below would pass having read nothing"
+
+    def test_every_workflow_is_callable(self):
+        local = [name for name in workflow_files() if "workflow_call" not in triggers(name)]
+        assert not local, f"the page says every workflow here is reusable, and these are not: {local}"
+
+    def test_none_carries_a_schedule_or_an_event(self):
+        """`workflow_dispatch` is a button somebody presses. Anything else
+        beside `workflow_call` runs unasked, in this repository."""
+        offenders = {
+            name: sorted(triggers(name) - {"workflow_call", "workflow_dispatch"})
+            for name in workflow_files()
+            if triggers(name) - {"workflow_call", "workflow_dispatch"}
+        }
+        assert not offenders, f"these fire on their own, in the repository that only publishes them: {offenders}"
+
+    def test_the_only_button_is_cut_release(self):
+        dispatched = [name for name in workflow_files() if "workflow_dispatch" in triggers(name)]
+        assert dispatched == ["release.yml"], dispatched
+
+    def test_the_page_makes_the_claim_without_exceptions(self):
         text = PAGE.read_text(encoding="utf-8")
-        doc = load_yaml(".github/workflows/self-checks.yml")
-        schedule = workflow_on(doc)["schedule"][0]["cron"]
-        assert "self-checks" in text, (
-            "the page bills itself as every cron in one table and omits the only one "
-            f"that fires here ({schedule})"
+        assert re.search(r"Every workflow here is \*\*reusable\*\*", text), (
+            "the page no longer says every workflow here is reusable"
         )
+        for gone in ("self-checks", "self-dependabot"):
+            assert gone not in text, f"the page still describes {gone}.yml, which this repository no longer has"
 
 
 class TestTheOnTheHourRuleHolds:

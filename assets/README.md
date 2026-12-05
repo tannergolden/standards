@@ -46,8 +46,8 @@ it looks like, `diagrams/` for how it works, and `html/` for the pages that open
 in a browser. Each holds only its README until its first file arrives.
 
 `make docs-index` redraws this table, and every folder here carries a
-`README.md` that logs the files inside it in the same way. 🚦 Self Checks fails a
-push that leaves it stale.
+`README.md` that logs the files inside it in the same way. `make lint-docs`
+fails while it is stale.
 
 ---
 

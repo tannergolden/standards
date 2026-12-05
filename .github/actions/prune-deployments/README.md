@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `prune-deployments` composite action: deletes superseded deployments, keeping the current successful one per environment. Another repository calls it as `tannergolden/standards/.github/actions/prune-deployments@v1`, and this repository's own self-checks as `./.github/actions/prune-deployments`. It ships [`.github/scripts/prune-deployments.py`](../../scripts/prune-deployments.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `prune-deployments` composite action: deletes superseded deployments, keeping the current successful one per environment. Another repository calls it as `tannergolden/standards/.github/actions/prune-deployments@v1`. It ships [`.github/scripts/prune-deployments.py`](../../scripts/prune-deployments.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

@@ -85,16 +85,17 @@ comment, a release note or a workflow's output.
 
 ## Commands
 
-- `make setup` says whether ruff, pytest and Prettier are on PATH, as they are in the development container;
+- `make setup` says whether every tool `make check` runs is on PATH, as they are in the development container;
   `make help` lists every target.
-- `make lint`, `make lint-docs`, `make lint-format` and `make test`: the loop before a push.
+- `make check` is the loop before a push: `make lint`, `make lint-docs`, `make lint-format`, `make lint-workflows`
+  and `make test`, in that order. No workflow runs on a push or a pull request here, so nothing else runs them
+  until 🏷️ Cut Release does, before it tags.
 - `make docs-index` redraws every machined index and label table in place.
-- `actionlint`, and `zizmor --no-progress --persona=pedantic --config config/zizmor.yml .github/workflows
-.github/actions actions`, for the workflows and the actions.
+- `make lint-workflows` runs `actionlint` and `zizmor` over the workflows, the actions and the forwarders.
 
 ## Definition of done
 
-- `make lint`, `make lint-docs`, `make lint-format` and `make test` pass.
+- `make check` passes.
 - The change's second half landed with it: a reusable workflow's row and count, an action's forwarder, a document's
   frontmatter and index row, each as
   [What Changes Together](docs/introduction/Working-On-These-Standards.md#-what-changes-together) lists them.
@@ -112,7 +113,7 @@ comment, a release note or a workflow's output.
 
 | Path                 | Holds                                                                                            |
 | :------------------- | :----------------------------------------------------------------------------------------------- |
-| `.github/workflows/` | The reusable workflows, and the three this repository runs itself                                |
+| `.github/workflows/` | The reusable workflows, and nothing else: none runs on this repository's own pushes              |
 | `.github/actions/`   | The composite actions, called with `uses:` at the step level                                     |
 | `actions/`           | Forwarders that keep each action's old address working until the next major version              |
 | `.github/scripts/`   | The helpers the actions ship and invoke                                                          |
@@ -134,8 +135,8 @@ comment, a release note or a workflow's output.
 - The scripts that act on a repository through the API do not share a dry-run default; check the table in
   [Running A Script By Hand](docs/introduction/Working-On-These-Standards.md#-running-a-script-by-hand) before the
   first run.
-- The block between the `INTELLIGENCE` markers above is the hub's. 🔁 Intelligence Sync proposes each release of
-  it as a pull request: never edit it by hand.
+- The block between the `INTELLIGENCE` markers above is the hub's. Its owner's `make sync`, run in the hub,
+  proposes each release of it as a pull request: never edit it by hand.
 
 ## Ask first
 

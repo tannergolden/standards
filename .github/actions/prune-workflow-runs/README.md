@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `prune-workflow-runs` composite action: deletes old workflow runs, keeping recent ones and anything tied to recent commits. Another repository calls it as `tannergolden/standards/.github/actions/prune-workflow-runs@v1`, and this repository's own self-checks as `./.github/actions/prune-workflow-runs`. It ships [`.github/scripts/prune-workflow-runs.py`](../../scripts/prune-workflow-runs.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `prune-workflow-runs` composite action: deletes old workflow runs, keeping recent ones and anything tied to recent commits. Another repository calls it as `tannergolden/standards/.github/actions/prune-workflow-runs@v1`. It ships [`.github/scripts/prune-workflow-runs.py`](../../scripts/prune-workflow-runs.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

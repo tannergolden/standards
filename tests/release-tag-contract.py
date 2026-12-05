@@ -50,7 +50,9 @@ class TestTheReleasePipelinePrunesVersionTags:
         # needs every tag it cut; everything else prunes, and a dispatch,
         # which has no such input, always does.
         doc = load_yaml(RELEASE)
-        assert doc["jobs"]["prune"]["if"].replace(" ", "") == "${{!inputs.keep-versions}}"
+        assert doc["jobs"]["prune"]["if"].replace(" ", "") == (
+            "${{!cancelled()&&needs.release.result=='success'&&!inputs.keep-versions}}"
+        ), "the prune must run after a release that published, unless the caller keeps every version"
         assert workflow_inputs(RELEASE)["keep-versions"]["default"] is False
         assert "keep-versions" not in workflow_on(doc)["workflow_dispatch"]["inputs"], (
             "keep-versions belongs to the call alone; these standards always prune their own releases"

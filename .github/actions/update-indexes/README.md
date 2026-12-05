@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `update-indexes` composite action: regenerates, or checks, every machined index in a repository: folder logs, record registers and document lists. Another repository calls it as `tannergolden/standards/.github/actions/update-indexes@v1`, and this repository's own self-checks as `./.github/actions/update-indexes`. It ships [`.github/scripts/update-doc-indexes.py`](../../scripts/update-doc-indexes.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `update-indexes` composite action: regenerates, or checks, every machined index in a repository: folder logs, record registers and document lists. Another repository calls it as `tannergolden/standards/.github/actions/update-indexes@v1`. It ships [`.github/scripts/update-doc-indexes.py`](../../scripts/update-doc-indexes.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

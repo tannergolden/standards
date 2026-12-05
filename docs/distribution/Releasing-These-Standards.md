@@ -22,10 +22,11 @@ _Merge first. Move the major second._
 ## 💡 What A Release Does
 
 **🏷️ Cut Release** ([`release.yml`](../../.github/workflows/release.yml)) is the same workflow other
-repositories call from a stub; dispatched here, it releases these standards. One run checks the
-version and the commit, tags `vX.Y.Z`, force-moves `vX` onto it, publishes the release page, and
-prunes every release the new one superseded, page and tag. Afterwards the repository carries `v1`, the
-one version it points at, and that version's release page.
+repositories call from a stub; dispatched here, it releases these standards. One run proves the
+commit with `make check`, checks the version and the commit, tags `vX.Y.Z`, force-moves `vX` onto
+it, publishes the release page, and prunes every release the new one superseded, page and tag.
+Afterwards the repository carries `v1`, the one version it points at, and that version's release
+page.
 
 Every repository pinned to `@v1` then runs the new code on its next workflow run. Nothing on their
 side changes or asks first, which is why the workflow's header calls it the most consequential one
@@ -33,10 +34,11 @@ here, and why it refuses so much.
 
 ```mermaid
 graph LR
-    A[Merged to Development] --> B[Self Checks green]
-    B --> C[Dispatch Cut Release]
-    C --> D{Every guard passes?}
-    D -- No --> E[Refused, nothing tagged]
+    A[Merged to Development] --> C[Dispatch Cut Release]
+    C --> B{make check passes?}
+    B -- No --> E[Refused, nothing tagged]
+    B -- Yes --> D{Every guard passes?}
+    D -- No --> E
     D -- Yes --> F[Tag vX.Y.Z, move v1]
     F --> G[Publish the release page]
     G --> H[Prune superseded releases and tags]
@@ -62,15 +64,16 @@ Nothing computes the version here: you type it into the dispatch form.
 
 ## 🚀 Cutting One
 
-- [ ] The change is merged to the default branch, `Development`, and 🚦 Self Checks is green on that
-      commit.
+- [ ] The change is merged to the default branch, `Development`, and `make check` passed on it
+      before the merge. No workflow ran on the pull request; the release runs it again.
 - [ ] Every input or output an action gained or lost is mirrored in its forwarder under
       [`actions/`](../../actions/README.md). Nothing checks this for you.
 - [ ] Open **Actions → 🏷️ Cut Release → Run workflow**, leave the branch on `Development`, set
       `version` to `vX.Y.Z`, and leave `move-major` on.
 - [ ] Read the run summary: the version cut, and `v1` now pointing at it.
 
-One release runs at a time: a second dispatch waits for the first to finish.
+One release publishes at a time: a second dispatch proves its commit alongside the first, then
+waits for the first to finish before it checks its version and tags.
 
 > [!WARNING]
 > **Leave `move-major` on.** With it off, the version is tagged and published but `v1` stays where it
@@ -85,6 +88,7 @@ A refusal tags nothing: every guard runs before the first tag is written.
 
 | Guard               | Refuses when                                                                                                                                                  | What to do                                                  |
 | :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------- |
+| The proof           | `make check` fails at this commit: a lint finding, a stale generated document, a formatting difference, an actionlint or zizmor finding, or a failing test    | Fix it in a pull request, merge, and dispatch again         |
 | Version format      | `version` is not `vX.Y.Z`                                                                                                                                     | Type it again                                               |
 | Already tagged      | The tag exists. A published version is immutable                                                                                                              | Cut the next patch                                          |
 | Release line        | The default branch cannot be resolved, or the commit is not on it. Checked by ancestry, so the branch's name does not matter                                  | Merge first, then dispatch against `Development`            |
@@ -92,9 +96,18 @@ A refusal tags nothing: every guard runs before the first tag is written.
 | Internal references | A workflow or action here names `tannergolden/standards/.github/actions/<name>@`, or an old `actions/<name>@` address, with no `action.yml` at this commit    | Add the action, or fix the reference                        |
 | Documents stay      | A Markdown file the last release of this major published is gone at this commit. Every repository links here at `blob/v1/`, so it would break when `v1` moves | Keep a short page at the old path that links to the new one |
 
-The step after them, **🧪 Verify The Release Candidate**, proves the `required-files` and
-`check-command` a calling stub passes. A dispatch here passes neither, and the step says so and moves
-on: the proof for these standards is 🚦 Self Checks.
+The proof is a job of its own, **🧪 Prove These Standards**, and the publishing job waits for it.
+It is the only place a workflow checks these standards, and it runs only here: it installs every
+tool through the environment's toolchain action and runs `make check`, the command
+[Working On These Standards](../introduction/Working-On-These-Standards.md#-every-check-one-command)
+describes. Its token can read and cannot write, so nothing a check installs or runs shares a runner
+with the token that tags. The other guards run in the publishing job, in the table's order.
+
+A calling repository's proof is the job beside it, **🧪 Prove The Release Candidate**, which checks
+the `required-files` and runs the `check-command` the stub passes, on a token that cannot write
+either. There the standards' own proof is skipped and never starts a runner, so a caller's release
+fetches nothing it does not run. A dispatch here passes neither input, and that job says so and
+moves on.
 
 ---
 
@@ -153,8 +166,8 @@ What the workflows do today decides what a `v2.0.0` involves:
 - **Every first-party reference here names `@v1`**: each workflow's actions and `release.yml`'s
   prune. Once `v2` exists `v1` stops moving, so a v2 that keeps those references runs v1's actions.
 - **The forwarders go.** [ADR-0001](../adrs/ADR-0001-Actions-And-Scripts-Live-In-Github.md) deletes
-  `actions/` at the next major, and drops it from 🚦 Self Checks and from the release's reference
-  check.
+  `actions/` at the next major, and drops it from `make lint-workflows`, the suite and the release's
+  reference check.
 - **So may the forwarding pages.** The documents guard compares only within a major, so `v2.0.0` may
   drop a page kept at a document's old path. Links naming `blob/v1/` keep reading the v1 line.
 

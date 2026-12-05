@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `sbom` composite action: writes a CycloneDX or SPDX dependency inventory for any ecosystem, from the checked-out tree. Another repository calls it as `tannergolden/standards/.github/actions/sbom@v1`, and this repository's own self-checks as `./.github/actions/sbom`. It ships [`.github/scripts/generate-sbom.sh`](../../scripts/generate-sbom.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `sbom` composite action: writes a CycloneDX or SPDX dependency inventory for any ecosystem, from the checked-out tree. Another repository calls it as `tannergolden/standards/.github/actions/sbom@v1`. It ships [`.github/scripts/generate-sbom.sh`](../../scripts/generate-sbom.sh), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 

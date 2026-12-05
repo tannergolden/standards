@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `template-sync` composite action: syncs a generated repository's scaffold from its template, checks a template's sync list, or tracks what waits on the owner. Another repository calls it as `tannergolden/standards/.github/actions/template-sync@v1`, and this repository's own self-checks as `./.github/actions/template-sync`. It ships [`.github/scripts/template-sync.py`](../../scripts/template-sync.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `template-sync` composite action: syncs a generated repository's scaffold from its template, checks a template's sync list, or tracks what waits on the owner. Another repository calls it as `tannergolden/standards/.github/actions/template-sync@v1`. It ships [`.github/scripts/template-sync.py`](../../scripts/template-sync.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
 ---
 
