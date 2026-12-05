@@ -194,7 +194,12 @@ fi
 # Update-in-place: when the branch already has an open PR, the force-push
 # above already refreshed its content; a comment records the new run.
 PR_REF=""
-EXISTING=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number' 2>/dev/null || true)
+# ⚠️ ONLY A PULL REQUEST FROM THIS REPOSITORY'S OWN BRANCH. `--head` matches
+# the branch name alone, so a fork's pull request from a branch of the same
+# name matched too: the run then rewrote a stranger's title and body, and
+# with AUTOMERGE queued their code to merge with this repository's token.
+EXISTING=$(gh pr list --head "$BRANCH" --state open --json number,isCrossRepository \
+  --jq '[.[] | select(.isCrossRepository | not)][0] | .number // empty' 2>/dev/null || true)
 if [ -n "$EXISTING" ]; then
   # ⚠️ THE TITLE AND BODY ARE REFRESHED TOO. They describe the run that
   # produced the branch, and a squash merge writes them into history as the
