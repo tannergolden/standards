@@ -1,0 +1,47 @@
+# --- This Repository's Own Failure Alerts ---
+#
+# 🚨 Self Failure Alerts
+#
+# Purpose: open an issue when one of this repository's own scheduled or
+# release workflows fails, and close it when the next run passes, as
+# 🚨 CI Failure Alerts does in every consuming repository.
+#
+# ⚠️ NOT PUBLISHED. Like `self-checks.yml`, this runs here and is not part of
+# the `@v1` surface; no consumer should reference it. It calls
+# `ci-failure-alert.yml` by local path, so the copy that runs is the one on
+# the default branch, where a `workflow_run` workflow always runs from.
+#
+# Nothing else watches these runs. Intelligence Sync failed every week for a
+# month with no issue anywhere: GitHub emails the last person to edit a
+# schedule, and only them. A workflow listed here must keep the exact name it
+# declares, or GitHub silently stops matching it.
+#
+# ---
+
+name: '🚨 Self Failure Alerts'
+
+# ACCEPTED FINDING: zizmor's `dangerous-triggers` audit flags every
+# `workflow_run`. The called workflow checks nothing out and reads only the
+# finished run's name, branch and URL, so no code from that run executes
+# here. Suppressed inline rather than in config/zizmor.yml, whose list holds
+# the consumer stub names alone.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows:
+      - '🚦 Self Checks'
+      - '🔁 Intelligence Sync'
+      - '🏷️ Cut Release'
+    types: [completed]
+    branches-ignore: ['*/**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  alert:
+    permissions:
+      issues: write # open the escalation issue, and close it on recovery
+    uses: ./.github/workflows/ci-failure-alert.yml

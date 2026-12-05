@@ -246,6 +246,10 @@ they would for a consumer.
 [tannergolden/intelligence](https://github.com/tannergolden/intelligence) that keeps the universal
 rules for AI agents in this repository's `AGENTS.md` current, as one pull request each release.
 
+`self-failure-alert.yml` is the fourth. It calls `ci-failure-alert.yml` by local path to open an
+issue when Self Checks, Intelligence Sync or Cut Release fails here, and close it when the next run
+passes, since nothing else watches those runs.
+
 Check a change against the working tree before it ships: `actionlint` over `.github/workflows/`,
 `shellcheck` over `.github/scripts/`, `ruff` over the Python, and the generators under `.github/scripts/` run with
 `--check`. Reading the tree directly is the only way to validate a change **to** an action, since
