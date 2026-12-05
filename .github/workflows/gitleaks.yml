@@ -32,7 +32,6 @@
 #     secrets: # <- fixed by the rulesets. Do not rename.
 #       permissions:
 #         contents: read # full-history checkout for the secret scan
-#         issues: write # declared by the job, so a stub grants it too
 #       uses: tannergolden/standards/.github/workflows/gitleaks.yml@v1
 #       secrets: inherit
 #
@@ -66,16 +65,13 @@ jobs:
     if: ${{ github.event_name != 'merge_group' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # ⚠️ `issues: write` IS GONE, AND A STUB STILL GRANTING IT IS REPORTED.
+    # Nothing has used it since the scan stopped needing a license, which is
+    # when it opened its escalation issue. 🔬 Verify Stub Ceilings reports a
+    # stub that grants more than this job declares until the stub drops it
+    # too; a stub never fails to start for granting more than is asked.
     permissions:
       contents: read # full-history checkout for the secret scan
-      # Used by nothing since the scan stopped needing a license, which is
-      # when it opened its escalation issue. Still declared because every
-      # stub grants it, and 🔬 Verify Stub Ceilings fails a stub that grants
-      # more than the job declares. To drop it, drop it here first, in a
-      # standards release, and from each stub after, which that check then
-      # reports until it does: a stub that stops granting it while this job
-      # still declares it fails at startup.
-      issues: write # unused, and declared because every stub grants it
 
     steps:
       - name: '🛡️ Harden Runner'
