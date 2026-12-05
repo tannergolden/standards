@@ -33,6 +33,11 @@ extend-exclude = [
   "*.min.js",
   "*.min.css",
   "*.map",
+  # What a game engine writes: Unity's metadata, scenes, prefabs and assets.
+  "*.meta",
+  "*.asset",
+  "*.unity",
+  "*.prefab",
 ]
 
 [default.extend-words]
