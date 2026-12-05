@@ -399,16 +399,16 @@ def shape_of(root: pathlib.Path) -> str:
     """The paragraph the initial commit gives the template's shape.
 
     Chosen by what is actually IN the tree rather than by a name a fork could
-    change: the golden path carries a structure, src/ among it, beside its
-    seeds in docs/templates/, and any other tree is described in general.
+    change: the golden path carries its seeds in docs/templates/ beside the
+    Template Sync list, .github/template-sync, and any other tree is described
+    in general. It ships no folder for code, so src/ names nothing.
     """
-    if (root / "docs/templates").is_dir() and (root / "src").is_dir():
+    if (root / "docs/templates").is_dir() and (root / ".github/template-sync").is_file():
         return (
-            "This is the golden path. A working structure arrived with\n"
-            "it - src/, tests/, packages/, benchmarks/, examples/, assets/,\n"
-            "docs/ - along with the community health files, while every\n"
-            "engineering standard is followed by link to the shared standards\n"
-            "repository rather than by copy.\n"
+            "This is the golden path. Its community health files, its CI and\n"
+            "the seeds of its documents arrived with it, and the project makes\n"
+            "only the folders it uses. Every engineering standard is followed by\n"
+            "link to the shared standards repository rather than by copy.\n"
         )
     return (
         "This is a golden-path template whose engineering standards are\n"
