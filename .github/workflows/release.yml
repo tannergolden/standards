@@ -74,7 +74,7 @@ on:
         description: >-
           A command that proves the release candidate at this commit, run
           from the repository root: a self-test, a golden hash, `make check`.
-          Empty runs nothing.
+          It can read the version as $VERSION. Empty runs nothing.
         required: false
         type: string
         default: ''
@@ -332,6 +332,9 @@ jobs:
         env:
           REQUIRED_FILES: ${{ inputs.required-files }}
           CHECK_COMMAND: ${{ inputs.check-command }}
+          # The check-command can read the version, such as to require its
+          # CHANGELOG.md entry: `grep -q "^## \[${VERSION#v}\]" CHANGELOG.md`.
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
           missing=0

@@ -97,6 +97,16 @@ class TestTheCandidateStep:
         assert "No check-command given" in result.output
 
 
+    def test_the_check_command_can_require_the_versions_changelog_entry(self, run_shell, tmp_path):
+        step = next(s for s in load_yaml(RELEASE)["jobs"]["release"]["steps"] if s.get("name") == STEP)
+        assert step["env"]["VERSION"] == "${{ inputs.version }}"
+        (tmp_path / "CHANGELOG.md").write_text("## [1.6.0] - 2026-12-05\n", encoding="utf-8")
+        command = 'grep -q "^## \\[${VERSION#v}\\]" CHANGELOG.md'
+        for version, code in (("v1.6.0", 0), ("v1.7.0", 1)):
+            result = run_shell(workflow_step_shell(RELEASE, "release", STEP), cwd=tmp_path,
+                               env={"REQUIRED_FILES": "", "CHECK_COMMAND": command, "VERSION": version})
+            assert (result.returncode != 0) == bool(code), result.output
+
 CROSS = "🔗 Verify Cross-Repository References Resolve"
 
 
