@@ -177,13 +177,24 @@ jobs:
         with:
           name: prettierignore
 
+      # A repository with a Prettier configuration of its own formats with
+      # it, and with its own .prettierignore: the shared one would restyle
+      # code against the project's own `prettier --check`. `prettier-config`
+      # still picks the configuration when it is given.
       - name: '🎨 Run Prettier'
         id: prettier
         if: ${{ steps.install.outputs.ready == 'true' }}
         env:
           CONFIG: ${{ steps.prettier-config.outputs.path }}
           IGNORE: ${{ steps.prettier-ignore.outputs.path }}
-        run: npx --no-install prettier --config "$CONFIG" --ignore-path "$IGNORE" --write .
+          OVERRIDE: ${{ inputs.prettier-config }}
+        run: |
+          if [ -z "$OVERRIDE" ] && npx --no-install prettier --find-config-path package.json > /dev/null 2>&1; then
+            echo "::notice title=Prettier::Formatting with this repository's own Prettier configuration and .prettierignore."
+            npx --no-install prettier --write .
+          else
+            npx --no-install prettier --config "$CONFIG" --ignore-path "$IGNORE" --write .
+          fi
 
       - name: '🎨 Run Format Command'
         id: formatter
