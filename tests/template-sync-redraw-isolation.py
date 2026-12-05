@@ -22,6 +22,8 @@ import shlex
 import subprocess
 import sys
 
+import pytest
+
 from conftest import ROOT, SYNC_ENV, TEMPLATE_LIST, load_yaml, workflow_step_shell
 
 WORKFLOW = ".github/workflows/template-sync.yml"
@@ -211,17 +213,34 @@ class TestTheDeliveryJobChecksBeforeItApplies:
         assert not os.access(tree / "scripts/draw.py", os.X_OK)
         assert said["clean"] == "false"
 
-    def test_an_edit_under_github_lands_but_waits_for_its_owner(self, sync_world, monkeypatch, tmp_path):
+    @pytest.mark.parametrize("folder, name", [(".github/workflows", "new.yml"), (".github/actions/tool", "action.yml")])
+    def test_an_edit_to_a_workflow_or_an_action_is_refused_whole(self, sync_world, monkeypatch, tmp_path, folder,
+                                                                 name):
+        """The pull request would run the edited workflow with the repository's secrets before review."""
+        command = drawing(sync_world)
+        sync_world.run_sync(merge=False, redraw_later=True)
+
+        def change(tree):
+            (tree / "catalog.txt").write_text("# Guide, revised\n", encoding="utf-8")
+            (tree / folder).mkdir(parents=True, exist_ok=True)
+            (tree / folder / name).write_text("name: new\n", encoding="utf-8")
+        sha, patch = self.edit(sync_world, tmp_path, change)
+        tree, said = self.deliver(sync_world, monkeypatch, tmp_path, sha, command, patch=packed(patch))
+        assert not (tree / folder / name).exists()
+        assert (tree / "catalog.txt").read_text(encoding="utf-8") == "# Guide\n", "none of it applies"
+        assert "a workflow or an action" in said["report"] and said["clean"] == "false"
+
+    def test_an_index_under_github_lands_but_waits_for_its_owner(self, sync_world, monkeypatch, tmp_path):
         command = drawing(sync_world)
         sync_world.run_sync(merge=False, redraw_later=True)
 
         def change(tree):
             (tree / ".github/workflows").mkdir(parents=True, exist_ok=True)
-            (tree / ".github/workflows/new.yml").write_text("name: new\n", encoding="utf-8")
+            (tree / ".github/workflows/README.md").write_text("# Workflows\n", encoding="utf-8")
         sha, patch = self.edit(sync_world, tmp_path, change)
         tree, said = self.deliver(sync_world, monkeypatch, tmp_path, sha, command, patch=packed(patch))
-        assert (tree / ".github/workflows/new.yml").exists()
-        assert "`.github/workflows/new.yml`" in said["report"] and "never merges itself" in said["report"]
+        assert (tree / ".github/workflows/README.md").exists()
+        assert "`.github/workflows/README.md`" in said["report"] and "never merges itself" in said["report"]
         assert said["clean"] == "false"
 
     def test_a_redraw_job_that_failed_is_said_and_the_sync_still_proposed(self, sync_world, monkeypatch,

@@ -298,23 +298,36 @@ jobs:
           fi
           git apply --binary "${RUNNER_TEMP}/fix.patch"
 
-      # The default GITHUB_TOKEN can never push files under
-      # .github/workflows/, not even to a topic branch. Rather than fail the
-      # push, revert formatting on those files and say so in the pull
-      # request body, so the rest of the fix still lands.
-      - name: '🔐 Resolve Workflow-File Policy'
+      # ⚠️ NEVER A WORKFLOW OR AN ACTION, WHATEVER THE TOKEN. The fix was
+      # made by code this job does not trust, and the pull request it opens
+      # runs the workflows it changes, with this repository's secrets, before
+      # anyone reads it. So a change to anything but Markdown under
+      # .github/workflows/ or .github/actions/ is reverted, and the pull
+      # request body names each file to format by hand. The default
+      # GITHUB_TOKEN cannot push any file under .github/workflows/, so
+      # without BOT_ACCESS_TOKEN its README is reverted too. The rest of the
+      # fix still lands.
+      - name: '🔐 Keep Workflows And Actions Out'
         id: policy
         env:
           HAVE_PAT: ${{ secrets.BOT_ACCESS_TOKEN != '' }}
         run: |
           set -euo pipefail
           NOTE=""
+          CODE=$(git diff --name-only -- .github/workflows .github/actions | grep -v '\.md$' | tr '\n' ' ' || true)
+          if [ -n "$CODE" ]; then
+            # shellcheck disable=SC2086 # one path per word, and no path here holds a space
+            git checkout -- $CODE
+            NOTE="> [!WARNING]
+          > Formatting of workflows and actions is never proposed here: the formatter ran code this repository does not trust, and a pull request runs the workflows it changes with this repository's secrets. Run Prettier on these files yourself: \`$CODE\`."
+          fi
           if [ "$HAVE_PAT" != "true" ]; then
-            SKIPPED=$(git status --porcelain -- .github/workflows | awk '{print $2}' | tr '\n' ' ')
+            SKIPPED=$(git diff --name-only -- .github/workflows | tr '\n' ' ')
             if [ -n "$SKIPPED" ]; then
-              git checkout -- .github/workflows/ 2>/dev/null || true
-              NOTE="> [!WARNING]
-          > Workflow-file formatting was skipped because no \`BOT_ACCESS_TOKEN\` secret is configured (\`GITHUB_TOKEN\` cannot push workflow files). Skipped: \`$SKIPPED\`. Run Prettier on these files locally, or add a PAT with \`repo\` and \`workflow\` scopes as \`BOT_ACCESS_TOKEN\`."
+              git checkout -- .github/workflows/
+              NOTE="${NOTE}
+          > [!WARNING]
+          > Formatting under \`.github/workflows/\` was skipped because no \`BOT_ACCESS_TOKEN\` secret is configured (\`GITHUB_TOKEN\` cannot push files there). Skipped: \`$SKIPPED\`. Run Prettier on these files locally, or add a PAT with \`repo\` and \`workflow\` scopes as \`BOT_ACCESS_TOKEN\`."
             fi
           fi
           {

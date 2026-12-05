@@ -381,6 +381,9 @@ def cmd_redraw(args: argparse.Namespace) -> int:
 PLAIN_PROBLEM = re.compile(r"^[A-Za-z0-9 .,:;()'/_-]{1,200}$")
 
 
+NEVER_REDRAWN = (".github/workflows", ".github/actions")
+
+
 def apply_redraw(repo: pathlib.Path, packed: str) -> tuple[list[str], str]:
     """Apply the edit `redraw` handed on. The paths it changed, or why none of it was applied."""
     try:
@@ -399,11 +402,20 @@ def apply_redraw(repo: pathlib.Path, packed: str) -> tuple[list[str], str]:
         if odd:
             return [], ("handed on an edit that does what no generator does, so none of it was applied: "
                         + "; ".join(odd[:5]))
+        paths = sorted({entry.split("\t", 2)[2] for entry in listed.split("\0") if entry.count("\t") >= 2})
+        # ⚠️ The redraw ran code this job does not trust, and the pull request
+        # proposed with the token runs every workflow it changes with this
+        # repository's secrets before anyone reads it. A machined index under
+        # those folders is Markdown, and runs nothing.
+        guarded = [p for p in paths if not p.endswith(".md")
+                   and any(p == folder or p.startswith(folder + "/") for folder in NEVER_REDRAWN)]
+        if guarded:
+            return [], ("handed on an edit to a workflow or an action, which a redraw never makes, so none of it "
+                        "was applied: " + ", ".join(guarded[:5]))
         try:
             git(repo, "apply", "--binary", str(path))
         except SyncError as exc:
             return [], f"handed on an edit that does not apply, so none of it was: {exc}"
-    paths = sorted({entry.split("\t", 2)[2] for entry in listed.split("\0") if entry.count("\t") >= 2})
     return paths, ""
 
 
