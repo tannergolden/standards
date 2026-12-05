@@ -389,11 +389,11 @@ Change the entry, search this repository for every use of the old name, such as 
 ```text
 <context>
 The change: {{CHANGE}}.
-The type list is written five times, in three languages, and .github/scripts/check-type-parity.py names each copy: one changed alone lets a commit pass one gate and fail another. docs/distribution/Conventional-Commits.md states the list and its emoji, docs/distribution/Releases-&-Versioning.md maps each type to a version bump, and config/cliff.toml sorts each into a changelog group.
+The type list is written six times, in three languages, five here and one in tannergolden/path's .github/scripts/hooks/commit-msg, and .github/scripts/check-type-parity.py names each copy: one changed alone lets a commit pass one gate and fail another. docs/distribution/Conventional-Commits.md states the list and its emoji, docs/distribution/Releases-&-Versioning.md maps each type to a version bump, and config/cliff.toml sorts each into a changelog group.
 </context>
 
 <task>
-Change all five copies, the documents that state the list, and the groups in cliff.toml.
+Change all six copies, the documents that state the list, and the groups in cliff.toml. The copy in tannergolden/path is changed there, in a pull request of its own, merged before this one.
 </task>
 
 <constraints>

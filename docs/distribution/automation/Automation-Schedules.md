@@ -51,7 +51,9 @@ with nothing to sync back here.
 | `intelligence-sync.yml` (local)          | Weekly, Mon 08:00 | The hub's rules for AI agents, after the sweep, on an hour of its own         |
 | `research-freshness.yml` (local)         | Weekly, Mon 09:00 | Research past its three months, after the hub's sync                          |
 | `offline-sources.yml` (vault)            | Weekly, Mon 10:00 | The vault's offline sources against Kiwix, after the research check           |
-| `alignment.yml` (account)                | Weekly, Mon 11:00 | The account's stubs and response times against the golden path's, last of all |
+| `template-sync.yml`, `sync`              | Weekly, Mon 11:00 | The template's latest release, proposed once the week's sweep is done         |
+| `intelligence-pin.yml` (dotfiles)        | Weekly, Mon 12:00 | The machines' pin of the hub's rules, after the repositories' sync            |
+| `alignment.yml` (account)                | Weekly, Mon 13:00 | The account's stubs and response times against the golden path's, last of all |
 
 Everything else is **event driven** and needs no schedule:
 
@@ -65,7 +67,6 @@ Everything else is **event driven** and needs no schedule:
 | Release published                                           | `release.yml` - the `publish` job                                              |
 | Push to a preview branch                                    | `preview-deploy.yml`                                                           |
 | Manual dispatch only                                        | `apply-standards.yml`; the `package`, `prune`, `prune-drafts` tasks            |
-| Manual dispatch only, by choice                             | `template-sync.yml` - the `sync` job, in every repository but `path`           |
 | Repository generated                                        | `lifecycle.yml` - the `init` job, once                                         |
 | Pull request, and push to the default branch, in a template | `template-sync.yml` - the `check` job on the template's own list               |
 

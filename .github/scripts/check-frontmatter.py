@@ -370,7 +370,7 @@ def main(argv: list[str] | None = None) -> int:
             handle.write(
                 "\n**Fix it:** every document opens with a hidden block holding its `title`, "
                 "`description` and `type`, and only the fields Document Styling & Formatting "
-                "allows: https://github.com/tannergolden/standards/blob/Development/docs/"
+                "allows: https://github.com/tannergolden/standards/blob/v1/docs/"
                 "technical/interface/Document-Styling-%26-Formatting.md\n"
             )
     return 1 if failing else 0

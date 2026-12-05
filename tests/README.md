@@ -49,6 +49,7 @@ _Every script, every shell block._
 | [`commit-identity.py`](commit-identity.py)                                         | Who a commit is by: never an AI, and signed off by its author.                                |
 | [`commit-rule-parity.py`](commit-rule-parity.py)                                   | The local commitlint config must reject what the CI gate rejects.                             |
 | [`commit-type-parity.py`](commit-type-parity.py)                                   | The Conventional Commit type list is encoded five times, not three.                           |
+| [`config-parity.py`](config-parity.py)                                             | The root editor and markdownlint configs match the golden path template's.                    |
 | [`conftest.py`](conftest.py)                                                       | Shared fixtures for the standards test suite.                                                 |
 | [`container-tagging.py`](container-tagging.py)                                     | `latest` must never follow a prerelease, whatever fired the run.                              |
 | [`crate-in-a-workspace.py`](crate-in-a-workspace.py)                               | The crates.io job reads the crate it was pointed at, not the workspace's first.               |
@@ -57,6 +58,7 @@ _Every script, every shell block._
 | [`doc-index-gate.py`](doc-index-gate.py)                                           | A check that inspected zero files must not report success.                                    |
 | [`documentation-inventories.py`](documentation-inventories.py)                     | An inventory that claims to be complete must be complete.                                     |
 | [`documented-commands-exist.py`](documented-commands-exist.py)                     | Every `make` command a script here tells someone to run must exist.                           |
+| [`documents-stay.py`](documents-stay.py)                                           | Cut Release must refuse to drop a document the last release published.                        |
 | [`draft-prune-scope.py`](draft-prune-scope.py)                                     | The draft prune must only delete drafts this workflow created.                                |
 | [`footer-licence-link.py`](footer-licence-link.py)                                 | Every footer links to the licence file and names no licence.                                  |
 | [`forwarder-parity.py`](forwarder-parity.py)                                       | Every forwarder at an old address offers exactly what the action it forwards to does.         |

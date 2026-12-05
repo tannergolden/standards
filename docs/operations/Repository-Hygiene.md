@@ -77,7 +77,7 @@ The root is deliberately minimal: everything relocatable already lives in `confi
 | `Makefile`, `package.json`, `package-lock.json`                         | Build-tool discovery (`make`, npm) starts at the root; both are stable anchors everything else may reference.                                                                                                                                                         |
 | `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules` | Every AI tool discovers its instruction file at the repository root.                                                                                                                                                                                                  |
 | `.gitignore`, `.gitattributes`                                          | Git resolves both from the tree root.                                                                                                                                                                                                                                 |
-| `.editorconfig`                                                         | Editors search upward and stop at `root = true` - must sit at the top.                                                                                                                                                                                                |
+| `.editorconfig`                                                         | Editors search upward and stop at `root = true` - must sit at the top. This repository's copy, and its `.markdownlint.json`, match the golden path template's byte for byte: `make check-config` compares them, inside `make lint-docs`.                              |
 | `.nvmrc`                                                                | `nvm`/`fnm` and `setup-node` read it from the root by convention.                                                                                                                                                                                                     |
 | `.npmrc`                                                                | npm reads project config only from the package root.                                                                                                                                                                                                                  |
 | `profile/`                                                              | GitHub renders the account profile only from a root-level `profile/` in an owner's `.github` home repository - content for that account's `.github` home repository only; a repository generated from the template has no use for it, and `init-template` removes it. |
@@ -195,7 +195,7 @@ person rather than a cron.
 ### 🔗 See also
 
 > [!TIP]
-> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/Development/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
+> Every canonical guide is indexed in the [&#x1F4DA; Standards Index](https://github.com/tannergolden/standards/blob/v1/docs/README.md). If you rename or move a file, update every reference to it across the repository to prevent link drift.
 
 ---
 

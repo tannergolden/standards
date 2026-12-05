@@ -83,13 +83,14 @@ One release runs at a time: a second dispatch waits for the first to finish.
 
 A refusal tags nothing: every guard runs before the first tag is written.
 
-| Guard               | Refuses when                                                                                                                                               | What to do                                            |
-| :------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------- |
-| Version format      | `version` is not `vX.Y.Z`                                                                                                                                  | Type it again                                         |
-| Already tagged      | The tag exists. A published version is immutable                                                                                                           | Cut the next patch                                    |
-| Release line        | The default branch cannot be resolved, or the commit is not on it. Checked by ancestry, so the branch's name does not matter                               | Merge first, then dispatch against `Development`      |
-| Forward only        | The published releases cannot be read, or the version is not newer than the newest of them                                                                 | Pick a newer version; a read failure is worth a rerun |
-| Internal references | A workflow or action here names `tannergolden/standards/.github/actions/<name>@`, or an old `actions/<name>@` address, with no `action.yml` at this commit | Add the action, or fix the reference                  |
+| Guard               | Refuses when                                                                                                                                                  | What to do                                                  |
+| :------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------- |
+| Version format      | `version` is not `vX.Y.Z`                                                                                                                                     | Type it again                                               |
+| Already tagged      | The tag exists. A published version is immutable                                                                                                              | Cut the next patch                                          |
+| Release line        | The default branch cannot be resolved, or the commit is not on it. Checked by ancestry, so the branch's name does not matter                                  | Merge first, then dispatch against `Development`            |
+| Forward only        | The published releases cannot be read, or the version is not newer than the newest of them                                                                    | Pick a newer version; a read failure is worth a rerun       |
+| Internal references | A workflow or action here names `tannergolden/standards/.github/actions/<name>@`, or an old `actions/<name>@` address, with no `action.yml` at this commit    | Add the action, or fix the reference                        |
+| Documents stay      | A Markdown file the last release of this major published is gone at this commit. Every repository links here at `blob/v1/`, so it would break when `v1` moves | Keep a short page at the old path that links to the new one |
 
 The step after them, **🧪 Verify The Release Candidate**, proves the `required-files` and
 `check-command` a calling stub passes. A dispatch here passes neither, and the step says so and moves
@@ -155,6 +156,8 @@ What the workflows do today decides what a `v2.0.0` involves:
 - **The forwarders go.** [ADR-0001](../adrs/ADR-0001-Actions-And-Scripts-Live-In-Github.md) deletes
   `actions/` at the next major, and drops it from 🚦 Self Checks and from the release's reference
   check.
+- **So may the forwarding pages.** The documents guard compares only within a major, so `v2.0.0` may
+  drop a page kept at a document's old path. Links naming `blob/v1/` keep reading the v1 line.
 
 ### 🧾 What Waits For v2
 

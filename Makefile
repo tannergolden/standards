@@ -23,7 +23,7 @@
 #
 # ---
 
-.PHONY: help setup lint lint-fix lint-docs lint-format test docs-index check-types
+.PHONY: help setup lint lint-fix lint-docs lint-format test docs-index check-types check-config
 
 help: ## Show the available targets
 	@grep -hE '^[a-z][a-z-]*:.*?## ' $(MAKEFILE_LIST) \
@@ -48,11 +48,12 @@ lint-fix: ## Apply the lint fixes ruff can make automatically
 
 # The generators are the gate. Each reports drift and changes nothing, so
 # this target is safe to run anywhere and is what CI calls.
-lint-docs: ## Fail when a generated document, a document's frontmatter or the commit-type list has drifted
+lint-docs: ## Fail when a generated document, a document's frontmatter, the commit-type list or a shared config has drifted
 	python3 .github/scripts/update-doc-indexes.py --check --tree
 	python3 .github/scripts/update-label-docs.py --check
 	python3 .github/scripts/check-frontmatter.py
 	python3 .github/scripts/check-type-parity.py
+	python3 .github/scripts/check-config-parity.py
 
 lint-format: ## Check formatting against the published Prettier config
 	prettier --config config/prettierrc.json --ignore-path config/prettierignore --check "**/*.{md,yml,yaml,json,js}"
@@ -66,3 +67,6 @@ docs-index: ## Regenerate every machined index and label table in place
 
 check-types: ## Check the Conventional Commit type list agrees everywhere
 	python3 .github/scripts/check-type-parity.py
+
+check-config: ## Check the root editor and markdownlint configs match the golden path template's
+	python3 .github/scripts/check-config-parity.py

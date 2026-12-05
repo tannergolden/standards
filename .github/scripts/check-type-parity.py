@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assert the Conventional Commit type list is the same in all five places.
+"""Assert the Conventional Commit type list is the same in all six places.
 
 docs/distribution/Conventional-Commits.md promises one rule set with more
 than one encoding. Nothing enforced that promise, and the copies sit in
@@ -20,6 +20,12 @@ The five:
                                      the most consequential copy of all
   .github/actions/commit-check/action.yml    the action's `types` default, for anyone
                                      calling the action directly
+  tannergolden/path                  TYPES in .github/scripts/hooks/commit-msg,
+    .github/scripts/hooks/commit-msg the local hook every repository generated
+                                     from the golden path template carries.
+                                     Read over HTTPS from path's default
+                                     branch; TYPE_PARITY_PATH_HOOK names a
+                                     local copy instead, offline or in tests
 
 Run it with `make check-types`, or as part of `make lint-docs`, which is
 what `self-checks.yml` calls.
@@ -29,8 +35,10 @@ Exit 0 when they agree, 1 when they do not, naming what differs.
 
 from __future__ import annotations
 
+import os
 import re
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,6 +80,42 @@ SOURCES = {
 }
 
 
+# ⚠️ ONE COPY LIVES IN ANOTHER REPOSITORY. The golden path template ships a
+# commit-msg hook with its own TYPES, so a message is checked before git
+# records it, and every repository generated from the template carries it.
+# Nothing compared it: a type added here would pass every gate in CI and be
+# refused on every machine before it got there. A copy that cannot be read
+# fails the check, as a missing file here does.
+REMOTE_SOURCES = {
+    "tannergolden/path:.github/scripts/hooks/commit-msg": (
+        "https://raw.githubusercontent.com/tannergolden/path/HEAD/.github/scripts/hooks/commit-msg",
+        "TYPE_PARITY_PATH_HOOK",
+        r"\nTYPES\s*=\s*\((.*?)\)",
+        lambda m: re.findall(r"'([a-z]+)'", m),
+    ),
+}
+
+
+def read_remote(label: str, url: str, override: str, pattern: str, parse) -> list[str] | None:
+    """A copy in another repository, or the local file `override` names."""
+    local = os.environ.get(override)
+    try:
+        if local:
+            text = Path(local).read_text(encoding="utf-8")
+        else:
+            with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 - a fixed https URL
+                text = response.read().decode("utf-8")
+    except (OSError, ValueError) as exc:
+        print(f"::error::{label} could not be read ({exc}); the type list cannot be compared.")
+        print(f"         Offline, set {override} to a local copy of that file.")
+        return None
+    match = re.search(pattern, text, re.S)
+    if not match:
+        print(f"::error::{label} no longer matches the pattern this check reads.")
+        return None
+    return [t.strip() for t in parse(match.group(1)) if t.strip()]
+
+
 def read(rel: str, pattern: str, parse) -> list[str] | None:
     # A label may carry a `:suffix` naming which copy in the file it means.
     path = ROOT / rel.split(":", 1)[0]
@@ -93,6 +137,11 @@ def main() -> int:
         if types is None:
             return 1
         found[rel] = types
+    for label, (url, override, pattern, parse) in REMOTE_SOURCES.items():
+        types = read_remote(label, url, override, pattern, parse)
+        if types is None:
+            return 1
+        found[label] = types
 
     lists = list(found.values())
     if all(t == lists[0] for t in lists):

@@ -15,8 +15,10 @@ exclude = [
     # remotely races the merge that publishes them, so they would fail on
     # exactly the commit that introduces them.
     'https://raw\.githubusercontent\.com/[^/]+/[^/]+/[^/]+/assets/badges/.*',
-    # Commit, tree, and blob permalinks: valid the moment they are written,
-    # and rate-limited into false failures when checked in bulk.
+    # Commit, tree, and blob links: rate-limited into false failures when
+    # checked in bulk. A permalink is valid the moment it is written. A link
+    # to these standards names `blob/v1/`, the major tag, and stays valid
+    # because Cut Release refuses to drop a document the last release had.
     'https://github.com/.*/(commit|tree|blob)/.*',
     'http(s)?://localhost.*',
     'http(s)?://127\.0\.0\.1.*',

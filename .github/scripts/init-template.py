@@ -1018,7 +1018,7 @@ def main() -> int:
         "The sentinel has been removed, so this workflow is now inert and will not run again.\n"
         "\n"
         "> **Next:** give CI this project's own lint, test and build commands, as "
-        "[🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md) "
+        "[🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md) "
         "says. Until then CI checks only what the template shipped.\n"
     )
     return 0
