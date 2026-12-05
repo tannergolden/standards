@@ -40,6 +40,9 @@ This is that list, in the order you meet it. If a step is not here, you should n
 
 Initialisation then runs on its own: it rewrites the template author's identity to yours, stamps the licence year to the current year, deletes its own sentinel and every file only the template needs, deletes the vulnerability issue form when the repository is public, since every issue there is public, and rewrites the first commit into a Conventional Commit describing what arrived. **You do nothing** - but delete a workflow file the run names as only the template's: GitHub lets the workflow token change nothing under `.github/workflows/`, so initialisation leaves it there for you. The golden path template has none.
 
+> [!NOTE]
+> **Clone once initialisation has run.** It rewrites the first commit and force-pushes it, so a clone made before it finished, as `gh repo create --template --clone` makes one, cannot push or pull until you run `git pull --rebase` once.
+
 ---
 
 ## 2️⃣ The Admin Token
@@ -72,6 +75,9 @@ Dispatch **🎯 Apply Standards** from the Actions tab. Settings first, protecti
 
 > [!TIP]
 > **The dispatch form resets its toggles if you change the branch dropdown afterwards.** Set the branch first, the toggles last, or you will get a dry run you did not ask for. The summary always states which it was.
+
+> [!IMPORTANT]
+> **Do this before your first push.** Until the settings run, a personal repository does not let workflows open pull requests, so the first push that redraws a folder log fails 🗂️ Machined Indexes and CI Failure Alerts files an issue for it; on a public repository GitHub also holds Governance's pull request runs until the same run writes their policy. **Rulesets need a public repository, or a paid plan for a private one:** on GitHub Free a private repository has none, and the rulesets run says so and changes nothing.
 
 A healthy repository re-planned in dry run reports `0 change(s)` and writes nothing. Anything else is real drift, and `fail-on-drift: true` turns that dry run into a check that fails on it, which a scheduled dispatch can run for you. What each setting is and why: [⚙️ Repository Settings](../operations/Repository-Settings.md).
 

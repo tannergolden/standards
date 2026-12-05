@@ -190,7 +190,21 @@ fi
 
 # Snapshot the existing rulesets once. Re-reading per file would race any
 # ruleset created earlier in this same run.
-EXISTING="$(gh api "repos/${TARGET_REPO}/rulesets" --paginate --jq '.[] | [.id, .name] | @tsv' 2>/dev/null || true)"
+#
+# ⚠️ A PRIVATE REPOSITORY ON GITHUB FREE HAS NO RULESETS. GitHub refuses the
+# listing for that plan, and a dry run that read the refusal as "none yet"
+# promised rulesets the real run then failed to create. So a refusal that
+# names the plan ends the run here, in both modes, with a warning that says
+# what would make them available, as apply-settings does for a plan-gated
+# setting. Any other failure to list still reads as none yet.
+if ! LISTING="$(gh api "repos/${TARGET_REPO}/rulesets" --paginate --jq '.[] | [.id, .name] | @tsv' 2>&1)"; then
+  if printf '%s' "$LISTING" | grep -qiE 'upgrade to github pro|make this repository public'; then
+    echo "::warning title=Rulesets::${TARGET_REPO} cannot have rulesets on its plan: they need a public repository, or a paid plan for a private one. Nothing was applied, and nothing needs to be."
+    exit 0
+  fi
+  LISTING=""
+fi
+EXISTING="$LISTING"
 
 applied=0
 failed=0

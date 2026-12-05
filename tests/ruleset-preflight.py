@@ -90,3 +90,41 @@ class TestARealMissingJobIdIsStillReported:
     def test_a_complete_set_of_ids_passes_the_preflight(self, run_script, fake_gh, tmp_path):
         result = run_preflight(run_script, fake_gh, tmp_path)
         assert result.returncode == 0, result
+
+
+class TestAPlanWithoutRulesetsEndsCleanly:
+    """A private repository on GitHub Free has no rulesets.
+
+    GitHub refuses the listing for that plan, and the script read the refusal
+    as "no rulesets yet": the preview promised five rulesets the real run then
+    failed to create, one error each. Both modes now stop at the listing with
+    one warning that names what would make rulesets available.
+    """
+
+    REFUSAL = (
+        "gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)"
+    )
+
+    def run_on_free(self, run_script, fake_gh, tmp_path, dry_run):
+        fake_gh.route("contents/.github/workflows/", WORKFLOW_YAML)
+        fake_gh.route("contents/.github/workflows", json.dumps(CONTENTS))
+        fake_gh.route("rulesets", self.REFUSAL, code=1)
+        fake_gh.route("repo view", "o/r")
+        fake_gh.route("repos/o/r", json.dumps({"default_branch": "main"}))
+        return run_script(
+            SCRIPT,
+            cwd=tmp_path,
+            env=fake_gh.env(GH_TOKEN="t", TARGET_REPO="o/r", DRY_RUN=dry_run),
+        )
+
+    def test_the_preview_promises_nothing(self, run_script, fake_gh, tmp_path):
+        result = self.run_on_free(run_script, fake_gh, tmp_path, "true")
+        assert result.returncode == 0, result
+        assert "would CREATE" not in result.output, result.output
+        assert "public repository" in result.output, result.output
+
+    def test_the_real_run_passes_with_a_warning(self, run_script, fake_gh, tmp_path):
+        result = self.run_on_free(run_script, fake_gh, tmp_path, "false")
+        assert result.returncode == 0, result
+        assert "::warning title=Rulesets::" in result.output, result.output
+        assert "::error" not in result.output, result.output
