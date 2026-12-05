@@ -51,6 +51,7 @@ _Every script, every shell block._
 | [`commit-type-parity.py`](commit-type-parity.py)                                   | The Conventional Commit type list is encoded five times, not three.                           |
 | [`conftest.py`](conftest.py)                                                       | Shared fixtures for the standards test suite.                                                 |
 | [`container-tagging.py`](container-tagging.py)                                     | `latest` must never follow a prerelease, whatever fired the run.                              |
+| [`crate-in-a-workspace.py`](crate-in-a-workspace.py)                               | The crates.io job reads the crate it was pointed at, not the workspace's first.               |
 | [`dco-truncation.py`](dco-truncation.py)                                           | A required gate must not pass because it only saw part of the evidence.                       |
 | [`dependabot-major-updates.py`](dependabot-major-updates.py)                       | A major update in any commit of a Dependabot pull request holds all of it.                    |
 | [`doc-index-gate.py`](doc-index-gate.py)                                           | A check that inspected zero files must not report success.                                    |
@@ -83,6 +84,7 @@ _Every script, every shell block._
 | [`private-pull-request-scan.py`](private-pull-request-scan.py)                     | Every event is scanned by the toolchain's gitleaks, without the pull request API.             |
 | [`prune-deployment-scope.py`](prune-deployment-scope.py)                           | An empty environment name must not widen a destructive prune.                                 |
 | [`prune-run-defaults.py`](prune-run-defaults.py)                                   | Two wrappers around one destructive action must not disagree on safety.                       |
+| [`pypi-tooling-hashes.py`](pypi-tooling-hashes.py)                                 | The PyPI job installs its default tooling by hash, for every Python it may run.               |
 | [`README.md`](README.md)                                                           | This file.                                                                                    |
 | [`release-assets.py`](release-assets.py)                                           | A release carries the licence its assets were released under.                                 |
 | [`release-callable.py`](release-callable.py)                                       | Cut Release is callable, and a call gets the same guards a dispatch does.                     |

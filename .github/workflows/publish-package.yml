@@ -27,7 +27,9 @@
 #
 # NO THIRD-PARTY PUBLISHING ACTIONS. Each job uses the ecosystem's own CLI,
 # which is the tool its maintainers support, and keeps the trusted set for a
-# job that holds a registry credential as small as it can be.
+# job that holds a registry credential as small as it can be. For the same
+# reason the PyPI job's default tooling installs from
+# config/pypi-tooling.txt, every package in it pinned with its hashes.
 #
 # TRUSTED PUBLISHING FIRST, A TOKEN WHERE IT CANNOT BE. npm and crates.io
 # exchange this run's OIDC identity for a credential that lives minutes, so
@@ -130,8 +132,10 @@ on:
         default: 'https://upload.pypi.org/legacy/'
       pypi-tooling:
         description: >-
-          Packages installed to build and upload. Pin them here
-          (build==1.2.3) where a reproducible toolchain matters.
+          Packages installed to build and upload. The default installs from
+          config/pypi-tooling.txt, every package and dependency pinned with
+          its hashes; a list of your own installs as named, without hashes,
+          so pin it (build==1.2.3) where a reproducible toolchain matters.
         required: false
         type: string
         default: 'build twine'
@@ -538,12 +542,22 @@ jobs:
         with:
           python-version: ${{ inputs.python-version }}
 
+      # The default tooling, pinned with its hashes. A list of the caller's
+      # own needs no file.
+      - name: '📄 Resolve PyPI Tooling'
+        id: tooling
+        if: ${{ inputs.pypi-tooling == 'build twine' }}
+        uses: tannergolden/standards/.github/actions/config@v1
+        with:
+          name: pypi-tooling.txt
+
       - name: '🏗️ Build Distributions'
         id: build
         working-directory: ${{ inputs.pypi-directory }}
         env:
           COMMAND: ${{ inputs.build-command }}
           TOOLING: ${{ inputs.pypi-tooling }}
+          HASHED: ${{ steps.tooling.outputs.path }}
         run: |
           set -euo pipefail
           if [ ! -f pyproject.toml ] && [ ! -f setup.py ] && [ ! -f setup.cfg ]; then
@@ -551,8 +565,16 @@ jobs:
             exit 1
           fi
 
-          # shellcheck disable=SC2086 # deliberately word-split: the input is a package list
-          python -m pip install --quiet --upgrade pip $TOOLING
+          # This job can mint a publishing credential, so its default tooling,
+          # pip included, installs only what config/pypi-tooling.txt pins, and
+          # pip refuses a download whose hash the file does not list.
+          if [ -n "${HASHED:-}" ]; then
+            python -m pip install --quiet --require-hashes --requirement "$HASHED"
+          else
+            echo "::notice title=Unhashed tooling::pypi-tooling names its own packages, so they install as named, with no hashes to check. The default installs build and twine from a file that pins each one with its hashes."
+            # shellcheck disable=SC2086 # deliberately word-split: the input is a package list
+            python -m pip install --quiet --upgrade pip $TOOLING
+          fi
 
           if [ -n "$COMMAND" ]; then
             bash -c "$COMMAND"
@@ -722,11 +744,15 @@ jobs:
           fi
 
           cargo --version
+          # cargo metadata lists every member of the workspace, in no order it
+          # promises, so the crate is the package whose manifest is this
+          # directory's Cargo.toml: the first was any member at all.
           META="$(cargo metadata --no-deps --format-version 1)"
-          NAME="$(printf '%s' "$META" | jq -r '.packages[0].name // empty')"
-          VERSION="$(printf '%s' "$META" | jq -r '.packages[0].version // empty')"
+          CRATE="$(printf '%s' "$META" | jq -c --arg manifest "$(pwd -P)/Cargo.toml" 'first(.packages[] | select(.manifest_path == $manifest))')"
+          NAME="$(printf '%s' "$CRATE" | jq -r '.name // empty')"
+          VERSION="$(printf '%s' "$CRATE" | jq -r '.version // empty')"
           if [ -z "$NAME" ] || [ -z "$VERSION" ]; then
-            echo "::error title=Unreadable manifest::cargo metadata returned no package name or version."
+            echo "::error title=Unreadable manifest::cargo metadata returned no package for '${PWD}/Cargo.toml'. A workspace root with no [package] of its own has nothing to publish: point crates-directory at the crate."
             exit 1
           fi
           echo "name=${NAME}" >> "$GITHUB_OUTPUT"
