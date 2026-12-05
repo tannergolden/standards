@@ -36,6 +36,7 @@ _Every script, every shell block._
 | [`apply-settings-groups.py`](apply-settings-groups.py)                             | Every setting is compared before it is written, and a skip says why.                          |
 | [`apply-settings-validation.py`](apply-settings-validation.py)                     | A settings file that yields nothing, or names what it cannot, must fail.                      |
 | [`apply-standards-dry-run.py`](apply-standards-dry-run.py)                         | A dry run must be visible in every job that performs one.                                     |
+| [`auto-format-isolation.py`](auto-format-isolation.py)                             | The code that formats never runs where a secret can be read.                                  |
 | [`auto-format-preconditions.py`](auto-format-preconditions.py)                     | Auto-format must skip when it cannot run, not fail.                                           |
 | [`ci-failure-alert-scope.py`](ci-failure-alert-scope.py)                           | The escalator must only escalate runs from the repository it guards.                          |
 | [`ci-failure-conclusions.py`](ci-failure-conclusions.py)                           | The escalator must react to every conclusion that means "broken".                             |

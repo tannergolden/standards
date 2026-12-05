@@ -26,6 +26,14 @@
 # unpinned `npm install`. A formatting convenience is not worth an unpinned
 # dependency tree.
 #
+# ⚠️ THE CODE THAT FORMATS NEVER SEES A SECRET. Installing the dependency
+# tree and running the formatter execute code this workflow does not
+# control, so that happens in a job with a read-only token and no secret at
+# all, and only the resulting edit is handed on. The job that opens the pull
+# request, with BOT_ACCESS_TOKEN where there is one, runs nothing from the
+# repository: it applies that edit and refuses one that does anything but
+# change the contents of files already tracked.
+#
 # Called, not triggered. A consuming repository adds a stub:
 #
 #   name: '🖌️ Code Style Formatter'
@@ -89,19 +97,25 @@ on:
 permissions: {}
 
 jobs:
+  # ⚠️ NO SECRET AND NO WRITE IN THIS JOB, EVER. It installs the dependency
+  # tree and runs the formatter, and a runner holds every secret its job
+  # names: an install script could read BOT_ACCESS_TOKEN, a token for every
+  # repository its owner has, from this job if it were named here.
   format:
     name: '🎨 Prettier Fix'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write # push the fixed topic branch (PR-only flow)
-      pull-requests: write # open or update the auto-format pull request
+      contents: read # check out the tree to format
+    outputs:
+      changed: ${{ steps.package.outputs.changed }}
+      patch: ${{ steps.package.outputs.patch }}
     steps:
       - name: '🛡️ Harden Runner'
         uses: tannergolden/standards/.github/actions/harden@v1
         with:
           egress-policy: audit
-          notice: '🖌️ Auto Format: proposes Prettier fixes as a pull request.'
+          notice: '🖌️ Auto Format: formats the tree, with no secret in reach.'
 
       - name: '📂 Checkout Calling Repository'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,7 +150,9 @@ jobs:
             echo "ready=false" >> "$GITHUB_OUTPUT"
             echo "::warning title=Auto-format skipped::No package-lock.json, so there is nothing to pin an install against. Commit a lockfile to enable this workflow."
           else
-            npm ci
+            # No lifecycle scripts: Prettier needs the files, not a build,
+            # and every package's install script is code from the registry.
+            npm ci --ignore-scripts
             if npm ls prettier --depth=0 >/dev/null 2>&1; then
               echo "ready=true" >> "$GITHUB_OUTPUT"
             else
@@ -189,13 +205,104 @@ jobs:
             echo "::notice title=Nothing to format::No format-command was given and this repository has no package.json, so no formatter ran."
           fi
 
+      # ⚠️ ONLY TRACKED FILES, AND ONLY THEIR CONTENTS. A formatter rewrites
+      # files it is given; it does not add, delete, rename or change a mode,
+      # so the fix is `git diff` of the tracked tree, and an untracked file a
+      # tool leaves behind, node_modules included, is never proposed. It is
+      # handed on compressed, as a job output the next job reads from its
+      # environment, where one variable holds at most 128 KiB: some half a
+      # megabyte of diff. A fix beyond that reformats most of the tree, and
+      # is better made, and read, locally.
+      - name: '📦 Package the Fix'
+        id: package
+        if: ${{ steps.formatted.outputs.ran == 'true' }}
+        run: |
+          set -euo pipefail
+          git diff --binary > "${RUNNER_TEMP}/fix.patch"
+          if [ ! -s "${RUNNER_TEMP}/fix.patch" ]; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo 'Already formatted: nothing to propose.'
+            exit 0
+          fi
+          packed="$(gzip -9 -c "${RUNNER_TEMP}/fix.patch" | base64 -w 0)"
+          if [ "${#packed}" -gt 120000 ]; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo "::warning title=Auto-format skipped::The fix touches $(git diff --name-only | wc -l | tr -d ' ') file(s), too much to hand to the job that proposes it. Run the formatter locally and commit the result."
+            exit 0
+          fi
+          {
+            echo 'changed=true'
+            echo "patch=${packed}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: '📝 Report Failure (Format)'
+        if: ${{ failure() }}
+        env:
+          PRETTIER_CONCLUSION: ${{ steps.prettier.conclusion }}
+        run: |
+          if [ "$PRETTIER_CONCLUSION" = "failure" ]; then
+            echo "::error title=Code style::Prettier failed. Reproduce locally with 'npx prettier --write .' using this repository's config."
+          else
+            echo "::error title=Code style::Auto-format failed before it had a fix: the dependency install, the format command, or packaging the result. See the failing step above."
+          fi
+          {
+            echo "### 🎨 Auto-format failed"
+            echo ""
+            echo "1. **Dependency install:** \`npm ci\` failed; check \`package-lock.json\`."
+            echo "2. **No formatter:** prettier is not a dependency here, or this project formats with something else. Add it to \`devDependencies\`, or pass \`format-command\`."
+            echo "3. **Formatting:** Prettier or the format command errored; reproduce locally."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # Runs nothing from the repository: it applies the edit the job above
+  # made, and opens the pull request with it.
+  deliver:
+    name: '🚀 Propose the Fix'
+    needs: format
+    if: ${{ needs.format.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the fixed topic branch (PR-only flow)
+      pull-requests: write # open or update the auto-format pull request
+    steps:
+      - name: '🛡️ Harden Runner'
+        uses: tannergolden/standards/.github/actions/harden@v1
+        with:
+          egress-policy: audit
+          notice: '🖌️ Auto Format: proposes the formatting fix as a pull request.'
+
+      - name: '📂 Checkout Calling Repository'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # ⚠️ CONTENTS ONLY, CHECKED HERE RATHER THAN TRUSTED FROM THERE. The
+      # job above ran code this one does not trust, so a patch that creates,
+      # deletes, renames or changes the mode of a file is refused whole: no
+      # formatter does any of those. What is left is an edit to files the
+      # repository already tracks, and it arrives as a pull request, read
+      # and checked like any other.
+      - name: '🩹 Apply the Fix'
+        id: apply
+        env:
+          PATCH: ${{ needs.format.outputs.patch }}
+        run: |
+          set -euo pipefail
+          base64 -d <<< "$PATCH" | gunzip > "${RUNNER_TEMP}/fix.patch"
+          summary="$(git apply --summary "${RUNNER_TEMP}/fix.patch")"
+          if [ -n "$summary" ]; then
+            echo "::error title=Auto-format::The fix does more than change the contents of tracked files, which no formatter does, so nothing was proposed."
+            printf '%s\n' "$summary"
+            exit 1
+          fi
+          git apply --binary "${RUNNER_TEMP}/fix.patch"
+
       # The default GITHUB_TOKEN can never push files under
       # .github/workflows/, not even to a topic branch. Rather than fail the
       # push, revert formatting on those files and say so in the pull
       # request body, so the rest of the fix still lands.
       - name: '🔐 Resolve Workflow-File Policy'
         id: policy
-        if: ${{ steps.formatted.outputs.ran == 'true' }}
         env:
           HAVE_PAT: ${{ secrets.BOT_ACCESS_TOKEN != '' }}
         run: |
@@ -219,7 +326,6 @@ jobs:
           echo "count=$(git status --porcelain | wc -l | tr -d ' ')" >> "$GITHUB_OUTPUT"
 
       - name: '🚀 Propose Fixes as Pull Request'
-        if: ${{ steps.formatted.outputs.ran == 'true' }}
         uses: tannergolden/standards/.github/actions/open-pr@v1
         with:
           token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
@@ -247,21 +353,19 @@ jobs:
             > from this pull request, or configure a `BOT_ACCESS_TOKEN`
             > secret so automation pull requests run CI on their own.
 
-      - name: '📝 Report Failure (Format)'
+      - name: '📝 Report Failure (Deliver)'
         if: ${{ failure() }}
         env:
-          PRETTIER_CONCLUSION: ${{ steps.prettier.conclusion }}
+          APPLY_CONCLUSION: ${{ steps.apply.conclusion }}
         run: |
-          if [ "$PRETTIER_CONCLUSION" = "failure" ]; then
-            echo "::error title=Code style::Prettier failed. Reproduce locally with 'npx prettier --write .' using this repository's config."
+          if [ "$APPLY_CONCLUSION" = "failure" ]; then
+            echo "::error title=Code style::The formatting fix could not be applied, or did more than change the contents of tracked files. Nothing was proposed."
           else
-            echo "::error title=Code style::Auto-format failed before formatting: dependency install, the workflow-file policy step, or pull request delivery. See the failing step above."
+            echo "::error title=Code style::The formatting fix could not be proposed. See the failing step above."
           fi
           {
-            echo "### 🎨 Auto-format failed"
+            echo "### 🎨 Auto-format could not propose its fix"
             echo ""
-            echo "1. **Dependency install:** \`npm ci\` failed; check \`package-lock.json\`."
-            echo "2. **No formatter:** prettier is not a dependency here, or this project formats with something else. Add it to \`devDependencies\`, or pass \`format-command\`."
-            echo "3. **Formatting:** Prettier errored; reproduce locally."
-            echo "4. **Delivery:** a push or pull-request failure; check token scopes and branch protection on \`style/auto-format\`."
+            echo "1. **Apply:** the fix would create, delete, rename or change the mode of a file, or did not apply to the commit it was made from."
+            echo "2. **Delivery:** a push or pull-request failure; check token scopes and branch protection on \`style/auto-format\`."
           } >> "$GITHUB_STEP_SUMMARY"
