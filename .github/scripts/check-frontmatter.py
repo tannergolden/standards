@@ -102,11 +102,12 @@ def markdown_files() -> list[str]:
 
 def set_aside(paths: list[str]) -> set[str]:
     """The paths .gitattributes says are no document of this repository's: `-text`, which git
-    keeps byte for byte as data, and `linguist-generated`, which their generator owns."""
+    keeps byte for byte as data, `linguist-generated`, which their generator owns, and
+    `linguist-vendored`, which another project wrote."""
     if not paths:
         return set()
     done = subprocess.run(
-        ["git", "check-attr", "-z", "--stdin", "text", "linguist-generated"],
+        ["git", "check-attr", "-z", "--stdin", "text", "linguist-generated", "linguist-vendored"],
         input="\0".join(paths) + "\0",
         capture_output=True,
         text=True,
@@ -119,7 +120,7 @@ def set_aside(paths: list[str]) -> set[str]:
     for i in range(0, len(parts) - 2, 3):
         path, attribute, value = parts[i], parts[i + 1], parts[i + 2]
         if (attribute, value) == ("text", "unset") or (
-            attribute == "linguist-generated" and value in ("set", "true")
+            attribute in ("linguist-generated", "linguist-vendored") and value in ("set", "true")
         ):
             aside.add(path)
     return aside

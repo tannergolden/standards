@@ -23,6 +23,10 @@ extend-exclude = [
   # and a hex id can spell a two-letter word: "p33ba0b" reads as "ba".
   # What the drawing says comes from a data file, which is checked.
   "*.svg",
+  # Somebody else's code, kept as it arrived; a word misspelled there is not
+  # this repository's to correct.
+  "vendor/",
+  "third_party/",
 ]
 
 [default.extend-words]

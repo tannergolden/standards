@@ -191,6 +191,14 @@ class TestTheGate:
         result = run_in(git_repo, files, run_shell, untracked={"scratch.md": "# Not tracked\n"})
         assert result.returncode == 0, result.output
 
+    def test_vendored_files_are_not_read(self, git_repo, run_shell):
+        files = {".gitattributes": "vendor/** linguist-vendored=true\n",
+                 "vendor/lib/README.md": "# Somebody else's readme\n",
+                 "README.md": doc(*GOOD)}
+        result = run_in(git_repo, files, run_shell)
+        assert result.returncode == 0, result.output
+        assert "vendor/lib/README.md" not in result.output
+
     def test_a_file_git_keeps_as_data_is_not_read(self, git_repo, run_shell):
         # A vault keeps a file waiting at its Inbox byte for byte, exactly as it arrived, until it is
         # sorted, and gives the Inbox's own README.md its default back: that one is read again.
