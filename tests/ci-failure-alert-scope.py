@@ -23,6 +23,7 @@ which is what it is for.
 
 from __future__ import annotations
 
+import json
 import re
 
 from conftest import load_yaml, workflow_inputs
@@ -74,3 +75,12 @@ class TestTheBranchFilterIsUnchanged:
 class TestPermissionsStayMinimal:
     def test_the_job_asks_only_for_issues_write(self):
         assert load_yaml(WORKFLOW)["jobs"]["alert"]["permissions"] == {"issues": "write"}
+
+
+class TestARunWithNothingToSayStartsNoRunner:
+    """A skipped or cancelled run starts no job: the script would only print that it had nothing to do."""
+
+    def test_the_gate_names_exactly_the_conclusions_the_script_acts_on(self):
+        match = re.search(r"fromJSON\('(\[[^']*\])'\),\s*github\.event\.workflow_run\.conclusion", alert_condition())
+        assert match, f"the alert job starts for every conclusion: {alert_condition()}"
+        assert sorted(json.loads(match.group(1))) == ["failure", "startup_failure", "success", "timed_out"]
