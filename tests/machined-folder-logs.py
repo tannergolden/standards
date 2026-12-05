@@ -315,6 +315,21 @@ class TestFieldsAddColumns:
     def test_inline_triggers(self, on, expected):
         assert indexes.workflow_triggers(f"name: x\n{on}jobs: {{}}\n") == expected
 
+    @pytest.mark.parametrize(
+        "on, expected",
+        [
+            # The long-lived branches alone, whichever is the default: the
+            # row must not read as though topic branches start the workflow.
+            ("on:\n  push:\n    branches-ignore: ['*/**']\n  pull_request:\n",
+             "`push` (not `*/**`), `pull_request`"),
+            ("on:\n  pull_request:\n    paths-ignore:\n      - 'docs/**'\n      - '*.md'\n",
+             "`pull_request` (not `docs/**`, `*.md`)"),
+            ("on:\n  push:\n    branches: ['Preview']\n    paths: ['src/**']\n", "`push` (`Preview`)"),
+        ],
+    )
+    def test_a_filter_that_skips_reads_as_not(self, on, expected):
+        assert indexes.workflow_triggers(f"name: x\n{on}jobs: {{}}\n") == expected
+
     def test_any_other_field_is_read_from_frontmatter(self, tmp_path, monkeypatch):
         # How a folder of decision records doubles as their index: the log
         # carries each record's status, date and evidence beside its purpose.

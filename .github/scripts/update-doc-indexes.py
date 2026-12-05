@@ -548,12 +548,26 @@ def workflow_triggers(text: str) -> str:
     parts = []
     for event, body in events:
         if event == "schedule":
-            detail = re.findall(r"cron:\s*['\"]([^'\"]+)['\"]", "\n".join(body))
+            crons = re.findall(r"cron:\s*['\"]([^'\"]+)['\"]", "\n".join(body))
+            listed = ", ".join(f"`{c}`" for c in crons)
         else:
-            detail = list_values(body, "branches") or list_values(body, "paths")
-        listed = ", ".join(f"`{d}`" for d in detail)
+            listed = trigger_filter(body)
         parts.append(f"`{event}` ({listed})" if listed else f"`{event}`")
     return ", ".join(parts)
+
+
+# A filter that names what a trigger skips reads as `not`, so an index never
+# shows a branch a workflow leaves out as one that starts it.
+FILTERS = (("branches", ""), ("branches-ignore", "not "), ("paths", ""), ("paths-ignore", "not "))
+
+
+def trigger_filter(body) -> str:
+    """The first filter one trigger declares: the branches it takes or skips, else its paths."""
+    for key, lead in FILTERS:
+        values = list_values(body, key)
+        if values:
+            return lead + ", ".join(f"`{v}`" for v in values)
+    return ""
 
 
 def field(path: str, key: str) -> str:
