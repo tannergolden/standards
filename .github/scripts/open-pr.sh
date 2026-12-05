@@ -233,8 +233,24 @@ fi
 # itself onto the base branch once the required checks pass - still gated on
 # green CI, so nothing merges unvalidated. Requires 'Allow auto-merge' in the
 # repository settings; best-effort so a disabled setting never fails the run.
+#
+# ⚠️ ONLY ONCE A CHECK IS REQUIRED. With none required on the base branch,
+# `--auto` merges at once, before any check has finished, so it is queued
+# only when a ruleset or branch protection requires one there.
+requires_a_check() {
+  local ruled protected
+  ruled=$(gh api "repos/${GITHUB_REPOSITORY}/rules/branches/${BASE}" \
+    --jq '[.[] | select(.type == "required_status_checks")] | length' 2>/dev/null) || ruled=0
+  protected=$(gh api "repos/${GITHUB_REPOSITORY}/branches/${BASE}" \
+    --jq '(.protection.required_status_checks.contexts // []) | length' 2>/dev/null) || protected=0
+  [ "${ruled:-0}" != 0 ] || [ "${protected:-0}" != 0 ]
+}
 if [ "${AUTOMERGE:-}" = "true" ] && [ -n "$PR_REF" ]; then
-  gh pr merge --auto --squash "$PR_REF" \
-    && echo "::notice::Auto-merge enabled - the PR will merge automatically once required CI checks pass." \
-    || echo "::warning::Could not enable auto-merge (enable 'Allow auto-merge' in repository settings, and set BOT_ACCESS_TOKEN so required checks can run)."
+  if ! requires_a_check; then
+    echo "::warning title=Auto-merge held::${BASE} requires no check, so auto-merge would merge this pull request at once, before its checks finish. Apply the rulesets (⚖️ Apply Standards), or merge it by hand once its checks pass."
+  else
+    gh pr merge --auto --squash "$PR_REF" \
+      && echo "::notice::Auto-merge enabled - the PR will merge automatically once required CI checks pass." \
+      || echo "::warning::Could not enable auto-merge (enable 'Allow auto-merge' in repository settings, and set BOT_ACCESS_TOKEN so required checks can run)."
+  fi
 fi

@@ -38,6 +38,7 @@ _Every script, every shell block._
 | [`apply-standards-dry-run.py`](apply-standards-dry-run.py)                         | A dry run must be visible in every job that performs one.                                     |
 | [`auto-format-isolation.py`](auto-format-isolation.py)                             | The code that formats never runs where a secret can be read.                                  |
 | [`auto-format-preconditions.py`](auto-format-preconditions.py)                     | Auto-format must skip when it cannot run, not fail.                                           |
+| [`automerge-requires-a-check.py`](automerge-requires-a-check.py)                   | Auto-merge is queued only once the base branch requires a check.                              |
 | [`ci-env.py`](ci-env.py)                                                           | CI_ENV reaches the project's own commands, masked, and nothing else.                          |
 | [`ci-failure-alert-scope.py`](ci-failure-alert-scope.py)                           | The escalator must only escalate runs from the repository it guards.                          |
 | [`ci-failure-conclusions.py`](ci-failure-conclusions.py)                           | The escalator must react to every conclusion that means "broken".                             |

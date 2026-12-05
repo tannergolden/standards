@@ -5,7 +5,8 @@
 # Purpose: approves Dependabot's patch and minor updates and queues them to
 # merge once the required checks pass. The merge still waits on green CI, so
 # nothing lands unvalidated; what this removes is the manual click, not the
-# verification.
+# verification. Until the base branch requires a check, nothing is queued,
+# since auto-merge then merges at once.
 #
 # MAJOR VERSION BUMPS ARE DELIBERATELY EXCLUDED. A major bump is where
 # breaking changes live, and it deserves a human read of the changelog. Those
@@ -200,12 +201,28 @@ jobs:
           gh pr review --approve "$PR_URL" ||
             echo "::warning::Could not approve. Enable 'Allow GitHub Actions to create and approve pull requests' in Settings, or set a BOT_ACCESS_TOKEN secret."
 
+      # ⚠️ AUTO-MERGE WAITS ONLY FOR A CHECK THAT IS REQUIRED. With none
+      # required on the base branch, `--auto` merges at once, before any
+      # check has finished, which is every repository until its rulesets are
+      # applied, and every private one on a plan without them. So it is
+      # queued only once the base branch requires a check, by a ruleset or by
+      # branch protection.
       - name: '🚀 Enable Auto-Merge'
         if: ${{ steps.major.outputs.found == 'false' }}
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+          REPO: ${{ github.repository }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          ruled=$(gh api "repos/${REPO}/rules/branches/${BASE}" \
+            --jq '[.[] | select(.type == "required_status_checks")] | length' 2>/dev/null) || ruled=0
+          protected=$(gh api "repos/${REPO}/branches/${BASE}" \
+            --jq '(.protection.required_status_checks.contexts // []) | length' 2>/dev/null) || protected=0
+          if [ "${ruled:-0}" = 0 ] && [ "${protected:-0}" = 0 ]; then
+            echo "::warning title=Auto-merge held::${BASE} requires no check, so auto-merge would merge this pull request at once, before its checks finish. Apply the rulesets (⚖️ Apply Standards), or merge it by hand once its checks pass."
+            exit 0
+          fi
           gh pr merge --auto --squash "$PR_URL" ||
             echo "::warning::Could not enable auto-merge. Turn on 'Allow auto-merge' (Settings, General, Pull Requests); until then this pull request needs a manual merge once its checks pass."
 
