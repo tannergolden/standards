@@ -283,7 +283,7 @@ Open a Pull Request targeting the default branch: `Experimental` before the in-d
   Rarely - only critical fixes to unblock a release candidate.
 
 - **Do we allow merge commits?**
-  No - squash is the **only** merge method. The rulesets allow nothing else on the four protected branches, and init disables merge commits and rebase-merges repository-wide, so the option never even appears in the merge button.
+  No - squash is the **only** merge method. The rulesets allow nothing else on the four protected branches, and 🎯 Apply Standards, run with its settings job, disables merge commits and rebase-merges repository-wide, so the option never even appears in the merge button.
 
 ---
 

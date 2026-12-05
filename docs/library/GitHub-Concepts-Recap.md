@@ -110,7 +110,7 @@ git push
 | **Squash** | Collapses PR commits into one on merge              | Default for PRs: clean, readable history                       |
 
 > [!NOTE]
-> **In this template, squash is the only door.** The rulesets allow nothing but squash merges on the four protected branches, and init disables merge commits and rebase-merges repository-wide - the squash commit inherits the PR title and body, which is why the Semantic PR gate validates them.
+> **In this template, squash is the only door.** The rulesets allow nothing but squash merges on the four protected branches, and 🎯 Apply Standards, run with its settings job, disables merge commits and rebase-merges repository-wide - the squash commit inherits the PR title and body, which is why the Semantic PR gate validates them.
 
 > [!TIP]
 > Use `--force-with-lease` (not `--force`) after a rebase to protect teammates' work.

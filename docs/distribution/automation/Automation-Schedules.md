@@ -71,10 +71,9 @@ Everything else is **event driven** and needs no schedule:
 | Pull request, and push to the default branch, in a template | `template-sync.yml` - the `check` job on the template's own list               |
 
 > [!NOTE]
-> **Template sync is dispatch-only on purpose, too.** Whether a repository takes its template's
-> fixes at all is its owner's decision, so nothing proposes them unasked: the owner runs
-> 🔄 Template Sync when they want them, and a repository whose owner never does is never changed.
-> Giving it a schedule would turn an offer into a pull request that waits to be refused.
+> **Template sync only ever proposes.** Its weekly run opens or updates one pull request, and
+> nothing changes until the owner merges it, so a repository whose owner never does is never
+> changed. Deleting `schedule:` from the stub makes the sync dispatch-only.
 
 > [!NOTE]
 > **Deleting a release is dispatch-only on purpose, a draft or a published one.** Each deletes
