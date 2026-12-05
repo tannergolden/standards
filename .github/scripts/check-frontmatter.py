@@ -356,6 +356,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"::{level} file={path},line={line},title=Frontmatter::{message}")
     broken = len({path for path, _, _ in offenders})
     print(f"\nFrontmatter: {len(offenders)} problem(s) in {broken} of {len(checked)} document(s).")
+    # A page of the owner's own can sit where the template keeps one, such as
+    # a site's docs/README.md: the list is what makes it the owner's.
+    yours = ("If one of them is a page of your own, put a `#` in front of its line in .github/template-sync: it is "
+             "then yours, no sync changes it, and a problem in it is reported without failing.")
+    if mode == "synced" and held is not None and failing:
+        print(f"Template Sync keeps {', '.join(failing)} current here. {yours}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
@@ -363,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
             handle.write(f"### 🗂️ Frontmatter Check {verdict}\n\n")
             if mode == "synced" and held is not None and failing:
                 handle.write("Template Sync keeps these current, so their problems fail the check: "
-                             + ", ".join(f"`{path}`" for path in failing) + ".\n\n")
+                             + ", ".join(f"`{path}`" for path in failing) + f". {yours}\n\n")
             handle.write("| File | Line | Problem |\n| :--- | :--- | :--- |\n")
             for path, line, message in offenders:
                 handle.write(f"| `{path}` | {line} | {message} |\n")

@@ -242,6 +242,10 @@ class TestTheSyncedMode:
         assert "keeps 1 of 3 document(s) current" in result.output
         assert "Frontmatter Check Failed" in result.summary
         assert "so their problems fail the check: `docs/guide.md`." in result.summary
+        # A page of the owner's own at a path the template keeps: the way to make it theirs is named.
+        advice = "put a `#` in front of its line in .github/template-sync"
+        assert "Template Sync keeps docs/guide.md current here." in result.output and advice in result.output
+        assert advice in result.summary
 
     def test_problems_only_in_the_owners_documents_pass(self, git_repo, run_shell):
         files = {".github/template-sync.lock": lock("docs/guide.md", "docs/off.md"),
@@ -249,7 +253,7 @@ class TestTheSyncedMode:
                  "docs/guide.md": doc(*GOOD), "docs/off.md": BROKEN, "README.md": BROKEN}
         result = run_in(git_repo, files, run_shell, mode="synced")
         assert result.returncode == 0, result.output
-        assert "::error" not in result.output
+        assert "::error" not in result.output and "in front of its line" not in result.output
         assert "::warning file=README.md,line=1" in result.output
         assert "Frontmatter Check Found Problems" in result.summary
 
