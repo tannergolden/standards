@@ -25,9 +25,11 @@
 #
 # WHAT ONLY THE TEMPLATE NEEDS IS NEVER HERE. A template names the files it
 # keeps for itself - its sentinel, a contract only it is held to - one to a
-# line under `# --- Only ever in the template`. Initialisation deletes every
-# one of them before its first commit and the lock it records names none of
-# them, so no sync offers one back unless the owner takes the `#` off its line.
+# line under `# --- Only ever in the template`, or a folder below the top
+# level whose files come and go, such as the drawings of its own README, as
+# `#/folder/subfolder/**`. Initialisation deletes every one of them before its
+# first commit and the lock it records names none of them, so no sync offers
+# one back unless the owner takes the `#` off its line.
 # A workflow file is left for the owner to delete instead, since GitHub
 # refuses init's token any change under .github/workflows/; no sync touches
 # it either while its line is off.
@@ -274,6 +276,22 @@ def literal(key: str) -> bool:
     """True when an entry names one path rather than a pattern of them."""
     unescaped = re.sub(r"\\.", "", key)
     return not any(ch in unescaped for ch in "*?[") and not key.endswith("/")
+
+
+def folder_line(key: str) -> bool:
+    """True when an entry names every file in one folder below the top level: `/folder/subfolder/**`.
+
+    The one pattern TEMPLATE_ONLY takes. A folder whose files come and go -
+    the drawings of the template's own README, which a tool redraws - cannot
+    be named a file to a line, since each new file would need a line of its
+    own before the template's check passed. A folder at the top level is
+    refused: `/.github/**` or `/src/**` holds a project's own work, and this
+    list among it, so a line that took one would take far more than it says.
+    """
+    if not (key.startswith("/") and key.endswith("/**")):
+        return False
+    folder = key[1:-3]
+    return "/" in folder and "" not in folder.split("/") and literal("/" + folder)
 
 
 # =============================================================================
@@ -769,9 +787,10 @@ def template_only(list_text: str | None, paths: Iterable[str]) -> set[str]:
     ⚠️ A PATTERN UNDER THE HEADING DELETES NOTHING. What this returns is
     deleted from every generated repository, and `#/**` there would take the
     whole tree with it - as would `#/.github`, which git reads as the folder
-    and everything in it. So only a line naming the path itself counts, and
-    the template's own check refuses any other line there rather than let it
-    pass silently.
+    and everything in it. So only a line naming the path itself counts, or a
+    folder below the top level written as one (`folder_line`), and the
+    template's own check refuses any other line there rather than let it pass
+    silently.
     """
     parsed = parse_list(list_text)
     if parsed is None:
@@ -779,7 +798,7 @@ def template_only(list_text: str | None, paths: Iterable[str]) -> set[str]:
     lines = [line.text for line in parsed.body]
     text = "\n".join(line.key if line.kind == "entry" else "" for line in parsed.body) + "\n"
     return {path for path, (number, pattern) in deciding(text, paths).items()
-            if pattern.startswith("/") and unescape(pattern) == path
+            if ((pattern.startswith("/") and unescape(pattern) == path) or folder_line(pattern))
             and (section_of(lines, number - 1) or "").startswith(TEMPLATE_ONLY)}
 
 
@@ -2950,10 +2969,11 @@ def check(repo: pathlib.Path) -> list[str]:
     if SENTINEL in on:
         problems.append(f"{SENTINEL} is switched on. Re-creating it would re-run initialisation; "
                         f"write it as `#{escape(SENTINEL)}`.")
-    # Initialisation deletes what this heading names, one file to a line. A
-    # line switched on would have the first sync put its file straight back,
-    # and a pattern - one that could sweep up the whole tree - deletes nothing,
-    # which nobody should find out from a generated repository.
+    # Initialisation deletes what this heading names, one file to a line or a
+    # folder below the top level. A line switched on would have the first sync
+    # put its file straight back, and any other pattern - one that could sweep
+    # up the whole tree - deletes nothing, which nobody should find out from a
+    # generated repository.
     lines = [line.text for line in parsed.body]
     for number, line in enumerate(parsed.body):
         if line.kind != "entry" or not (section_of(lines, number) or "").startswith(TEMPLATE_ONLY):
@@ -2962,9 +2982,19 @@ def check(repo: pathlib.Path) -> list[str]:
             problems.append(f"`{line.text}` is switched on under `{TEMPLATE_ONLY}`. Initialisation deletes "
                             f"what that heading names, and the first sync would bring it back; write it as "
                             f"`#{line.key}`.")
-        if not literal(line.key):
+        if not literal(line.key) and not folder_line(line.key):
             problems.append(f"`{line.text}` is a pattern under `{TEMPLATE_ONLY}`. Initialisation deletes only "
-                            "the files that heading names one to a line, so name each file on a line of its own.")
+                            "the files that heading names one to a line, and every file in a folder below the "
+                            "top level written as `#/folder/subfolder/**`, so name each file on a line of its "
+                            "own, or its folder that way.")
+        elif folder_line(line.key):
+            # Git stops at a folder an earlier line names whole: under
+            # `#/assets/**`, `#/assets/drawn/**` decides no file at all.
+            inside = [p for p in tracked if p.startswith(unescape(line.key[:-2]))]
+            if inside and not template_only(text, inside):
+                problems.append(f"`{line.text}` decides none of the files in its folder, since an earlier line "
+                                "names a folder above it whole, and git reads no further. Name that folder's "
+                                "other files and folders on lines of their own instead.")
     # A section the template keeps in a file its owners write reaches them
     # only if its markers pair up and the file is kept current.
     for p in sorted(tracked):

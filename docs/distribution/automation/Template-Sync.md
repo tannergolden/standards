@@ -453,9 +453,12 @@ dispatch of **🔄 Template Sync** syncs it from the template it came from, as a
   parse, on a `# drawn blocks:` that names no lowercase namespace, and on drawn blocks with no
   `# redraw:` to draw them again.
 - **Name what only the template needs under `# --- Only ever in the template`**, one file to a line,
-  switched off. Initialisation deletes each of them from every generated repository, leaves them
-  out of its lock and redraws every folder log from what is left; the check refuses a line there
-  that is switched on or names anything but one file. It changes nothing under
+  switched off. A folder below the top level whose files come and go, such as the drawings of the
+  template's own README, goes on one line as `#/assets/banners/**`, provided no line above names
+  a folder over it whole: git reads no further than that one. Initialisation deletes each of them
+  from every generated repository, leaves them out of its lock and redraws every folder log from
+  what is left; the check refuses a line there that is switched on, names anything but one file or
+  such a folder, or decides none of the files in its folder. It changes nothing under
   `.github/workflows/`, because GitHub refuses the workflow token any push that does: a workflow
   listed there stays, named for each owner to delete, no identity in that folder is rewritten, and
   its log is never redrawn. Keep such a workflow inert outside the template with a guard on a

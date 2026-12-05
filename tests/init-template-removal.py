@@ -154,6 +154,23 @@ class TestReadingTheHeading:
         text = f"# --- Kept current\n/docs/guide.md\n\n{ONLY}\n{line}\n\n# --- Your rules ---\n"
         assert sync.template_only(text, [".github/template-only.yml", ".github/workflows/x.yml"]) == set()
 
+    def test_a_folder_below_the_top_level_names_every_file_in_it(self):
+        """A folder a tool draws into gains and loses files, so the template names it once, as a folder."""
+        text = f"# --- Yours\n#/assets/README.md\n\n{ONLY}\n#/assets/drawn/**\n\n# --- Your rules ---\n"
+        paths = ["assets/drawn/header.svg", "assets/drawn/deep/card.svg", "assets/README.md", "assets/drawnx/c.svg"]
+        assert sync.template_only(text, paths) == {"assets/drawn/header.svg", "assets/drawn/deep/card.svg"}
+
+    def test_a_folder_an_earlier_line_names_whole_is_not_reached(self):
+        """Git's matcher stops at a folder a line names whole, so the line below never decides."""
+        text = f"# --- Yours\n#/assets/**\n\n{ONLY}\n#/assets/drawn/**\n\n# --- Your rules ---\n"
+        assert sync.template_only(text, ["assets/drawn/header.svg"]) == set()
+
+    @pytest.mark.parametrize("line", ["#/**", "#/assets/**", "#/assets/*/**", "#/assets/drawn/*", "#/assets/drawn/"])
+    def test_any_other_folder_line_takes_nothing(self, line):
+        """A top-level folder holds a project's own work, and a wildcard in the folder is a pattern."""
+        text = f"# --- Kept current\n/docs/guide.md\n\n{ONLY}\n{line}\n\n# --- Your rules ---\n"
+        assert sync.template_only(text, ["assets/drawn/header.svg", "assets/README.md"]) == set()
+
     def test_a_later_line_naming_the_same_file_takes_it_back(self):
         text = f"{ONLY}\n#/notes.md\n\n# --- Yours\n#/notes.md\n\n# --- Your rules ---\n"
         assert sync.template_only(text, ["notes.md"]) == set()
@@ -229,6 +246,21 @@ class TestInitDeletesWhatOnlyTheTemplateNeeds:
             assert f"::warning title=Initialisation::{path} serves only the template" in out
         for path in DELETED:
             assert f"::warning title=Initialisation::{path}" not in out
+
+    def test_a_folder_under_the_heading_goes_with_everything_in_it(self, sync_world, monkeypatch, tmp_path):
+        """The template's drawings of its own README, say: gone at init, and no sync offers them back."""
+        drawn = {"assets/drawn/header.svg": "<svg>template</svg>\n", "assets/drawn/deep/card.svg": "<svg/>\n"}
+        sync_world.release("v1.0.1", {".github/template-sync": TEMPLATE_LIST.replace(
+            "#/.github/TEMPLATE_INIT\n", "#/.github/TEMPLATE_INIT\n#/assets/drawn/**\n"), **drawn})
+        sync_world.generate(init=False)
+        initialise(sync_world, monkeypatch, tmp_path)
+        assert not set(drawn) & committed(sync_world)
+        lock = sync_world.sync.load_lock(sync_world.git(sync_world.repo, "show", "HEAD:.github/template-sync.lock"))
+        assert not set(drawn) & set(lock.files), "never this repository's, so no baseline"
+        outcomes = sync_world.outcomes(sync_world.run_sync())
+        for path in drawn:
+            assert outcomes.get(path) not in ("added", "restored", "owner-deleted"), outcomes.get(path)
+        assert not set(drawn) & committed(sync_world)
 
     def test_a_template_with_nothing_of_its_own_says_nothing_about_it(self, sync_world, monkeypatch, tmp_path):
         sync_world.generate(init=False)
@@ -399,6 +431,26 @@ class TestTheTemplatesOwnCheck:
             "#/.github/template-only.yml\n#/.github/workflows/template-only.yml\n",
             "#/.github/*only.yml\n#/.github/workflows/template-only.yml\n"))
         assert any("is a pattern under" in p for p in problems), problems
+
+    def test_a_folder_below_the_top_level_passes(self, shaped):
+        shaped.release("v1.0.2", {
+            ".github/template-sync": LIST.replace("#/.github/template-only.yml\n",
+                                                  "#/.github/template-only.yml\n#/assets/drawn/**\n"),
+            "assets/drawn/header.svg": "<svg/>\n"})
+        assert shaped.sync.check(shaped.template) == []
+
+    def test_a_folder_an_earlier_line_hides_fails(self, shaped):
+        shaped.release("v1.0.2", {
+            ".github/template-sync": LIST.replace("#/README.md\n", "#/README.md\n#/assets/**\n").replace(
+                "#/.github/template-only.yml\n", "#/.github/template-only.yml\n#/assets/drawn/**\n"),
+            "assets/drawn/header.svg": "<svg/>\n"})
+        problems = shaped.sync.check(shaped.template)
+        assert any("`#/assets/drawn/**` decides none of the files" in p for p in problems), problems
+
+    def test_a_folder_at_the_top_level_fails(self, shaped):
+        problems = self.check_with(shaped, LIST.replace("#/.github/template-only.yml\n",
+                                                        "#/.github/template-only.yml\n#/assets/**\n"))
+        assert any("is a pattern under" in p and "#/assets/**" in p for p in problems), problems
 
     def test_a_folder_under_the_heading_fails(self, shaped):
         problems = self.check_with(shaped, LIST.replace("#/.github/template-only.yml\n", "#/.github\n"))
