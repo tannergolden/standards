@@ -22,7 +22,7 @@ _One `uses:` line, one job done._
 
 ## 💡 What This Folder Is For
 
-[`action.yml`](action.yml) is the `app-token` composite action: mints a GitHub App installation token when an App is configured, and hands on the personal access token when not. Another repository calls it as `tannergolden/standards/.github/actions/app-token@v1`. Its inputs and outputs are documented in `action.yml` itself.
+[`action.yml`](action.yml) is the `app-token` composite action: mints a GitHub App installation token when an App is configured, and hands on the personal access token when not. Another repository calls it as `tannergolden/standards/.github/actions/app-token@v1`, and this repository's own drift check as `./.github/actions/app-token`. Its inputs and outputs are documented in `action.yml` itself.
 
 Every workflow here that once read `BOT_ACCESS_TOKEN` or `ADMIN_TOKEN` now starts each job that needs one with this step, and reads the token from its output:
 

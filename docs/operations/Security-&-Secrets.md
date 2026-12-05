@@ -75,14 +75,17 @@ The minting is one composite action, [`app-token`](../../.github/actions/app-tok
 
 ### What the App needs, workflow by workflow
 
-| Workflow                            | Repository permissions, each **Read and write** unless marked | For                                                                                                     |
-| :---------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
-| `apply-standards.yml`               | Administration; Contents: Read                                | Settings and rulesets; Contents to read a private repository's workflows before a ruleset requires them |
-| `auto-format.yml`, `auto-index.yml` | Contents, Pull requests, Workflows                            | Push the topic branch and open its pull request, files under `.github/workflows/` included              |
-| `template-sync.yml`                 | Contents, Pull requests, Workflows                            | The same, and reading a private template, on which the App must be installed too                        |
-| `dependabot-automerge.yml`          | Pull requests                                                 | Retitle and approve Dependabot's pull requests                                                          |
+| Workflow                                       | Repository permissions, each **Read and write** unless marked | For                                                                                                     |
+| :--------------------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| `apply-standards.yml`                          | Administration; Contents: Read                                | Settings and rulesets; Contents to read a private repository's workflows before a ruleset requires them |
+| `auto-format.yml`, `auto-index.yml`            | Contents, Pull requests, Workflows                            | Push the topic branch and open its pull request, files under `.github/workflows/` included              |
+| `template-sync.yml`                            | Contents, Pull requests, Workflows                            | The same, and reading a private template, on which the App must be installed too                        |
+| `dependabot-automerge.yml`                     | Pull requests                                                 | Retitle and approve Dependabot's pull requests                                                          |
+| `standards-drift.yml`, in this repository only | Administration: Read                                          | Read every repository's settings and rulesets; its token is narrowed to read                            |
 
 GitHub adds **Metadata: Read** to every App by itself, and none of these needs **Issues**: the issues they keep are written with the built-in token. One App for all of them holds the union, **Administration**, **Contents**, **Pull requests** and **Workflows**, with no account permissions; how to create and install it is in [🙋 What You Do By Hand](../introduction/What-You-Do-By-Hand.md#the-automation-app).
+
+A key can mint any token its App was granted, however narrow the token a workflow asks for. For 🧭 Standards Drift that means the key stored in `tannergolden/standards` could mint a token that writes settings; a second App holding only **Administration: Read**, stored there under the same two names and installed on the same repositories, keeps a key that can write out of that repository.
 
 > [!IMPORTANT]
 > **A Dependabot run reads only Dependabot secrets.** For `dependabot-automerge.yml`, store `BOT_APP_PRIVATE_KEY` under **Settings → Secrets and variables → Dependabot** as well. Without it there, that run warns that half the App is configured and falls back to `BOT_ACCESS_TOKEN`, as before.

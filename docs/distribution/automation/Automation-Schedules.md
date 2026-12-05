@@ -23,10 +23,11 @@ _Staggered, off-peak, and yours to change._
 
 Every workflow **published** here is **reusable**: it declares `on: workflow_call`, so it carries
 no cron of its own and cannot fire on its own. (`release.yml` also keeps the `workflow_dispatch` this
-repository cuts its own versions with; that is a button, not a schedule.) Three files in that
-directory are local to this repository rather than published - `self-checks.yml` and
-`intelligence-sync.yml`, which carry the two crons that actually fire here and are listed below with
-the rest, and `self-dependabot.yml`, which runs on Dependabot's pull requests and has no schedule.
+repository cuts its own versions with; that is a button, not a schedule.) Four files in that
+directory are local to this repository rather than published - `self-checks.yml`,
+`intelligence-sync.yml` and `standards-drift.yml`, which carry the three crons that actually fire
+here and are listed below with the rest, and `self-dependabot.yml`, which runs on Dependabot's pull
+requests and has no schedule.
 
 **The `schedule:` block lives in your stub, in your repository.** That is the only place GitHub
 looks. The table below is the recommended cadence that the template repositories' stubs and the example
@@ -41,6 +42,7 @@ with nothing to sync back here.
 | :--------------------------------------- | :---------------- | :---------------------------------------------------------------------------- |
 | `markdown.yml` (kit)                     | Daily, 00:00      | The Markdown Kit's README, nightly so a holiday's set lands on its day        |
 | `verify-stubs.yml` (template)            | Weekly, Mon 01:00 | Clears a stub check that was only waiting on a release                        |
+| `standards-drift.yml` (local)            | Weekly, Mon 01:00 | Every repository the App reaches, against the standard, read-only             |
 | `scorecard.yml` (template)               | Weekly, Mon 02:00 | The OpenSSF Scorecard score, an hour clear of the sweep                       |
 | `checks.yml`, weekly sweep               | Weekly, Mon 03:00 | CodeQL and the secret scan over code nothing touched                          |
 | `governance.yml`                         | Weekly, Mon 04:00 | Start-of-week triage, stale sweep, locking, labels                            |

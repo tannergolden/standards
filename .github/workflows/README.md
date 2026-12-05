@@ -249,6 +249,12 @@ they would for a consumer.
 [tannergolden/intelligence](https://github.com/tannergolden/intelligence) that keeps the universal
 rules for AI agents in this repository's `AGENTS.md` current, as one pull request each release.
 
+`standards-drift.yml` is the fourth, and calls its actions by local path as `self-checks.yml` does.
+Once a week it compares every repository the GitHub App is installed on with the published settings
+and rulesets, with a read-only App token and the same dry runs 🎯 Apply Standards uses, and keeps one
+issue here naming the public repositories that drift and counting the private ones. Without the App
+it skips, green.
+
 Check a change against the working tree before it ships: `actionlint` over `.github/workflows/`,
 `shellcheck` over `.github/scripts/`, `ruff` over the Python, and the generators under `.github/scripts/` run with
 `--check`. Reading the tree directly is the only way to validate a change **to** an action, since
