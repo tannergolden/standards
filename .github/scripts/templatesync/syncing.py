@@ -15,6 +15,7 @@ import dataclasses
 import json
 import os
 import pathlib
+import re
 from collections.abc import Callable
 
 from .decisions import plan, settle, template_moves
@@ -562,9 +563,23 @@ def run(
 
     report = render_report(template=template, version=version, previous=previous, decisions=decisions,
                            list_changed=list_changed, mapping=mapping, redrawn=redrawn, relocation=relocation,
-                           command=command, remade=remade, problem=problem, later=bool(later))
+                           command=command, remade=remade, problem=problem, later=bool(later),
+                           changelog=changelog_link(template, version, target_tree))
     return Result(decisions, new_lock, list_text or "", list_changed, changed, version, previous, report,
                   remade, problem, later)
+
+
+def changelog_link(template: str, version: str, target_tree: dict) -> str:
+    """Where the release notes for `version` are: its CHANGELOG.md, when it is a release that has one.
+
+    A release's own notes are drafted from pull request titles, so the file is
+    where a release says what it switches off or asks of an owner.
+    """
+    if not (re.fullmatch(r"v\d+\.\d+\.\d+", version) and "CHANGELOG.md" in target_tree
+            and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", template)):
+        return ""
+    server = os.environ.get("GITHUB_SERVER_URL", "https://github.com").rstrip("/")
+    return f"{server}/{template}/blob/{version}/CHANGELOG.md"
 
 
 def mapped_lock(repo: pathlib.Path, template_dir: pathlib.Path, *, template: str, ref: str,

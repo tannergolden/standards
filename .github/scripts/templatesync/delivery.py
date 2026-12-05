@@ -210,7 +210,7 @@ EXPLAINED = frozenset({"conflict", "deferred", "kept", "unsafe", "restored", "ow
 def render_report(*, template: str, version: str, previous: str, decisions: list[Decision],
                   list_changed: bool, mapping: Mapping | None = None, redrawn: Iterable[str] = (),
                   relocation: Relocation | None = None, command: list[str] | None = None,
-                  remade: Iterable[str] = (), problem: str = "", later: bool = False) -> str:
+                  remade: Iterable[str] = (), problem: str = "", later: bool = False, changelog: str = "") -> str:
     where = relocation.here if relocation else (lambda path: path)
     groups: dict[str, list[Decision]] = {}
     for decision in decisions:
@@ -218,6 +218,8 @@ def render_report(*, template: str, version: str, previous: str, decisions: list
     lines = [f"### {mapping.name if mapping else '🔄 Template Sync'}", ""]
     origin = f"`{template}` **{version}**"
     lines.append(f"{origin}, synced from {previous}." if previous and previous != version else f"{origin}.")
+    if changelog:
+        lines.append(f"What changed, and anything it asks of you: [CHANGELOG.md at {version}]({changelog}).")
     lines.append("")
     counted = [(title, len(groups[key])) for key, title in HEADINGS if groups.get(key)]
     if counted:

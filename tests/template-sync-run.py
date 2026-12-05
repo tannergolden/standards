@@ -133,6 +133,21 @@ class TestTheReportRendersWhatItShows:
         assert len(fence) > 3, "a three-backtick fence would close at the diff's own"
         assert f"\n  {fence}\n" in report
 
+    def test_a_release_with_a_changelog_links_it(self, sync_world, monkeypatch):
+        monkeypatch.delenv("GITHUB_SERVER_URL", raising=False)
+        sync_world.generate()
+        sync_world.release("v1.1.0", {"CHANGELOG.md": "# Changelog\n"})
+        report = sync_world.run_sync(template="tannergolden/path").report
+        assert "[CHANGELOG.md at v1.1.0](https://github.com/tannergolden/path/blob/v1.1.0/CHANGELOG.md)" in report
+
+    def test_no_changelog_or_no_release_links_nothing(self, sync_world):
+        sync_world.generate()
+        sync_world.release("v1.1.0", {"scripts/tool.py": "print('v1.1')\n"})
+        assert "CHANGELOG.md at" not in sync_world.run_sync(template="tannergolden/path").report
+        sync_world.release("v1.2.0", {"CHANGELOG.md": "# Changelog\n"})
+        sha = sync_world.commit(sync_world.template, "untagged work")
+        assert "CHANGELOG.md at" not in sync_world.run_sync(template="tannergolden/path", ref=sha).report
+
     def test_a_version_named_by_its_own_sha_is_not_said_twice(self, sync_world):
         tagged = sync_world.git(sync_world.template, "rev-parse", "HEAD").strip()
         assert sync_world.sync.version_label(sync_world.template, tagged, tagged) == "v1.0.0", "a release tag wins"
