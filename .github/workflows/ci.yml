@@ -590,7 +590,15 @@ jobs:
           typos . --config "$CONFIG" --format json \
             | jq -r 'select(.type == "typo") | "::warning file=\(.path | ltrimstr("./")),line=\(.line_num),col=\(.byte_offset + 1)::\"\(.typo)\" should be \"" + ((.corrections // []) | join("\" or \"")) + "\"."' \
             || true
-          typos . --config "$CONFIG"
+          # A name, an acronym or a word in another language is not a typo,
+          # and the shared list cannot know this project's. Said where the
+          # failure is read, since the way to accept one is not obvious.
+          status=0
+          typos . --config "$CONFIG" || status=$?
+          if [ "$status" -ne 0 ]; then
+            echo "::notice title=A correct word?::Add it under [default.extend-words] in a _typos.toml at the repository root, as WORD = \"WORD\". typos reads that file together with the shared list."
+            exit "$status"
+          fi
 
   link-checker:
     name: '🔗 Check Links'

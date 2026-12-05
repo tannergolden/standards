@@ -65,6 +65,11 @@ input beside it names a file in the calling repository to use instead. Here, ðŸš
 | `commitlint.config.js` | No workflow. It is for running commitlint locally; `commit-check.py` is the gate       | -                                                       |
 | `pypi-tooling.txt`     | `publish-package.yml`, the `pypi` job, installed with `--require-hashes`               | `pypi-tooling`, a package list installed without hashes |
 
+**To accept a word the shared spelling list flags**, such as the project's name, an acronym or a
+word in another language, add it under `[default.extend-words]` in a `_typos.toml` at the calling
+repository's root, as `WORD = "WORD"`. typos reads that file together with the shared list, so the
+shared list still applies; `typos-config` replaces it whole.
+
 `commitlint.config.js` is one of the five copies of the commit type list that `make check-types`
 holds equal.
 

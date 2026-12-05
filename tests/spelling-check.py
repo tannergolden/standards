@@ -90,6 +90,14 @@ class TestTheCheckAsRun:
         assert result.returncode == 2, result
         assert WARNING in result.output
 
+    def test_a_failure_says_how_to_accept_a_correct_word(self, check):
+        result, _ = check(FAKE_TYPO="1")
+        assert "[default.extend-words] in a _typos.toml at the repository root" in result.output
+
+    def test_a_clean_tree_says_nothing_about_words(self, check):
+        result, _ = check()
+        assert "A correct word?" not in result.output
+
     def test_a_clean_tree_passes_with_no_annotation(self, check):
         result, _ = check()
         assert result.returncode == 0, result
