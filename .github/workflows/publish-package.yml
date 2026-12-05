@@ -400,6 +400,17 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Package: ${NAME}@${VERSION}"
 
+          # npm publishes a pnpm, Yarn or Bun workspace's `workspace:` range
+          # unchanged, and no consumer can install it. A published version
+          # cannot be replaced, so this fails before anything is built.
+          LOCAL="$(jq -r '[.dependencies, .peerDependencies, .optionalDependencies]
+            | map((. // {}) | to_entries[] | select((.value | type) == "string" and (.value | startswith("workspace:"))) | .key)
+            | unique | join(", ")' package.json)"
+          if [ -n "$LOCAL" ]; then
+            echo "::error title=Workspace range::package.json depends on ${LOCAL} with a workspace: range, which npm publishes unchanged and no consumer can install. Publish with the workspace's own tool, such as pnpm publish, or replace each range with a version."
+            exit 1
+          fi
+
           # A manifest nobody remembered to bump is the most common way a
           # release job "succeeds" and ships last month's code. Warned, not
           # failed: the tag and the package version are allowed to differ,
