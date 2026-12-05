@@ -247,7 +247,7 @@ requires_a_check() {
 }
 if [ "${AUTOMERGE:-}" = "true" ] && [ -n "$PR_REF" ]; then
   if ! requires_a_check; then
-    echo "::warning title=Auto-merge held::${BASE} requires no check, so auto-merge would merge this pull request at once, before its checks finish. Apply the rulesets (⚖️ Apply Standards), or merge it by hand once its checks pass."
+    echo "::warning title=Auto-merge held::${BASE} requires no check, so auto-merge would merge this pull request at once, before its checks finish. Apply the rulesets (🎯 Apply Standards), or merge it by hand once its checks pass."
   else
     gh pr merge --auto --squash "$PR_REF" \
       && echo "::notice::Auto-merge enabled - the PR will merge automatically once required CI checks pass." \
