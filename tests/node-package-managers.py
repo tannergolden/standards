@@ -195,12 +195,13 @@ class TestTheWiring:
             < order.index("📦 Install Dependencies")
         )
 
-    def test_it_runs_wherever_node_is_set_up(self):
-        assert (
-            named(STEP)["if"]
-            == named("🟢 Setup Node.js")["if"]
-            == "hashFiles('package.json') != ''"
-        )
+    def test_it_runs_where_the_root_package_json_is_and_node_is_set_up_there(self):
+        # Corepack reads the root package.json, so it runs only where there
+        # is one. Node.js is also set up for a package one folder down when a
+        # version was asked for; Corepack and the caches stay root-only.
+        assert named(STEP)["if"] == "hashFiles('package.json') != ''"
+        node = " ".join(named("🟢 Setup Node.js")["if"].split())
+        assert node.startswith("hashFiles('package.json') != '' ||"), node
         assert named(STEP)["env"]["CACHE"] == "${{ inputs.cache }}"
 
     def test_the_second_call_is_the_same_pinned_setup_node(self):
