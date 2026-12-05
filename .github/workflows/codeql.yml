@@ -320,6 +320,7 @@ jobs:
               echo "#### 📝 Troubleshooting"
               echo "- Ensure the build succeeds locally (\`make build\`): autobuild fails where a real build would."
               echo "- Verify the detected language is one this repository actually builds."
+              echo "- Where CodeQL cannot run the build, such as a mobile app's native code, pass \`build-mode: 'none'\`, or name what to analyze with \`languages\`."
               echo "- Check the **Security** tab for detailed alerts."
             } >> "$GITHUB_STEP_SUMMARY"
           fi
