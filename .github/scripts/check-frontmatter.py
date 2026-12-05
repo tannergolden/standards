@@ -45,7 +45,11 @@
 # reading, imported rather than copied, so the check and every sync agree:
 # a path the lock records that the owner's list switches on. A repository
 # with no lock is the template itself, or one that does not sync, and every
-# document is held, exactly as under `enforce`.
+# document is held, exactly as under `enforce`. An owner's page fenced with
+# `---` or `+++` is a site generator's, such as Hugo's, Jekyll's or
+# Docusaurus', which reads that fence and no other, so `synced` leaves it
+# alone and counts it rather than asking for a hidden block that would break
+# the site.
 #
 # Nothing here touches the network or writes outside the working tree, but
 # for the empty scratch repository `synced` matches the list in, which is
@@ -139,6 +143,11 @@ def exempt(path: str, skills: set[str]) -> bool:
     if ".claude" in folders or "fixtures" in folders:
         return True
     return any(path.startswith(folder + "/") for folder in skills)
+
+
+def site_fence(text: str) -> bool:
+    """A page fenced with `---` or `+++`, as a static site generator reads it."""
+    return text.startswith(("---\n", "+++\n"))
 
 
 def loader_fence(text: str) -> bool:
@@ -329,6 +338,7 @@ def main(argv: list[str] | None = None) -> int:
 
     checked: list[str] = []
     offenders: list[tuple[str, int, str]] = []
+    site_pages = 0
     for path in files:
         if path in skip or exempt(path, skills):
             continue
@@ -339,6 +349,9 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if loader_fence(text):
             continue
+        if mode == "synced" and held is not None and path not in held and site_fence(text):
+            site_pages += 1
+            continue
         checked.append(path)
         offenders += [(path, line, message) for line, message in problems(path, text)]
 
@@ -346,6 +359,9 @@ def main(argv: list[str] | None = None) -> int:
         kept = sum(path in held for path in checked)
         print(f"Frontmatter: Template Sync keeps {kept} of {len(checked)} document(s) current here. A problem "
               "in one of those fails this check; a problem anywhere else is reported and passes.")
+        if site_pages:
+            print(f"Frontmatter: {site_pages} page(s) of your own open with a --- or +++ fence, the format a "
+                  "site generator reads, and are left in it.")
 
     if not offenders:
         print(f"✅ Frontmatter: all {len(checked)} document(s) carry the hidden frontmatter the standard defines.")

@@ -265,6 +265,21 @@ class TestTheSyncedMode:
         assert "::warning file=README.md,line=1" in result.output
         assert "Frontmatter Check Found Problems" in result.summary
 
+    def test_a_site_generators_pages_are_left_in_their_format(self, git_repo, run_shell):
+        hugo = "---\ntitle: About\n---\n\nText.\n"
+        files = {".github/template-sync.lock": lock("docs/guide.md"),
+                 ".github/template-sync": LIST,
+                 "docs/guide.md": doc(*GOOD), "content/about.md": hugo,
+                 "content/post.md": "+++\ntitle = 'Post'\n+++\n\nText.\n"}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 0, result.output
+        assert "content/" not in result.output.replace("2 page(s)", "")
+        assert "2 page(s) of your own open with a --- or +++ fence" in result.output
+        # Held, a fenced page still fails, as enforce fails it.
+        held = {**files, ".github/template-sync.lock": lock("docs/guide.md", "content/about.md"),
+                ".github/template-sync": LIST.replace("/docs/guide.md\n", "/docs/guide.md\n/content/about.md\n")}
+        assert run_in(git_repo, held, run_shell, mode="synced").returncode == 1
+
     def test_without_a_lock_every_document_is_held_as_enforce_holds_it(self, git_repo, run_shell):
         """The template itself, or a repository that does not sync."""
         files = {".github/template-sync": LIST, "docs/guide.md": doc(*GOOD), "README.md": BROKEN}
