@@ -63,7 +63,7 @@ and `make lint-format` read the files directly.
 | `prettierignore`       | The same two                                                                           | None: the shared list always applies |
 | `commitlint.config.js` | No workflow. It is for running commitlint locally; `commit-check.py` is the gate       | -                                    |
 
-`commitlint.config.js` is one of the five copies of the commit type list that `make check-types`
+`commitlint.config.js` is one of the six copies of the commit type list that `make check-types`
 holds equal.
 
 ---

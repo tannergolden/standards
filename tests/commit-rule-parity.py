@@ -23,7 +23,7 @@ node against the same messages `problems_for()` is given, and the verdicts
 are compared. Asserting on the config's text would only prove a rule was
 written down, not that it decides the same way.
 
-The type list has its own checker (`check-type-parity.py`, five sources) and
+The type list has its own checker (`check-type-parity.py`, six sources) and
 is not re-tested here.
 """
 

@@ -54,8 +54,8 @@ Nothing computes the version here: you type it into the dispatch form.
   [Releases & Versioning](Releases-&-Versioning.md#-versioning-policy-semver) maps each commit type
   to its bump.
 - **A breaking change waits for the next major.** The workflow's header names three: renaming a
-  required check, removing an input, and changing a default in a way that alters behaviour. The three
-  required checks, and the stub job ids they hang on, are fixed in
+  required check, removing an input, and changing a default in a way that alters behaviour. The four
+  required checks, and the three stub job ids they hang on, are fixed in
   [The Check-Name Contract](../../data/README.md#%EF%B8%8F-the-check-name-contract).
 - **It must move forward.** The version is `vX.Y.Z`, not yet tagged, and newer than the newest
   published version, compared as numbers, so `v1.10.0` follows `v1.9.0`.
@@ -73,7 +73,8 @@ Nothing computes the version here: you type it into the dispatch form.
 - [ ] Read the run summary: the version cut, and `v1` now pointing at it.
 
 One release publishes at a time: a second dispatch proves its commit alongside the first, then
-waits for the first to finish before it checks its version and tags.
+waits for the first to finish before it checks its version and tags. A group holds one waiting
+release, so a third dispatch while the second still waits cancels the second's.
 
 > [!WARNING]
 > **Leave `move-major` on.** With it off, the version is tagged and published but `v1` stays where it
@@ -95,6 +96,7 @@ A refusal tags nothing: every guard runs before the first tag is written.
 | Forward only        | The published releases cannot be read, or the version is not newer than the newest of them                                                                    | Pick a newer version; a read failure is worth a rerun       |
 | Internal references | A workflow or action here names `tannergolden/standards/.github/actions/<name>@`, or an old `actions/<name>@` address, with no `action.yml` at this commit    | Add the action, or fix the reference                        |
 | Documents stay      | A Markdown file the last release of this major published is gone at this commit. Every repository links here at `blob/v1/`, so it would break when `v1` moves | Keep a short page at the old path that links to the new one |
+| Other repositories  | A workflow or action here calls another repository's action or workflow, such as the environment's toolchain, at a ref where this run cannot read it          | Release it there first                                      |
 
 The proof is a job of its own, **🧪 Prove These Standards**, and the publishing job waits for it.
 It is the only place a workflow checks these standards, and it runs only here: it installs every

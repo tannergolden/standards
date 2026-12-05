@@ -160,13 +160,14 @@ thing ever copied; everything behind the `uses:` stays here.
 
 Generate your repository from the golden path template,
 [tannergolden/path](https://github.com/tannergolden/path), and every trigger workflow arrives
-installed and grouped: eighteen files covering the checks, governance, the release chain,
+installed and grouped: twenty files covering the checks, governance, the release chain,
 maintenance, the standards lifecycle, the machined indexes, template sync, the stub ceilings, an
-OpenSSF Scorecard and the shared agent rules. Fifteen are stubs pinned to `@v1`; 🔁 Intelligence
-Sync calls `tannergolden/intelligence` at `@v0`; and `verify-stubs.yml` and `scorecard.yml` are
-complete workflows of the template's own. Template sync brings those files up to date afterwards, as
+OpenSSF Scorecard, the shared agent rules, the README's drawing and the research check. Fifteen are
+stubs pinned to `@v1`; 🔁 Intelligence Sync calls `tannergolden/intelligence` at `@v0`; 📝 Markdown
+calls `tannergolden/markdown` at `@v1`; and `verify-stubs.yml`, `scorecard.yml` and
+`research-freshness.yml` are complete workflows of the template's own. Template sync brings those files up to date afterwards, as
 a pull request, whenever you run it: all but `cut-release.yml`, which each repository keeps as its
-own. The checks run in the template too, the three required ones among them, so what it ships is
+own. The checks run in the template too, the four required ones among them, so what it ships is
 checked before a repository generated from it runs it. Jobs with an `is_template` guard naming the
 golden path template are silent there and come alive in the repository generated from it, and
 `release.yml` and initialisation stay silent in every template. `cut-release.yml` is the reverse: it
