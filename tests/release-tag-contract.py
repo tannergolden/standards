@@ -1,25 +1,27 @@
 # SPDX-FileCopyrightText: 2026 Tanner Golden
 # SPDX-License-Identifier: MIT
-"""A repository consumed by tag carries two tags, and four files must agree.
+"""A version tag is kept for good, a major moves by release alone, and four files must agree.
 
-After a release, `release.yml` prunes every release it superseded, page and
-tag, so what remains is the bare major every stub pins and the version it
-points at. `README.md` offers a version pin as a pin for the moment and a
-commit SHA as the one for exactness. `data/README.md` says a version tag is
-never moved while it exists and is pruned when superseded.
-`data/rulesets/protect-release-tags.json` enforces exactly that: `update`
-and `non_fast_forward` rules and no `deletion` rule, so the prune is never
-refused while a version can still never be re-pointed.
+After a release, `release.yml` prunes the release PAGES it superseded and
+keeps every tag, so `@v1.4.2` resolves to the same commit for as long as
+the repository exists, and a consumer hit by a bad release rolls back to
+the one before. `README.md` offers a version pin as one for good.
+`data/README.md` says a version tag is never moved and never deleted.
+`data/rulesets/protect-release-tags.json` enforces exactly that, with
+`deletion`, `update` and `non_fast_forward` rules and no bypass, and
+`protect-major-tags.json` lets GitHub Actions alone, which runs the
+release, move or delete a major.
 
-This once read the other way. `release.yml` kept every version tag as an
-immutable pin, the ruleset forbade deleting one, and the README advertised
-`@v1.4.2` as exact. Whichever half of that a repository honoured, the other
-half was a lie, which is why the contract is pinned here in all four places
-at once, so it cannot drift apart again silently.
+This once read the other way: the prune deleted every superseded tag, a
+version pin lasted until the next release, and the ruleset could not stop
+a deleted version being cut again at another commit. Whichever half of a
+contract a repository honours, the other half must not be a lie, which is
+why it is pinned here in all four places at once.
 """
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
 
@@ -29,15 +31,17 @@ from conftest import ROOT, load_yaml, workflow_inputs, workflow_on, workflow_ste
 RELEASE = ".github/workflows/release.yml"
 PRUNE = ".github/workflows/prune-releases.yml"
 RULESET = "data/rulesets/protect-release-tags.json"
+MAJORS = "data/rulesets/protect-major-tags.json"
+ACTIONS_APP = 15368  # GitHub Actions, the app every GITHUB_TOKEN push is made as
 
 
-class TestTheReleasePipelinePrunesVersionTags:
-    def test_the_prune_job_deletes_superseded_tags(self):
+class TestTheReleasePipelineKeepsVersionTags:
+    def test_the_prune_job_keeps_every_tag(self):
         prune = load_yaml(RELEASE)["jobs"]["prune"]
-        assert prune["with"].get("delete-tags") is True, (
-            "release.yml must prune the tags of the releases it supersedes; "
-            "README.md and data/README.md promise a repository carries only the "
-            "major and the version it points at"
+        assert prune["with"].get("delete-tags") is False, (
+            "release.yml must keep the tag of every release it supersedes; README.md and "
+            "data/README.md promise a version pin lasts for good, and the tag ruleset refuses "
+            "the deletion besides, so every release would end red"
         )
 
     def test_the_prune_job_keeps_exactly_the_latest_release(self):
@@ -45,10 +49,10 @@ class TestTheReleasePipelinePrunesVersionTags:
         assert prune["with"]["keep"] == 1
         assert prune["with"]["dry-run"] is False
 
-    def test_only_a_caller_that_keeps_every_version_skips_the_prune(self):
-        # A hub whose consumers pin a full version and download files at it
-        # needs every tag it cut; everything else prunes, and a dispatch,
-        # which has no such input, always does.
+    def test_only_a_caller_that_keeps_every_page_skips_the_prune(self):
+        # A hub whose consumers read a release page at a full version needs
+        # every page it published; everything else prunes its pages, and a
+        # dispatch, which has no such input, always does.
         doc = load_yaml(RELEASE)
         assert doc["jobs"]["prune"]["if"].replace(" ", "") == "${{!inputs.keep-versions}}"
         assert workflow_inputs(RELEASE)["keep-versions"]["default"] is False
@@ -62,20 +66,55 @@ def ruleset() -> dict:
     return json.loads((ROOT / RULESET).read_text(encoding="utf-8"))
 
 
-class TestTheRulesetLetsThePruneRunAndNothingMove:
-    def test_version_tags_can_be_deleted(self, ruleset):
-        # A deletion rule would refuse the prune outright, and the prune job
-        # runs under `set -euo pipefail`, so every release would end red.
+class TestTheRulesetKeepsEveryVersionForGood:
+    def test_version_tags_can_be_neither_moved_nor_deleted(self, ruleset):
+        # Without the deletion rule a version could be deleted and cut again
+        # at another commit, which is a move by another name.
         assert ruleset["enforcement"] == "active"
         assert "refs/tags/v*.*.*" in ruleset["conditions"]["ref_name"]["include"]
-        assert not any(rule["type"] == "deletion" for rule in ruleset["rules"])
-
-    def test_version_tags_still_cannot_be_moved(self, ruleset):
         types = {rule["type"] for rule in ruleset["rules"]}
-        assert {"update", "non_fast_forward"} <= types
+        assert {"deletion", "update", "non_fast_forward"} <= types
 
     def test_nothing_bypasses_it(self, ruleset):
         assert not ruleset.get("bypass_actors")
+
+
+@pytest.fixture(scope="module")
+def majors() -> dict:
+    return json.loads((ROOT / MAJORS).read_text(encoding="utf-8"))
+
+
+class TestOnlyAReleaseMovesAMajor:
+    """`v1` is what every consumer runs, so only the release may re-point it."""
+
+    @pytest.mark.parametrize("tag, covered", [
+        ("v1", True), ("v9", True), ("v10", True), ("v42", True),
+        ("v1.4.2", False), ("v100", False), ("vendor", False), ("latest", False),
+    ])
+    def test_it_covers_the_bare_majors_alone(self, majors, tag, covered):
+        # Every pattern here is a literal or a character set, which GitHub's
+        # fnmatch and Python's agree on. A version stays the other ruleset's.
+        patterns = majors["conditions"]["ref_name"]["include"]
+        assert any(fnmatch.fnmatchcase(f"refs/tags/{tag}", p) for p in patterns) is covered
+        assert not any("*" in p for p in patterns), "a wildcard here would reach tags that are not majors"
+
+    def test_it_refuses_a_move_and_a_deletion(self, majors):
+        assert majors["enforcement"] == "active"
+        types = {rule["type"] for rule in majors["rules"]}
+        assert {"deletion", "update", "non_fast_forward"} <= types
+        assert "creation" not in types, "the first release of a new major creates its tag"
+
+    def test_github_actions_alone_bypasses_it(self, majors):
+        assert majors["bypass_actors"] == [
+            {"actor_id": ACTIONS_APP, "actor_type": "Integration", "bypass_mode": "always"}
+        ]
+
+    def test_the_release_moves_the_major_as_github_actions(self):
+        # A personal token here would be refused by the ruleset above, and
+        # every release would publish its version and then fail to move.
+        steps = load_yaml(RELEASE)["jobs"]["release"]["steps"]
+        step = next(s for s in steps if "git push --force" in s.get("run", ""))
+        assert step["env"]["GH_TOKEN"].replace(" ", "") in ("${{secrets.GITHUB_TOKEN}}", "${{github.token}}")
 
 
 def _prune(run_shell, fake_gh, tmp_path, **env):
@@ -187,19 +226,22 @@ class TestTheGuardInThePruneStillProtectsTheMajor:
 class TestTheDocumentationAgrees:
     """Four files make the same promise; none may quietly stop making it."""
 
-    def test_readme_offers_the_commit_as_the_exact_pin_and_the_version_as_a_pruned_one(self):
+    def test_readme_offers_a_version_pin_for_good(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        assert re.search(r"@<commit>.*[Ii]mmutable", text), "README.md must offer a commit SHA as the exact pin"
-        assert re.search(r"@v1\.\d+\.\d+.*[Pp]runed", text), "README.md must say a version pin is pruned at the next release"
-        assert not re.search(r"@v1\.\d+\.\d+.*[Ii]mmutable", text), "README.md must not call a version pin immutable"
+        row = next((ln for ln in text.splitlines() if re.match(r"\|\s*`@v1\.\d+\.\d+`", ln)), "")
+        assert re.search(r"for good|never moved or deleted", row, re.I), (
+            f"README.md must offer a version pin as one that lasts: {row!r}"
+        )
+        assert not re.search(r"[Pp]runed", row), "README.md must not say a version tag is pruned"
 
-    def test_data_readme_says_version_tags_are_pruned_and_never_moved(self):
+    def test_data_readme_says_version_tags_are_never_moved_or_deleted(self):
         text = (ROOT / "data/README.md").read_text(encoding="utf-8")
-        assert "pruned" in text.lower() and "never moved" in text.lower()
-        assert "making published releases immutable" not in text
+        assert "never moved" in text.lower() and "never deleted" in text.lower()
+        assert "pruned when superseded" not in text.lower()
+        assert "`rulesets/protect-major-tags.json`" in text
 
     def test_release_workflow_documents_the_two_tags(self):
         text = (ROOT / RELEASE).read_text(encoding="utf-8")
-        assert "THE TAG GOES WITH THE PAGE" in text
+        assert "THE PAGE GOES, THE TAG STAYS" in text
         assert "moving" in text.lower()
         assert "Published immutable tag" not in text

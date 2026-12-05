@@ -335,7 +335,7 @@ Change the file with its reason, apply-settings.py and its tests if it does not 
 ```text
 <context>
 The change: {{CHANGE}}.
-data/rulesets/ holds four rulesets, applied by name. A required check is `<caller job id> / <job name>`, tied to GitHub Actions by its integration_id, and one nothing in a repository reports leaves its pull requests waiting forever (The Check-Name Contract, in data/README.md). The tag ruleset leaves v1 movable and has no deletion rule, on purpose, since a release moves the major and prunes old versions. docs/operations/Branch-Protection.md says what each rule protects.
+data/rulesets/ holds five rulesets, applied by name. A required check is `<caller job id> / <job name>`, tied to GitHub Actions by its integration_id, and one nothing in a repository reports leaves its pull requests waiting forever (The Check-Name Contract, in data/README.md). The version tag ruleset refuses any move or deletion, so a version pin lasts for good, and the major tag ruleset lets GitHub Actions alone move v1, since a release moves it. docs/operations/Branch-Protection.md says what each rule protects.
 </context>
 
 <task>

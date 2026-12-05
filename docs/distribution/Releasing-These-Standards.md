@@ -24,8 +24,8 @@ _Merge first. Move the major second._
 **🏷️ Cut Release** ([`release.yml`](../../.github/workflows/release.yml)) is the same workflow other
 repositories call from a stub; dispatched here, it releases these standards. One run checks the
 version and the commit, tags `vX.Y.Z`, force-moves `vX` onto it, publishes the release page, and
-prunes every release the new one superseded, page and tag. Afterwards the repository carries `v1`, the
-one version it points at, and that version's release page.
+prunes the release pages the new one superseded. Afterwards the repository carries `v1`, every version
+ever cut, and the newest version's release page.
 
 Every repository pinned to `@v1` then runs the new code on its next workflow run. Nothing on their
 side changes or asks first, which is why the workflow's header calls it the most consequential one
@@ -39,7 +39,7 @@ graph LR
     D -- No --> E[Refused, nothing tagged]
     D -- Yes --> F[Tag vX.Y.Z, move v1]
     F --> G[Publish the release page]
-    G --> H[Prune superseded releases and tags]
+    G --> H[Prune superseded release pages]
 ```
 
 ---
@@ -114,23 +114,24 @@ on: the proof for these standards is 🚦 Self Checks.
 
 After the release, the `prune` job calls
 [`prune-releases.yml`](../../.github/workflows/prune-releases.yml) at `@v1`, by its full name, with
-`keep: 1`, `delete-tags: true` and `dry-run: false`:
+`keep: 1`, `delete-tags: false` and `dry-run: false`:
 
-- Every published release but the newest by publish date is deleted, and its tag with it. Drafts and
-  prereleases are left alone.
-- Every other plain `vX.Y.Z` tag that no kept release stands on is deleted too.
-- A bare major such as `v1` is never deleted, nor any tag that is not a plain `vX.Y.Z`.
+- Every published release page but the newest by publish date is deleted. Drafts and prereleases are
+  left alone.
+- No tag is deleted. `protect-release-tags.json` refuses the deletion of any `vX.Y.Z` besides, so a
+  pin to a full version lasts for good and is the one to roll back to
+  ([Consuming These Standards](../../README.md#-consuming-these-standards)).
 
-A calling stub can keep every version with `keep-versions`; a dispatch here has no such input, so these
-standards always prune. A pin to a full version therefore lasts until the next release, and a commit
-SHA is the pin that lasts ([Consuming These Standards](../../README.md#-consuming-these-standards)).
+A calling stub can keep every page as well with `keep-versions`; a dispatch here has no such input,
+so these standards always prune their pages.
 
 ---
 
 ## 📣 What Consumers See
 
 - **A minor or a patch** reaches every stub pinned to `@v1` on its next run, and nothing in their tree
-  changes. A stub pinned to the version just superseded stops resolving, because its tag is gone.
+  changes. A stub pinned to an earlier version keeps resolving to it, because no version tag is ever
+  deleted.
 - **A new major moves no pin.** `@v1` keeps resolving to the last v1 release. A repository that runs
   ⬆️ Standards Version ([`standards-version.yml`](../../.github/workflows/standards-version.yml))
   reads this repository's latest release, and when its major is newer than the stalest pin in the
@@ -145,8 +146,8 @@ What the workflows do today decides what a `v2.0.0` involves:
 
 - **The major moved is the version's own.** Cutting `v2.0.0` creates `v2` and leaves `v1` where it
   was, so every caller on `@v1` keeps running the last v1 release.
-- **The prune then takes the last v1 version**, page and tag, because it keeps only the newest
-  release. The bare `v1` stays.
+- **The prune then takes the last v1 release page**, because it keeps only the newest page. Every v1
+  tag stays, the bare `v1` among them.
 - **The v1 line closes.** The forward-only guard compares against the newest published version, so
   once `v2.0.0` exists Cut Release refuses every `v1.x`.
 - **Every first-party reference here names `@v1`**: each workflow's actions and `release.yml`'s

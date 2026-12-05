@@ -35,7 +35,8 @@ labeler action at run time, so they are configuration, not state.
 | `rulesets/protect-experimental-branch.json`  | `Experimental`, kept from deletion alone: anyone with write access may push to it or force-push it, except while it is the default branch, when the integration ruleset holds it too |
 | `rulesets/protect-integration-branches.json` | Your default branch, plus `Development`                                                                                                                                              |
 | `rulesets/protect-promotion-branches.json`   | `Preview` and `Release`                                                                                                                                                              |
-| `rulesets/protect-release-tags.json`         | Full version tags: never moved while they exist, pruned when superseded                                                                                                              |
+| `rulesets/protect-major-tags.json`           | Bare major tags such as `v1`: moved or deleted by GitHub Actions alone, which is the release                                                                                         |
+| `rulesets/protect-release-tags.json`         | Full version tags: never moved and never deleted                                                                                                                                     |
 | `labels.yml`                                 | The label taxonomy, create-or-update, never pruning                                                                                                                                  |
 | `repository-settings.json`                   | Every repository setting with a standard value: the repository object, the Actions policies, the security features and release immutability, one reason per line                     |
 
@@ -86,20 +87,26 @@ the merge group as well, and a check that never reports there holds the queue.
 
 ---
 
-## 🏷️ Version Tags Are Never Moved, Only Pruned
+## 🏷️ Version Tags Are Kept For Good, And Majors Move By Release Alone
 
-The tag ruleset protects `refs/tags/v*.*.*`, meaning full versions such as `v1.4.2`, against being
-re-pointed, with `update` and `non_fast_forward` rules and no `deletion` rule, and deliberately
-leaves bare major tags such as `v1` unprotected.
+Two tag rulesets, one for each kind of tag a release cuts.
 
-Neither is an oversight. A moving major tag is the entire mechanism behind pinning `@v1`: it has to
-be re-pointed at each release, and a ruleset that made it immutable would break the pin it exists to
-serve. A full version is never re-pointed while it exists, so what `v1.4.2` resolved yesterday it
-resolves today, but it does not exist for long: `release.yml` prunes every version but the one the
-major points at, page and tag, after each release, and a `deletion` rule would refuse that prune.
-Anyone who wants exactness for good pins a commit SHA, which nothing here deletes. The rules stop a
-push that moves a version tag, not a deletion followed by a new tag of the same name, which anyone
-who can create tags could point at another commit; the commit SHA answers that too.
+**`protect-release-tags.json`** covers `refs/tags/v*.*.*`, meaning full versions such as `v1.4.2`,
+with `deletion`, `update` and `non_fast_forward` rules and no bypass. A version is never moved and
+never deleted, so what `v1.4.2` resolved yesterday it resolves for as long as the repository exists:
+a consumer hit by a bad release pins the one before it, and a changelog's comparison links keep
+working. Without the `deletion` rule a version could be deleted and cut again at another commit,
+which is a move by another name. `release.yml` prunes superseded release pages, and keeps every tag.
+
+**`protect-major-tags.json`** covers bare majors such as `v1`, with the same three rules and one
+bypass: GitHub Actions, the app every `GITHUB_TOKEN` push is made as. A moving major is the entire
+mechanism behind pinning `@v1`, so it has to move at each release, and `release.yml` moves it with
+the `GITHUB_TOKEN`. Nothing else can: not a person, and not a personal access token, so a leaked
+token cannot re-point what every consumer runs. Creating a major stays open, because the first
+release of a new major line creates its tag.
+
+A pin fixes only the file it names. The actions and workflows that file calls are named at `@v1`, so
+they follow the major line whatever the pin.
 
 ---
 

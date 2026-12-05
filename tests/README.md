@@ -85,7 +85,7 @@ _Every script, every shell block._
 | [`release-guard.py`](release-guard.py)                                             | Cut Release must refuse a commit that is not on the release line.                             |
 | [`release-notes-errors.py`](release-notes-errors.py)                               | A hand-written error message must be reachable.                                               |
 | [`release-pruning.py`](release-pruning.py)                                         | Deleting a published release is a decision a person makes.                                    |
-| [`release-tag-contract.py`](release-tag-contract.py)                               | A repository consumed by tag carries two tags, and four files must agree.                     |
+| [`release-tag-contract.py`](release-tag-contract.py)                               | A version tag is kept for good, a major moves by release alone, and four files must agree.    |
 | [`required-checks.py`](required-checks.py)                                         | Every required check comes from GitHub Actions, and nothing behind one can forge it.          |
 | [`ruleset-preflight.py`](ruleset-preflight.py)                                     | An unreadable workflow directory is a token problem, and must say so.                         |
 | [`schedule-documentation.py`](schedule-documentation.py)                           | The schedule page states two rules the repository itself breaks.                              |

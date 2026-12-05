@@ -16,14 +16,15 @@
 #   THIS ONE          published releases. Someone may have linked to the
 #                     notes, and the notes are the only changelog there is.
 #
-# ⚠️ DELETING A RELEASE DOES NOT DELETE ITS TAG unless you ask. A release is
-# a page; a tag is what a stub resolves. With `delete-tags` on, EVERY plain
-# `vX.Y.Z` tag that no kept release stands on goes too: the tags behind the
-# deleted pages, and any left with no page by an earlier prune or a deletion
-# by hand. That is how the repositories on this account are consumed: `@v1`
-# is the pin, a repository carries the major and the one version it points
-# at, and everything older is clutter. Leave `delete-tags` off only where
-# consumers pin a full version; nothing on this account does.
+# ⚠️ DELETING A RELEASE DOES NOT DELETE ITS TAG unless you ask, and where
+# these standards' rulesets apply, asking fails. A release is a page; a tag
+# is what a stub resolves, and a version tag is the pin a consumer rolls
+# back to, so protect-release-tags.json refuses the deletion of any plain
+# `vX.Y.Z` tag, and release.yml prunes pages alone. `delete-tags` is for a
+# repository without that ruleset whose consumers never pin a full version:
+# with it on, EVERY plain `vX.Y.Z` tag that no kept release stands on goes
+# too, the tags behind the deleted pages and any left with no page by an
+# earlier prune or a deletion by hand.
 #
 # ⚠️ A BARE MAJOR TAG IS NEVER DELETED, whatever `delete-tags` says. `v1` is
 # the pointer every consumer resolves; deleting it breaks every one of them
@@ -98,7 +99,8 @@ on:
           Also delete every plain vX.Y.Z tag no kept release stands on: the
           tags behind the deleted releases, and any an earlier prune left
           behind with no page. A bare major is never deleted. Breaks every
-          pin to a full version.
+          pin to a full version, and is refused wherever
+          protect-release-tags.json applies.
         required: false
         type: boolean
         default: false

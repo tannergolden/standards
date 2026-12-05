@@ -57,12 +57,15 @@ file ever copied. A repository generated from the golden path template,
 
 **Pin a tag, never a branch.**
 
-| Pin            | Meaning                                                              |
-| :------------- | :------------------------------------------------------------------- |
-| `@v1`          | Moving major tag. The normal choice                                  |
-| `@v1.9.0`      | The release just cut. Pruned, tag and page, when the next one is cut |
-| `@<commit>`    | Immutable. For anyone who wants exactness                            |
-| `@Development` | Never pin this. It is the development line                           |
+| Pin            | Meaning                                                                         |
+| :------------- | :------------------------------------------------------------------------------ |
+| `@v1`          | Moving major tag. The normal choice. Only a release can move it                 |
+| `@v1.9.0`      | One release, for good. Never moved or deleted, so it is the pin to roll back to |
+| `@<commit>`    | The same release, named by its commit                                           |
+| `@Development` | Never pin this. It is the development line                                      |
+
+A pin fixes the file it names. The actions and workflows that file calls in turn are named at `@v1`,
+so they follow the major line whatever you pin.
 
 **Nothing here assumes your project**: not your language, your branch names or your account. CI
 runs the command you give it, or a Makefile target of that name, and fails rather than report a
