@@ -51,18 +51,27 @@ export default {
         // most subjects. This is the same test as commit-check.py: strip an
         // optional emoji prefix, then require a lowercase ASCII letter.
         // A sign-off is a person's certification, so an AI never signs off.
-        // Same names as AI_IDENTITY in commit-check.py, which also checks
-        // the AUTHOR field; that half is not in the message, so it can only
-        // be enforced there.
+        // The same rule as AI_NAME and AI_ADDRESS in commit-check.py, which
+        // also checks the AUTHOR field; that half is not in the message, so it
+        // can only be enforced there. Only a whole name counts, so a person
+        // called Claude or Devin signs off as themselves.
         'no-ai-signoff': ({ body, footer }) => {
-          const ai =
-            /\b(claude|anthropic|openai|chatgpt|codex|copilot|gemini|antigravity|cursor|grok|x\.ai|devin)\b/i;
+          const name =
+            /^(?:claude(?: code)?(?: (?:opus|sonnet|haiku|fable))?(?: [\d.]+)?|anthropic|openai(?: codex)?|chatgpt|codex(?: cli)?|(?:github )?copilot(?:-swe-agent| agent)?|gemini(?: code assist| cli)?|antigravity|cursor(?: ?agent)?|grok|devin(?: ai)?|x\.ai)$/i;
+          const address =
+            /^(?:(?:\d+\+)?(?:claude|codex|chatgpt|copilot|copilot-swe-agent|devin-ai-integration|gemini-code-assist|cursor-?agent|grok|antigravity)(?:\[bot\])?@users\.noreply\.github\.com|(?:claude|codex|chatgpt|copilot|copilot-swe-agent|devin-ai-integration|gemini-code-assist|cursor-?agent|grok|antigravity|no-?reply)@(?:anthropic\.com|openai\.com|cursor\.(?:com|sh)|x\.ai|cognition\.ai))$/i;
+          const isAi = (line) => {
+            const signer = line.trim().replace(/^signed-off-by:\s*/i, '');
+            const found = /^(.*?)\s*<([^<>]*)>\s*$/.exec(signer);
+            const [who, where] = found ? [found[1], found[2]] : [signer, ''];
+            return name.test(who.trim()) || address.test(where.trim());
+          };
           const signers = [body, footer]
             .filter((part) => typeof part === 'string')
             .join('\n')
             .split('\n')
             .filter((line) => /^signed-off-by:/i.test(line.trim()));
-          const bad = signers.find((line) => ai.test(line));
+          const bad = signers.find(isAi);
           return [
             !bad,
             `the commit is signed off by an AI (${bad}); the person contributing it signs off, and the AI is credited with Co-Authored-By`,

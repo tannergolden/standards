@@ -189,6 +189,16 @@ SIGNOFF_CASES = [
     ("Signed-off-by: Claude <noreply@anthropic.com>", True),
     ("Signed-off-by: Codex <codex@openai.com>", True),
     ("signed-off-by: copilot-swe-agent <198982749+Copilot@users.noreply.github.com>", True),
+    ("Signed-off-by: Claude Opus 5.5 <noreply@anthropic.com>", True),
+    ("Signed-off-by: Cursor Agent <cursoragent@cursor.com>", True),
+    ("Signed-off-by: Ada <12345+claude[bot]@users.noreply.github.com>", True),
+    # People whose names or addresses hold a product's word are people.
+    ("Signed-off-by: Claude Dupont <c.dupont@example.org>", False),
+    ("Signed-off-by: Devin Lee <dlee@example.org>", False),
+    ("Signed-off-by: Gemini Okafor <gokafor@example.org>", False),
+    ("Signed-off-by: Sam Roe <sam@cursor.example>", False),
+    # A name that is nothing but a product's is the agent's, whatever the address.
+    ("Signed-off-by: Claude <claude@example.org>", True),
 ]
 
 

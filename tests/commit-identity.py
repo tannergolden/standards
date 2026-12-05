@@ -46,6 +46,20 @@ class TestTheAuthor:
         found = commit_check.identity_problems(commit(CLAUDE, body("Signed-off-by: Claude <noreply@anthropic.com>")))
         assert found and "its author is an AI" in found[0]
 
+    @pytest.mark.parametrize("person", [("Claude Dupont", "c.dupont@example.org"), ("Devin Lee", "dlee@example.org"),
+                                        ("Gemini Okafor", "gokafor@example.org"), ("Sam Roe", "sam@cursor.example")])
+    def test_a_person_named_like_a_product_is_a_person(self, person):
+        """The check matched any word of a name, so these people could never pass it."""
+        message = body(f"Signed-off-by: {person[0]} <{person[1]}>")
+        assert commit_check.identity_problems(commit(person, message)) == []
+
+    @pytest.mark.parametrize("agent", [("Claude Code", "noreply@anthropic.com"), ("Codex", "codex@openai.com"),
+                                       ("copilot-swe-agent", "198982749+Copilot@users.noreply.github.com"),
+                                       ("Someone", "noreply@cursor.com")])
+    def test_an_agents_name_or_address_is_an_ai(self, agent):
+        found = commit_check.identity_problems(commit(agent, body(f"Signed-off-by: {ADA[0]} <{ADA[1]}>")))
+        assert found and "its author is an AI" in found[0]
+
     def test_the_ai_credited_as_co_author_is_the_rule_not_a_problem(self):
         message = body("Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>", f"Signed-off-by: {ADA[0]} <{ADA[1]}>")
         assert commit_check.identity_problems(commit(ADA, message)) == []

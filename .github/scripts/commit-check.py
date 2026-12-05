@@ -63,13 +63,35 @@ DEFAULT_TYPES = (
 # single code point. Written as escapes so this file never contains one.
 BANNED_DASHES = re.compile("[\u2013-\u2015]")
 
-# An AI's name or address, in an author field or a sign-off. Co-Authored-By
-# is deliberately not checked: crediting the model there is the rule. Kept
-# in step with the same list in config/commitlint.config.js.
-AI_IDENTITY = re.compile(
-    r"\b(claude|anthropic|openai|chatgpt|codex|copilot|gemini|antigravity|cursor|grok|x\.ai|devin)\b",
+# An AI's identity, in an author field or a sign-off: a name that is wholly a
+# product's, or an address an agent commits from (a vendor's no-reply
+# address, or an agent's GitHub no-reply login). Only the whole name counts,
+# so a person called Claude, Devin or Gemini, or one with any address of
+# their own, is a person. Co-Authored-By is deliberately not checked:
+# crediting the model there is the rule.
+AI_NAME = re.compile(
+    r"^(?:claude(?: code)?(?: (?:opus|sonnet|haiku|fable))?(?: [\d.]+)?|anthropic|openai(?: codex)?|chatgpt|codex(?: cli)?|(?:github )?copilot(?:-swe-agent| agent)?|gemini(?: code assist| cli)?|antigravity|cursor(?: ?agent)?|grok|devin(?: ai)?|x\.ai)$",
     re.I,
 )
+AI_ADDRESS = re.compile(
+    r"^(?:(?:\d+\+)?(?:claude|codex|chatgpt|copilot|copilot-swe-agent|devin-ai-integration|gemini-code-assist|cursor-?agent|grok|antigravity)(?:\[bot\])?@users\.noreply\.github\.com|(?:claude|codex|chatgpt|copilot|copilot-swe-agent|devin-ai-integration|gemini-code-assist|cursor-?agent|grok|antigravity|no-?reply)@(?:anthropic\.com|openai\.com|cursor\.(?:com|sh)|x\.ai|cognition\.ai))$",
+    re.I,
+)
+IDENTITY = re.compile(r"^(.*?)\s*<([^<>]*)>\s*$")
+
+
+def is_ai(name: str, email: str) -> bool:
+    return bool(AI_NAME.match(name.strip()) or AI_ADDRESS.match(email.strip()))
+
+
+def ai_signer(signer: str) -> bool:
+    """Whether a sign-off, `Name <address>`, is an AI's."""
+    found = IDENTITY.match(signer)
+    return is_ai(*(found.groups() if found else (signer, "")))
+
+
+# Kept in step with the same rule in config/commitlint.config.js and in the
+# golden path template's commit-msg hook.
 SIGNOFF = re.compile(r"(?im)^signed-off-by:\s*(.+?)\s*$")
 
 # An optional leading emoji and space. The pull request title check encodes
@@ -186,7 +208,7 @@ def problems_for(message: str, types: list[str], max_header: int) -> list[str]:
         found.append("it contains an em dash (use a comma, a colon, or a spaced hyphen)")
 
     for signer in SIGNOFF.findall(message):
-        if AI_IDENTITY.search(signer):
+        if ai_signer(signer):
             found.append(
                 f"it is signed off by an AI ({signer}); the person contributing it signs off, "
                 "and the AI is credited with Co-Authored-By"
@@ -201,7 +223,7 @@ def identity_problems(commit: dict) -> list[str]:
     name, email = (author.get("name") or "").strip(), (author.get("email") or "").strip()
     message = (commit.get("commit") or {}).get("message") or ""
     found = []
-    if AI_IDENTITY.search(f"{name} {email}"):
+    if is_ai(name, email):
         found.append(
             f"its author is an AI ({name} <{email}>); author it as the person contributing it, "
             "with `git commit --author`"
