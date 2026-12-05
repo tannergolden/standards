@@ -81,10 +81,11 @@ class TestTheScanAsWritten:
     def test_the_job_asks_for_no_pull_request_scope(self):
         """A scope the stubs do not grant would fail every one of them at startup.
 
-        And one the scan does not use is one too many: `issues: write` went
-        when the scan stopped opening an escalation issue.
+        `issues: write` is unused since the scan stopped opening an escalation
+        issue, and stays declared until v2: every released stub grants it, and
+        their stub check fails a grant wider than this job declares.
         """
-        assert load_yaml(GITLEAKS)["jobs"]["scan"]["permissions"] == {"contents": "read"}
+        assert load_yaml(GITLEAKS)["jobs"]["scan"]["permissions"] == {"contents": "read", "issues": "write"}
 
     def test_no_step_calls_the_action(self):
         """The defect: the action's commit listing was refused with a 403."""

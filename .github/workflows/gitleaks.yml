@@ -64,13 +64,16 @@ jobs:
     if: ${{ github.event_name != 'merge_group' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # ⚠️ `issues: write` IS GONE, AND A STUB STILL GRANTING IT IS REPORTED.
-    # Nothing has used it since the scan stopped needing a license, which is
-    # when it opened its escalation issue. 🔬 Verify Stub Ceilings reports a
-    # stub that grants more than this job declares until the stub drops it
-    # too; a stub never fails to start for granting more than is asked.
     permissions:
       contents: read # full-history checkout for the secret scan
+      # ⚠️ UNUSED, AND DECLARED UNTIL v2. Nothing has used it since the scan
+      # stopped needing a license, which is when it opened its escalation
+      # issue. Every released stub grants it, and the 🔬 Verify Stub Ceilings
+      # those repositories run fails a stub that grants more than this job
+      # declares, so dropping it within v1 would turn that check red in each
+      # of them until it synced. It goes in v2, with the stubs' grant; see
+      # What Waits For v2 in docs/distribution/Releasing-These-Standards.md.
+      issues: write # unused, and declared because every stub grants it
 
     steps:
       - name: '🛡️ Harden Runner'
