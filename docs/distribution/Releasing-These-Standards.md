@@ -167,24 +167,26 @@ What the workflows do today decides what a `v2.0.0` involves:
 A change that would break a caller pinned to `@v1` waits here, so it is made once, together, rather
 than forgotten. Each was held back from v1 on purpose:
 
-| Change                                                                              | Why it waits                                                                                                    |
-| :---------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
-| Delete the forwarders under `actions/`                                              | A caller of an old address fails the day they go                                                                |
-| Pin each first-party reference inside a release to that release's commit, not `@v1` | A release would then run its own actions, but the rewrite changes what every tag holds and how a release is cut |
-| Make `frontmatter: 'synced'` the CI default, in place of `warn`                     | A default that starts failing builds is a behaviour change for every caller that set nothing                    |
-| Drop `issues: write` from the secret scan's job, which nothing uses                 | Every v1 stub grants it, and their stub check fails a grant wider than the job declares                         |
+| Change                                                                                           | Why it waits                                                                                                     |
+| :----------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| Delete the forwarders under `actions/`                                                           | A caller of an old address fails the day they go                                                                 |
+| Pin each first-party reference inside a release to that release's commit, not `@v1`              | A release would then run its own actions, but the rewrite changes what every tag holds and how a release is cut  |
+| Make `frontmatter: 'synced'` the CI default, in place of `warn`                                  | A default that starts failing builds is a behaviour change for every caller that set nothing                     |
+| Drop `issues: write` from the secret scan's job, which nothing uses                              | Every v1 stub grants it, and their stub check fails a grant wider than the job declares                          |
+| Publish through a draft, attaching the archive before publishing, and set `releases.immutable`   | A release published by hand would then ship without its archive, since the attach step runs after publishing     |
+| Move the Node.js default from `22.x` to `24.x`; Node.js 22 reaches its end of life on 2027-04-30 | Every caller that set no version moves a major; if v2 is not out by then, move it in a minor with a release note |
 
 The golden path template's next major holds these, and a repository moves to it by changing `ref:`
 in its 🔄 Template Sync stub:
 
-| Change                                                                                                            | Why it waits                                                                                                     |
-| :---------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
-| Move each repository's own CI commands out of `checks.yml`, into a file only the owner edits                      | Every generated repository's `ci` job would lose the commands it was given until its owner moved them            |
-| Ship the vulnerability issue form as a seed a private repository copies, not a synced file of the public template | Dropping it from the list deletes it, at the next sync, from every private repository that uses it as its intake |
-| Move the stubs from `@v1` of the standards to `@v2`                                                               | It is the standards' own major, and the template releases its stubs when they move                               |
-| Stop granting `issues: write` to the secret scan, with the standards' v2                                          | The scan's job declares it through v1, and a stub that grants less than a job declares fails at startup          |
-| Fail the tests rule and the two workflow-trigger rules of `validate-repository.py`, which warn within v1          | Each fails a repository that was green, so within v1 they warn a generated repository and fail only the template |
-| Ship the nine `README.md` files under `docs/` as seeds, not synced files                                          | Switching their lines off stops the template's later edits to them reaching any repository that kept them        |
+| Change                                                                                                                                                           | Why it waits                                                                                                     |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| Move each repository's own CI commands out of `checks.yml`, into a file only the owner edits                                                                     | Every generated repository's `ci` job would lose the commands it was given until its owner moved them            |
+| Ship the vulnerability issue form as a seed a private repository copies, not a synced file of the public template                                                | Dropping it from the list deletes it, at the next sync, from every private repository that uses it as its intake |
+| Move the stubs from `@v1` of the standards to `@v2`                                                                                                              | It is the standards' own major, and the template releases its stubs when they move                               |
+| Stop granting `issues: write` to the secret scan, with the standards' v2                                                                                         | The scan's job declares it through v1, and a stub that grants less than a job declares fails at startup          |
+| Fail the rules `validate-repository.py` added within v1, which warn there: tests, workflow triggers and schedules, composite action pins and a committed `.beam` | Each fails a repository that was green, so within v1 they warn a generated repository and fail only the template |
+| Ship the nine `README.md` files under `docs/` as seeds, not synced files                                                                                         | Switching their lines off stops the template's later edits to them reaching any repository that kept them        |
 
 ---
 
