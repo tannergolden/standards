@@ -112,7 +112,7 @@ comment, a release note or a workflow's output.
 
 | Path                 | Holds                                                                                            |
 | :------------------- | :----------------------------------------------------------------------------------------------- |
-| `.github/workflows/` | The reusable workflows, and the three this repository runs itself                                |
+| `.github/workflows/` | The reusable workflows, and the four this repository runs itself                                 |
 | `.github/actions/`   | The composite actions, called with `uses:` at the step level                                     |
 | `actions/`           | Forwarders that keep each action's old address working until the next major version              |
 | `.github/scripts/`   | The helpers the actions ship and invoke                                                          |
