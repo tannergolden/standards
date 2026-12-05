@@ -14,7 +14,7 @@ These run the step that ships against a scratch repository.
 from __future__ import annotations
 
 import pytest
-from conftest import workflow_step_shell
+from conftest import load_yaml, workflow_step_shell
 
 WORKFLOW = ".github/workflows/release-publish.yml"
 SETTINGS = {"TAG_NAME": "v1.2.3", "ARTIFACT_PATH": "dist", "SBOM_FORMAT": "spdx-json"}
@@ -61,3 +61,12 @@ class TestTheReadmeStillTravelsClean:
         attached = (repo / "release" / "README.md").read_text(encoding="utf-8")
         assert "secret plans" not in attached
         assert "Use it." in attached
+
+
+class TestTheTagNamesTheCommitThatWasBuilt:
+    """Without a target, GitHub creates the tag on the default branch's tip, not on what was built."""
+
+    def test_the_release_step_targets_the_runs_commit(self):
+        steps = load_yaml(WORKFLOW)["jobs"]["release"]["steps"]
+        release = next(s for s in steps if str(s.get("uses", "")).startswith("softprops/action-gh-release@"))
+        assert release["with"].get("target_commitish") == "${{ github.sha }}", release["with"]

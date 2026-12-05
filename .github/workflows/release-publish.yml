@@ -425,6 +425,12 @@ jobs:
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ steps.version.outputs.version || github.event.release.tag_name }}
+          # ⚠️ THE COMMIT THAT WAS BUILT. Left out, GitHub creates a new tag on
+          # the tip of the default branch, so a release dispatched from
+          # Release while Development is the default tagged, and archived,
+          # unpromoted code under Release's short SHA. A tag that already
+          # exists, on the published trigger, is left where it is.
+          target_commitish: ${{ github.sha }}
           name: ${{ steps.version.outputs.version || github.event.release.name }}
           body: ${{ steps.cliff.outputs.content || github.event.release.body }}
           files: release/*
