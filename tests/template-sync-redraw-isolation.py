@@ -139,7 +139,7 @@ class TestTheRedrawJobHandsOnItsEdit:
         command = drawing(sync_world)
         sync_world.run_sync(merge=False, redraw_later=True)
         staged = clone_at(sync_world, stage(sync_world), tmp_path / "staged")
-        monkeypatch.setattr(sync_world.sync, "REDRAW_HANDOFF", 10)
+        monkeypatch.setattr(sync_world.sync.delivery, "REDRAW_HANDOFF", 10)
         said = main(sync_world, monkeypatch, tmp_path, "redraw", "--repo-dir", str(staged),
                     "--command", json.dumps(command))
         assert said["patch"] == "" and "more than one run can hand on" in said["problem"]

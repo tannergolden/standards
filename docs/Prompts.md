@@ -522,7 +522,7 @@ Change the script, the standard where it defines the style, and the tests that h
 ```text
 <context>
 The change: {{CHANGE}}.
-.github/scripts/template-sync.py is the engine every generated repository runs when its owner syncs. docs/distribution/automation/Template-Sync.md says how each file is decided, what it never does and how it is tested: the suites in tests/template-sync-*.py, random histories judged by an oracle that never asks the engine, and mutation tests that patch in each known-bad design and must catch it. Each file keeps its own baseline in .github/template-sync.lock, which is read strictly.
+.github/scripts/template-sync.py, with the templatesync/ package beside it, is the engine every generated repository runs when its owner syncs. docs/distribution/automation/Template-Sync.md says how each file is decided, what it never does and how it is tested: the suites in tests/template-sync-*.py, random histories judged by an oracle that never asks the engine, and mutation tests that patch in each known-bad design and must catch it. Each file keeps its own baseline in .github/template-sync.lock, which is read strictly.
 </context>
 
 <task>

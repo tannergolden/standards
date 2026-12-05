@@ -455,6 +455,20 @@ def test_every_property_holds_through_a_random_history(seed, tmp_path, isolated_
 # --- The suite testing itself ---------------------------------------------
 
 
+def swap(m, name: str, value) -> None:
+    """Put `value` wherever this copy of the engine reads `name`.
+
+    A function reads a name from its own module, and the engine keeps a module
+    for each concern, so the name is replaced on the copy loaded and on each of
+    its PARTS that holds the same object.
+    """
+    old = getattr(m, name)
+    holders = [holder for holder in (m, *m.PARTS) if getattr(holder, name, None) is old]
+    assert len(holders) > 1, f"no module of the engine holds {name}, so nothing would read the swap"
+    for holder in holders:
+        setattr(holder, name, value)
+
+
 def global_baseline(m):
     real = m.decide
 
@@ -464,11 +478,11 @@ def global_baseline(m):
             d.state = m.state_of(target)  # the baseline moves on regardless
         return d
 
-    m.decide = decide
+    swap(m, "decide", decide)
 
 
 def no_identity_rewrite(m):
-    m.rewriter = lambda identity, template: (lambda path, data: data)
+    swap(m, "rewriter", lambda identity, template: (lambda path, data: data))
 
 
 def reinstall_deletions(m):
@@ -480,7 +494,7 @@ def reinstall_deletions(m):
             return m.Decision(path, "added", write=target, state=m.state_of(target))
         return d
 
-    m.decide = decide
+    swap(m, "decide", decide)
 
 
 def conflict_markers(m):
@@ -493,11 +507,11 @@ def conflict_markers(m):
                               state=m.state_of(target))
         return d
 
-    m.decide = decide
+    swap(m, "decide", decide)
 
 
 def ignore_the_list(m):
-    m.matched = lambda list_text, paths: set(paths)
+    swap(m, "matched", lambda list_text, paths: set(paths))
 
 
 def removals_judged_by_the_new_list(m):
@@ -508,7 +522,7 @@ def removals_judged_by_the_new_list(m):
             kw["synced"] = False  # the new list never names a removed path
         return real(path, base, target, ours, **kw)
 
-    m.decide = decide
+    swap(m, "decide", decide)
 
 
 # Each design, and the words of the properties allowed to catch it. A lost
