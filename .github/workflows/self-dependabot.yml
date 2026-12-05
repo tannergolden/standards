@@ -11,10 +11,13 @@
 # separate file. Like `self-checks.yml`, this one runs here and is not part
 # of the `@v1` surface. No consumer should reference it.
 #
-# ⚠️ A LOCAL PATH, for the reason `self-checks.yml` sets out at length: the
-# file that runs is the one in the tree under review, so a change to the
-# published workflow is exercised by the diff that makes it rather than by
-# the last release.
+# ⚠️ THE RELEASED COPY, NOT A LOCAL PATH. A `./` call runs the workflow from
+# the pull request's own commit, and this job runs only on Dependabot's pull
+# requests: a bump of an action the workflow uses would run that new,
+# unreviewed release in a job that can write to this repository, and so move
+# `v1`. Pinned to `@v1`, it runs what was last released here, as it does in
+# every consuming repository. A change to the workflow itself is exercised by
+# the self-checks of the pull request that makes it.
 #
 # THIS IS THE REPOSITORY WHERE A STALE PIN COSTS THE MOST. Twenty
 # third-party actions across sixty-two call sites are published from here and
@@ -44,7 +47,7 @@ jobs:
     permissions:
       contents: write # allow the squash merge once required checks pass
       pull-requests: write # approve the pull request
-    uses: ./.github/workflows/dependabot-automerge.yml
+    uses: tannergolden/standards/.github/workflows/dependabot-automerge.yml@v1
     # Named, never `secrets: inherit`: the called workflow reads this one
     # alone. A Dependabot run reads only Dependabot secrets, so it is the
     # copy stored there.
