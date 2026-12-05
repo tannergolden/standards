@@ -38,9 +38,11 @@ _Every script, every shell block._
 | [`apply-standards-dry-run.py`](apply-standards-dry-run.py)                         | A dry run must be visible in every job that performs one.                                     |
 | [`auto-format-isolation.py`](auto-format-isolation.py)                             | The code that formats never runs where a secret can be read.                                  |
 | [`auto-format-preconditions.py`](auto-format-preconditions.py)                     | Auto-format must skip when it cannot run, not fail.                                           |
+| [`ci-env.py`](ci-env.py)                                                           | CI_ENV reaches the project's own commands, masked, and nothing else.                          |
 | [`ci-failure-alert-scope.py`](ci-failure-alert-scope.py)                           | The escalator must only escalate runs from the repository it guards.                          |
 | [`ci-failure-conclusions.py`](ci-failure-conclusions.py)                           | The escalator must react to every conclusion that means "broken".                             |
 | [`ci-failure-issues-off.py`](ci-failure-issues-off.py)                             | The escalator must work in a repository with issues turned off.                               |
+| [`ci-runners.py`](ci-runners.py)                                                   | Lint, Test & Build runs where the project builds, and checks out what it needs.               |
 | [`ci-stage-resolution.py`](ci-stage-resolution.py)                                 | The primary required check must never report green having run nothing.                        |
 | [`cliff-config.py`](cliff-config.py)                                               | The changelog config must use keys git-cliff actually reads.                                  |
 | [`commit-identity.py`](commit-identity.py)                                         | Who a commit is by: never an AI, and signed off by its author.                                |
@@ -75,6 +77,7 @@ _Every script, every shell block._
 | [`make-setup-probe.py`](make-setup-probe.py)                                       | `make setup` is optional everywhere, so nowhere may assume it exists.                         |
 | [`make-target-probes.py`](make-target-probes.py)                                   | Every `make` target probe finds a target that is there, under the shell Actions runs it with. |
 | [`merge-queue.py`](merge-queue.py)                                                 | Every required check passes on a merge group, where there is no pull request.                 |
+| [`node-package-managers.py`](node-package-managers.py)                             | The package manager package.json names is the one that runs, with its cache.                  |
 | [`npm-publish-probe.py`](npm-publish-probe.py)                                     | The already-published probe must read the registry as the publisher.                          |
 | [`private-pull-request-scan.py`](private-pull-request-scan.py)                     | Every event is scanned by the toolchain's gitleaks, without the pull request API.             |
 | [`prune-deployment-scope.py`](prune-deployment-scope.py)                           | An empty environment name must not widen a destructive prune.                                 |

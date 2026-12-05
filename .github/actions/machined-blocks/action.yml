@@ -23,6 +23,12 @@ description: 'Verifies every hash-marked block in the repository still matches t
 runs:
   using: composite
   steps:
+    # `python3` where it runs, else `python`: a Windows runner, which ci.yml's
+    # `runs-on` can pick, names its interpreter `python` alone, and may
+    # answer `python3` with a stub that only opens the Microsoft Store.
     - name: '🧠 Verify machined blocks'
       shell: bash
-      run: python3 "${GITHUB_ACTION_PATH}/../../scripts/machined-blocks.py"
+      run: |
+        py=python3
+        "$py" -c '' 2>/dev/null || py=python
+        "$py" "${GITHUB_ACTION_PATH}/../../scripts/machined-blocks.py"

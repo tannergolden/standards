@@ -34,6 +34,10 @@ inputs:
     description: "Run the repository's own dependency install after the toolchains are available. Set to false for jobs that only need a runtime present."
     required: false
     default: 'true'
+  install-env:
+    description: "KEY=value pairs, one to a line, exported to `make setup` and to no other step, such as a private registry's token. Every value is masked. Empty exports nothing."
+    required: false
+    default: ''
 
 runs:
   using: 'composite'
@@ -46,3 +50,4 @@ runs:
         java-version: '${{ inputs.java-version }}'
         cache: '${{ inputs.cache }}'
         install: '${{ inputs.install }}'
+        install-env: '${{ inputs.install-env }}'

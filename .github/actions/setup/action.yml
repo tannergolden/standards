@@ -46,9 +46,28 @@
 # themselves. Installing over that would override a decision the repository
 # already made.
 #
+# THE PACKAGE MANAGER package.json NAMES IS THE ONE THAT RUNS. A
+# `packageManager` field, such as "pnpm@9.15.0", gets `corepack enable`, so
+# pnpm or Yarn runs at the version the repository pinned rather than the one
+# the runner image carries. Corepack ships with Node.js up to 24 and not
+# after; where it is missing, or cannot write beside Node, the step warns and
+# the install goes on as it did before.
+#
 # Caching follows one rule throughout: enable it only where a lockfile
 # exists, because cache keys derive from one. Asking for a cache without a
 # lockfile fails the setup step rather than quietly skipping it.
+# package-lock.json caches npm, as it always has. pnpm-lock.yaml and
+# yarn.lock cache pnpm's store or Yarn's cache through a second setup-node
+# call, because setup-node finds those folders by running pnpm or yarn, and
+# corepack only puts them on PATH once Node is installed. Where neither
+# corepack nor the runner provides one, its cache is skipped with a notice.
+#
+# `install-env` CARRIES KEY=value PAIRS TO `make setup` AND NOTHING ELSE,
+# one to a line, such as the token a private registry asks for. The first
+# step checks every line and masks every value, so no later step can print
+# one, and refuses a name the runner sets, GITHUB_* or RUNNER_*, and CI_ENV,
+# which carries the pairs. ci.yml passes its CI_ENV secret here, in the same
+# format.
 #
 # Used as:
 #
@@ -90,10 +109,63 @@ inputs:
       exists: see the header.
     required: false
     default: 'true'
+  install-env:
+    description: >-
+      KEY=value pairs, one to a line, exported to `make setup` and to no
+      other step, such as a private registry's token. Every value is
+      masked. Empty exports nothing.
+    required: false
+    default: ''
 
 runs:
   using: composite
   steps:
+    # Checked, and every value masked, before any step could print one. A
+    # line is named by its number alone, because its text may be the
+    # secret. 📦 Install Dependencies trusts this step, which fails the job
+    # before it runs.
+    - name: '🔐 Check install-env'
+      if: inputs.install-env != ''
+      shell: bash
+      env:
+        CI_ENV: ${{ inputs.install-env }}
+        LC_ALL: C # ASCII ranges in the name patterns, whatever the runner's locale
+      run: |
+        status=0
+        number=0
+        while IFS= read -r pair; do
+          number=$((number + 1))
+          pair="${pair%$'\r'}"
+          case "$pair" in '' | '#'*) continue ;; esac
+          key="${pair%%=*}"
+          if [ "$key" = "$pair" ]; then
+            echo "::error title=install-env::Line ${number} is not KEY=value."
+            status=1
+            continue
+          fi
+          case "$key" in
+            '' | [0-9]* | *[!A-Za-z0-9_]*)
+              echo "::error title=install-env::Line ${number} does not start with an environment variable's name: letters, digits and underscores, and no digit first."
+              status=1
+              continue
+              ;;
+          esac
+          # In any case, since Windows reads github_token as GITHUB_TOKEN.
+          case "$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')" in
+            GITHUB_* | RUNNER_* | CI_ENV)
+              echo "::error title=install-env::${key}, on line ${number}, is set by the runner or by this action, and install-env may not override it."
+              status=1
+              continue
+              ;;
+          esac
+          value="${pair#*=}"
+          # `%` is the one character a workflow command's value escapes. It
+          # is quoted in the pattern, where some versions of bash read a
+          # bare one as an anchor.
+          if [ -n "$value" ]; then echo "::add-mask::${value//\%/%25}"; fi
+        done < <(printf '%s\n' "${CI_ENV:-}")
+        exit "$status"
+
     - name: '🟢 Setup Node.js'
       if: hashFiles('package.json') != ''
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -102,6 +174,51 @@ runs:
         # Cache only alongside a lockfile: `npm ci` requires one, and the
         # cache step fails outright in a repository that has none.
         cache: ${{ (inputs.cache == 'true' && hashFiles('package-lock.json') != '') && 'npm' || '' }}
+
+    # Corepack for a package.json that names its package manager, then the
+    # pnpm or Yarn cache, which needs that manager on PATH: see the header.
+    # npm's cache is decided above, exactly as before, and wins wherever
+    # package-lock.json exists.
+    - name: '📌 Enable Corepack'
+      id: corepack
+      if: hashFiles('package.json') != ''
+      shell: bash
+      env:
+        CACHE: ${{ inputs.cache }}
+      run: |
+        if node -e 'const m = JSON.parse(require("fs").readFileSync("package.json", "utf8")).packageManager; process.exit(typeof m === "string" && m !== "" ? 0 : 1)' 2>/dev/null; then
+          if ! command -v corepack >/dev/null 2>&1; then
+            echo "::warning title=Corepack missing::package.json names a packageManager, but corepack is not on PATH: Node.js stopped shipping it at version 25. Install it in your setup command, such as 'npm install --global corepack && corepack enable'."
+          elif corepack enable; then
+            echo "Corepack enabled: pnpm and Yarn run at the version package.json names."
+          else
+            echo "::warning title=Corepack not enabled::'corepack enable' failed, so pnpm and Yarn run as the runner provides them, not at the version package.json names."
+          fi
+        fi
+        manager=''
+        if [ "$CACHE" = true ] && [ ! -f package-lock.json ]; then
+          if [ -f pnpm-lock.yaml ]; then
+            manager=pnpm
+          elif [ -f yarn.lock ]; then
+            manager=yarn
+          fi
+        fi
+        if [ -n "$manager" ] && ! command -v "$manager" >/dev/null 2>&1; then
+          echo "::notice title=No ${manager} cache::This repository keeps a ${manager} lockfile, but ${manager} is not on PATH, and setup-node finds the cache by running it. Name it in package.json's packageManager and corepack provides it."
+          manager=''
+        fi
+        echo "cache=${manager}" >> "$GITHUB_OUTPUT"
+
+    # setup-node finds pnpm's store or Yarn's cache by running pnpm or yarn,
+    # which corepack provides only once Node is installed, so this second
+    # call restores that cache. Node is already in the tool cache, so it
+    # installs nothing.
+    - name: '🟢 Restore pnpm or Yarn Cache'
+      if: steps.corepack.outputs.cache != ''
+      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: ${{ inputs.node-version }}
+        cache: ${{ steps.corepack.outputs.cache }}
 
     - name: '🐍 Setup Python'
       if: hashFiles('requirements.txt', 'pyproject.toml', 'setup.py', 'Pipfile', '.github/scripts/requirements.txt', 'scripts/*.py') != ''
@@ -190,7 +307,17 @@ runs:
     - name: '📦 Install Dependencies'
       if: inputs.install == 'true' && hashFiles('Makefile') != ''
       shell: bash
+      env:
+        CI_ENV: ${{ inputs.install-env }}
       run: |
+        # install-env's pairs, checked and masked by the first step, are
+        # exported here and in no other step.
+        while IFS= read -r pair; do
+          pair="${pair%$'\r'}"
+          case "$pair" in '' | '#'*) ;; *) export "${pair%%=*}=${pair#*=}" ;; esac
+        done < <(printf '%s\n' "${CI_ENV:-}")
+        unset CI_ENV
+
         # `make setup` is the repository's own answer to "get ready to
         # build", whatever its language. Skipped rather than failed where
         # the Makefile does not define it.

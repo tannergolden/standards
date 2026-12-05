@@ -28,6 +28,38 @@
 # validation gate that validated nothing is worse than no gate, because it
 # reports success to branch protection and to everyone reading the badge.
 #
+# ANY RUNNER, FOR THE JOB THAT RUNS YOUR COMMANDS. `runs-on` moves Lint, Test
+# & Build to a macOS, Windows or self-hosted runner, for a project that only
+# builds there. Its steps run under bash on every one (Git Bash on Windows),
+# and a step that only works on Linux, such as the runner hardening, is
+# skipped anywhere else. Spelling, links, dependency review and REUSE stay on
+# ubuntu-latest: they read the tree, and the tree is the same everywhere.
+#
+# A PRIVATE REGISTRY IS REACHED THROUGH ONE SECRET, CI_ENV: KEY=value pairs,
+# one to a line, such as NODE_AUTH_TOKEN, PIP_INDEX_URL or NUGET_AUTH_TOKEN.
+# Every value is masked before any step could print it, and the pairs are
+# exported to the steps that run your setup, lint, test and build commands
+# and to no other: never to a third-party action, never to another job. A
+# name that is not an environment variable's, or that would override one the
+# runner sets (GITHUB_* or RUNNER_*), fails the job, and so does CI_ENV or
+# COMMAND, which those steps use themselves. Blank lines and lines starting
+# `#` are skipped, and a value is everything after the first `=`, quotes and
+# all. A masked value is hidden wherever it appears in the log, so a setting
+# that is no secret, such as `true`, is better passed some other way. A pull
+# request from a fork, or from Dependabot, receives no Actions secrets, so
+# CI_ENV is empty there.
+#
+# GITHUB_TOKEN GETS NO `packages: read` HERE. A called workflow holds no more
+# than its caller grants, so asking for it in this file would stop every stub
+# that does not grant it before its first job started. A private GitHub
+# Packages registry is read with a token passed through CI_ENV instead:
+#
+#   jobs:
+#     ci:
+#       uses: tannergolden/standards/.github/workflows/ci.yml@v1
+#       secrets:
+#         CI_ENV: ${{ secrets.CI_ENV }} # NODE_AUTH_TOKEN=<a token that reads packages>
+#
 # Called, not triggered. A consuming repository adds a stub:
 #
 #   name: '✨ CI Validation'
@@ -67,6 +99,14 @@ on:
         required: false
         type: string
         default: '3.12'
+      java-version:
+        description: >-
+          Java major version to select from those preinstalled on the runner,
+          used when the repository has a Maven or Gradle build file. A
+          version the runner lacks falls back to the image default.
+        required: false
+        type: string
+        default: '21'
       setup-command:
         description: >-
           Command that installs dependencies. Empty falls back to
@@ -152,42 +192,139 @@ on:
         required: false
         type: number
         default: 15
+      runs-on:
+        description: >-
+          The runner label for the Lint, Test & Build job, such as
+          macos-latest, windows-latest or a self-hosted label. Every other
+          job stays on ubuntu-latest.
+        required: false
+        type: string
+        default: 'ubuntu-latest'
+      lfs:
+        description: 'Fetch Git LFS objects in the Lint, Test & Build checkout.'
+        required: false
+        type: boolean
+        default: false
+      submodules:
+        description: >-
+          Check out submodules in the Lint, Test & Build job: false, true, or
+          recursive. The job's token reads this repository alone, so a
+          submodule in another private repository does not check out.
+        required: false
+        type: string
+        default: 'false'
+    secrets:
+      CI_ENV:
+        description: >-
+          KEY=value pairs, one to a line, exported to the steps that run the
+          setup, lint, test and build commands and to no other, such as a
+          private registry's token. Every value is masked. See the header.
+        required: false
 
 permissions: {}
 
 jobs:
   validate:
     name: '🧪 Lint, Test & Build'
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     permissions:
       contents: read
+    # Every `run:` below is bash, so it runs under bash on every runner:
+    # Windows would hand it to PowerShell otherwise. Named here, bash also
+    # runs with pipefail, which each target probe below is written to survive.
+    defaults:
+      run:
+        shell: bash
 
     steps:
+      # harden-runner watches a Linux runner and nothing else, so a macOS or
+      # Windows runner skips it rather than stop on it.
       - name: '🛡️ Harden Runner'
+        if: ${{ runner.os == 'Linux' }}
         uses: tannergolden/standards/.github/actions/harden@v1
         with:
           egress-policy: audit
           notice: '👷 Primary CI: validates the repository via lint, test, and build.'
 
+      # CI_ENV is checked, and every value in it masked, before any step that
+      # could print one. A line is named by its number alone, because its
+      # text may be the secret. The steps that use the pairs trust this one,
+      # which fails the job before any of them runs.
+      - name: '🔐 Check CI_ENV'
+        env:
+          CI_ENV: ${{ secrets.CI_ENV }}
+          LC_ALL: C # ASCII ranges in the name patterns, whatever the runner's locale
+        run: |
+          status=0
+          number=0
+          while IFS= read -r pair; do
+            number=$((number + 1))
+            pair="${pair%$'\r'}"
+            case "$pair" in '' | '#'*) continue ;; esac
+            key="${pair%%=*}"
+            if [ "$key" = "$pair" ]; then
+              echo "::error title=CI_ENV::Line ${number} is not KEY=value."
+              status=1
+              continue
+            fi
+            case "$key" in
+              '' | [0-9]* | *[!A-Za-z0-9_]*)
+                echo "::error title=CI_ENV::Line ${number} does not start with an environment variable's name: letters, digits and underscores, and no digit first."
+                status=1
+                continue
+                ;;
+            esac
+            # In any case, since Windows reads github_token as GITHUB_TOKEN.
+            case "$(printf '%s' "$key" | tr '[:lower:]' '[:upper:]')" in
+              GITHUB_* | RUNNER_* | CI_ENV | COMMAND)
+                echo "::error title=CI_ENV::${key}, on line ${number}, is set by the runner or by this job's own steps, and CI_ENV may not override it."
+                status=1
+                continue
+                ;;
+            esac
+            value="${pair#*=}"
+            # `%` is the one character a workflow command's value escapes. It
+            # is quoted in the pattern, where some versions of bash read a
+            # bare one as an anchor.
+            if [ -n "$value" ]; then echo "::add-mask::${value//\%/%25}"; fi
+          done < <(printf '%s\n' "${CI_ENV:-}")
+          exit "$status"
+
       - name: '📂 Checkout Calling Repository'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: ${{ inputs.lfs }}
+          submodules: ${{ inputs.submodules }}
 
+      # CI_ENV reaches `make setup` through `install-env`, and the setup
+      # action hands it to that step alone, never to setup-node or
+      # setup-python.
       - name: '🧰 Setup Toolchain'
         id: setup
         uses: tannergolden/standards/.github/actions/setup@v1
         with:
           node-version: ${{ inputs.node-version }}
           python-version: ${{ inputs.python-version }}
+          java-version: ${{ inputs.java-version }}
           install: ${{ inputs.setup-command == '' }}
+          install-env: ${{ secrets.CI_ENV }}
 
+      # This step, lint, test and build each export CI_ENV's pairs for
+      # themselves, with the same loop, so no other step ever sees them.
       - name: '📦 Run Setup Command'
         if: ${{ inputs.setup-command != '' }}
         env:
           COMMAND: ${{ inputs.setup-command }}
-        run: bash -c "$COMMAND"
+          CI_ENV: ${{ secrets.CI_ENV }}
+        run: |
+          while IFS= read -r pair; do
+            pair="${pair%$'\r'}"
+            case "$pair" in '' | '#'*) ;; *) export "${pair%%=*}=${pair#*=}" ;; esac
+          done < <(printf '%s\n' "${CI_ENV:-}")
+          unset CI_ENV
+          bash -c "$COMMAND"
 
       # Each stage resolves the same way: explicit command, else a Makefile
       # target of the same name, else skip. RAN=true/false is recorded so
@@ -212,16 +349,22 @@ jobs:
       # longer mistaken for a build system.
       #
       # The probe answers through grep alone, with `|| true` keeping make's
-      # own exit status out of it. These steps run without pipefail, but
-      # under it make dies writing the database grep -q has stopped reading,
-      # or exits non-zero for a default goal it cannot dry-run, and either
-      # reads a declared stage as missing. That is how the setup action
-      # never ran `make setup`.
+      # own exit status out of it. These steps run under pipefail, the
+      # job's bash default, and there make dies writing the database grep -q
+      # has stopped reading, or exits non-zero for a default goal it cannot
+      # dry-run: without `|| true` either reads a declared stage as missing.
+      # That is how the setup action never ran `make setup`.
       - name: '✨ Run Linter'
         id: lint
         env:
           COMMAND: ${{ inputs.lint-command }}
+          CI_ENV: ${{ secrets.CI_ENV }}
         run: |
+          while IFS= read -r pair; do
+            pair="${pair%$'\r'}"
+            case "$pair" in '' | '#'*) ;; *) export "${pair%%=*}=${pair#*=}" ;; esac
+          done < <(printf '%s\n' "${CI_ENV:-}")
+          unset CI_ENV
           if [ -n "$COMMAND" ]; then
             echo "ran=true" >> "$GITHUB_OUTPUT"; bash -c "$COMMAND"
           elif { [ -f Makefile ] || [ -f makefile ] || [ -f GNUmakefile ]; } && { make -np 2>/dev/null || true; } | grep -qE '^lint:'; then
@@ -264,7 +407,13 @@ jobs:
         id: test
         env:
           COMMAND: ${{ inputs.test-command }}
+          CI_ENV: ${{ secrets.CI_ENV }}
         run: |
+          while IFS= read -r pair; do
+            pair="${pair%$'\r'}"
+            case "$pair" in '' | '#'*) ;; *) export "${pair%%=*}=${pair#*=}" ;; esac
+          done < <(printf '%s\n' "${CI_ENV:-}")
+          unset CI_ENV
           if [ -n "$COMMAND" ]; then
             echo "ran=true" >> "$GITHUB_OUTPUT"; bash -c "$COMMAND"
           elif { [ -f Makefile ] || [ -f makefile ] || [ -f GNUmakefile ]; } && { make -np 2>/dev/null || true; } | grep -qE '^test:'; then
@@ -278,7 +427,13 @@ jobs:
         id: build
         env:
           COMMAND: ${{ inputs.build-command }}
+          CI_ENV: ${{ secrets.CI_ENV }}
         run: |
+          while IFS= read -r pair; do
+            pair="${pair%$'\r'}"
+            case "$pair" in '' | '#'*) ;; *) export "${pair%%=*}=${pair#*=}" ;; esac
+          done < <(printf '%s\n' "${CI_ENV:-}")
+          unset CI_ENV
           if [ -n "$COMMAND" ]; then
             echo "ran=true" >> "$GITHUB_OUTPUT"; bash -c "$COMMAND"
           elif { [ -f Makefile ] || [ -f makefile ] || [ -f GNUmakefile ]; } && { make -np 2>/dev/null || true; } | grep -qE '^build:'; then
