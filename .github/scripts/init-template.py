@@ -415,7 +415,64 @@ def initialised(
         template_owner=template_owner,
         year=year,
     )
+    if path.endswith(".md"):
+        text = repad_tables(original, text)
     return text.encode("utf-8") if text != original else data
+
+
+TABLE_ROW = re.compile(r"^\|.*\|$")
+TABLE_DELIMITER_CELL = re.compile(r"^:?-+:?$")
+
+
+def cell_width(text: str) -> int:
+    """A cell's width as Prettier counts it: wide glyphs take two columns, combining marks none."""
+    return sum(0 if unicodedata.combining(ch) else 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+               for ch in text)
+
+
+def cells(row: str) -> list[str]:
+    """A table row's cells, split on every pipe not escaped."""
+    return [cell.strip() for cell in re.split(r"(?<!\\)\|", row.strip())[1:-1]]
+
+
+def repad_tables(original: str, text: str) -> str:
+    """`text` with each padded Markdown table it changed padded again.
+
+    A handle rewritten inside a table cell, such as GOVERNANCE.md's
+    maintainer, is shorter or longer than the template's, so the row no
+    longer lines up and the shared Prettier check, and markdownlint, fail a
+    file nobody edited. Only a table whose rows all lined up before, and
+    which the rewrite changed, is redrawn, as Prettier draws one, so a
+    compact table and every untouched table keep their bytes.
+    """
+    before, after = original.split("\n"), text.split("\n")
+    if len(before) != len(after):
+        return text
+    i = 0
+    while i < len(after):
+        end = i
+        while end < len(after) and TABLE_ROW.match(after[end].strip()) and TABLE_ROW.match(before[end].strip()):
+            end += 1
+        block = range(i, end)
+        if end - i >= 2 and all(TABLE_DELIMITER_CELL.match(c) for c in cells(after[i + 1])):
+            rows = [cells(after[n]) for n in block]
+            aligned = len({cell_width(before[n].rstrip()) for n in block}) == 1
+            changed = any(before[n] != after[n] for n in block)
+            if aligned and changed and len({len(r) for r in rows}) == 1:
+                widths = [max(3, *(cell_width(r[c]) for k, r in enumerate(rows) if k != 1))
+                          for c in range(len(rows[0]))]
+                for k, n in enumerate(block):
+                    if k == 1:
+                        drawn = []
+                        for c, mark in enumerate(rows[1]):
+                            left, right = mark.startswith(":"), mark.endswith(":")
+                            drawn.append((":" if left else "") + "-" * (widths[c] - left - right)
+                                         + (":" if right else ""))
+                    else:
+                        drawn = [cell + " " * (widths[c] - cell_width(cell)) for c, cell in enumerate(rows[k])]
+                    after[n] = after[n][: len(after[n]) - len(after[n].lstrip())] + "| " + " | ".join(drawn) + " |"
+        i = max(end, i + 1)
+    return "\n".join(after)
 
 
 def _template_sync():

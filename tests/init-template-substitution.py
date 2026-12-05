@@ -287,3 +287,35 @@ class TestItLeavesUnrelatedTextAlone:
     def test_text_with_no_identity_in_it_is_returned_unchanged(self):
         text = "# A heading\n\nSome prose about nothing in particular.\n"
         assert rewrite(text) == text
+
+
+class TestATableItChangesStillLinesUp:
+    """A handle rewritten in a padded table re-pads it, so the shared Prettier check passes a file nobody edited."""
+
+    TABLE = (
+        "| Maintainer                                       | Role       |\n"
+        "| :----------------------------------------------- | ---------: |\n"
+        "| [@tannergolden](https://github.com/tannergolden) | Maintainer |\n"
+    )
+
+    def initialised(self, text, path="GOVERNANCE.md", owner="janedoe"):
+        return init.initialised(path, text.encode(), owner=owner, repo=f"{owner}/widget", display="Jane Doe",
+                                template_owner="tannergolden", year=2026).decode()
+
+    def test_the_rows_line_up_around_a_shorter_handle(self):
+        assert self.initialised(self.TABLE) == (
+            "| Maintainer                             | Role       |\n"
+            "| :------------------------------------- | ---------: |\n"
+            "| [@janedoe](https://github.com/janedoe) | Maintainer |\n"
+        )
+
+    def test_the_rows_line_up_around_a_longer_one(self):
+        lines = self.initialised(self.TABLE, owner="a-very-long-organisation-name").splitlines()
+        assert len({len(line) for line in lines}) == 1, lines
+
+    def test_a_compact_table_stays_compact(self):
+        compact = "| A | B |\n| - | - |\n| [@tannergolden](https://github.com/tannergolden) | x |\n"
+        assert self.initialised(compact) == compact.replace("tannergolden", "janedoe")
+
+    def test_a_file_that_is_not_markdown_is_left_as_rewritten(self):
+        assert self.initialised(self.TABLE, path="notes.txt") == self.TABLE.replace("tannergolden", "janedoe")
