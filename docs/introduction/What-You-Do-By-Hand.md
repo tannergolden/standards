@@ -61,6 +61,9 @@ Then add it to each repository that holds the stub, as a secret named exactly `A
 
 The full form, the paste-ready description, and why each value is what it is: [🛡️ Branch Protection → Creating the `ADMIN_TOKEN`](../operations/Branch-Protection.md#-creating-the-admin_token).
 
+> [!NOTE]
+> **In an organisation, three more things come first.** Make the token with the organisation as its **Resource owner**, or it cannot reach the repository, and if the organisation reviews fine-grained tokens, it stays pending until an owner approves it. If the organisation limits which actions may run, allow `tannergolden/standards` and the actions its workflows pin, or every stub fails before a job starts. And **Allow GitHub Actions to create and approve pull requests** is set for the organisation, under its **Settings → Actions → General**: switch it on there, or add a `BOT_ACCESS_TOKEN`, or the syncs and index redraws cannot open their pull requests.
+
 > [!IMPORTANT]
 > **`Contents: Read` is not optional on a private repository.** Before writing a ruleset the run checks that every status check it will require is actually declared by a workflow here. Reading those files needs no permission when the repository is public and needs `Contents: Read` when it is not - without it the check sees nothing, assumes the worst, and refuses to apply.
 
