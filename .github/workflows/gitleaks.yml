@@ -192,9 +192,10 @@ jobs:
           {
             echo "### 🚨 Scan for Secrets failed"
             echo ""
-            echo "This step fails in three distinct cases - check the run log to tell which:"
+            echo "This step fails in four distinct cases - check the run log to tell which:"
             echo ""
             echo "1. **Secrets detected:** Gitleaks found potential secrets (keys, passwords, tokens). Remove them from history and **rotate the exposed credentials** - assume they are compromised."
             echo "2. **A development value a framework generated**, such as Phoenix's \`secret_key_base\` in config/dev.exs or Symfony's \`APP_SECRET\` in .env.dev, committed by design and used nowhere real: end its line with a \`# gitleaks:allow\` comment in the commit that adds it. A .gitleaks.toml allowlist is read from the base branch, so it clears only pull requests opened after it is merged."
-            echo "3. **Failed to run:** a toolchain, network, or checkout error, not a finding. Fix the error and re-run."
+            echo "3. **Vendored code**, such as a \`cargo vendor\` tree, whose checksum lists and test keys read as secrets and cannot carry an inline comment: merge a .gitleaks.toml first, holding \`[extend]\` with \`useDefault = true\` and \`[[allowlists]]\` with \`paths = ['''^(vendor|third_party)/''']\`, then open the pull request that adds the tree."
+            echo "4. **Failed to run:** a toolchain, network, or checkout error, not a finding. Fix the error and re-run."
           } >> "$GITHUB_STEP_SUMMARY"
