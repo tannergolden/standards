@@ -71,6 +71,12 @@ class TestTheStepRunsWhereverABuildFileIs:
         for pattern in ("'settings.gradle.kts'", "'*/build.gradle'", "'*/build.gradle.kts'", "'*/pom.xml'"):
             assert pattern in condition, condition
 
+    def test_an_sbt_mill_ant_or_clojure_build_is_seen(self):
+        condition = " ".join(load_yaml(ACTION)["runs"]["steps"][
+            [s.get("name") for s in load_yaml(ACTION)["runs"]["steps"]].index(STEP)]["if"].split())
+        for pattern in ("'build.sbt'", "'build.mill'", "'build.xml'", "'deps.edn'", "'project.clj'"):
+            assert pattern in condition, condition
+
 
 class TestANonIntegerFallsBackInsteadOfCrashing:
     @pytest.mark.parametrize(

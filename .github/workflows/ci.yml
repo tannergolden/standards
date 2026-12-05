@@ -107,8 +107,9 @@ on:
       java-version:
         description: >-
           Java major version to select from those preinstalled on the runner,
-          used when the repository has a Maven or Gradle build file. A
-          version the runner lacks falls back to the image default.
+          used when the repository has a JVM build file (Maven, Gradle, sbt,
+          Mill, Ant or Clojure). A version the runner lacks falls back to the
+          image default.
         required: false
         type: string
         default: '21'

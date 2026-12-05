@@ -27,7 +27,7 @@ inputs:
     required: false
     default: '3.12'
   java-version:
-    description: 'Preinstalled Java major version to select, used when a Maven or Gradle build file is present. Falls back to the image default if the runner does not carry it.'
+    description: 'Preinstalled Java major version to select, used when a JVM build file (Maven, Gradle, sbt, Mill, Ant or Clojure) is present. Falls back to the image default if the runner does not carry it.'
     required: false
     default: '21'
   cache:
