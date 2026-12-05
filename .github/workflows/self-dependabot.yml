@@ -45,4 +45,12 @@ jobs:
       contents: write # allow the squash merge once required checks pass
       pull-requests: write # approve the pull request
     uses: ./.github/workflows/dependabot-automerge.yml
-    secrets: inherit # zizmor: ignore[secrets-inherit] - first-party callee in this repository's own tree.
+    # The account's GitHub App, where this repository has the BOT_APP_ID
+    # variable and the BOT_APP_PRIVATE_KEY secret (a Dependabot secret too,
+    # since a Dependabot run reads no other); BOT_ACCESS_TOKEN where not.
+    # Named, never `secrets: inherit`: the called workflow reads these alone.
+    with:
+      app-id: ${{ vars.BOT_APP_ID }}
+    secrets:
+      BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+      BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
