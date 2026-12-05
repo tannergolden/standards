@@ -116,16 +116,50 @@ jobs:
           egress-policy: audit
           notice: '🎉 Init: claiming this generated repository for its owner.'
 
+      # ⚠️ EVERY PUSH TO THE DEFAULT BRANCH RUNS THIS, FOR GOOD, and only
+      # the first one after generation finds the sentinel. One API call for
+      # that one file answers where the checkout below would fetch the whole
+      # history, so an initialised repository - or a template, which never
+      # initialises itself - stops here. Any answer but "not found" goes on
+      # to the full run, which decides for itself as it always has.
+      - name: '🔎 Look For The Sentinel'
+        id: sentinel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.sha }}
+          SENTINEL: ${{ inputs.sentinel }}
+          IS_TEMPLATE: ${{ github.event.repository.is_template }}
+        run: |
+          set -euo pipefail
+          present='true'
+          if [ "$IS_TEMPLATE" = 'true' ]; then
+            present='false'
+            note='Skipped: this is the template itself.'
+          elif ! answer="$(gh api "repos/${REPO}/contents/${SENTINEL}?ref=${REF}" --silent 2>&1)"; then
+            if grep -q 'HTTP 404' <<< "$answer"; then
+              present='false'
+              note='Already initialised; nothing to do.'
+            fi
+          fi
+          echo "present=${present}" >> "$GITHUB_OUTPUT"
+          if [ "$present" = 'false' ]; then
+            echo "$note"
+            printf '### 🎉 Template Init\n\n%s\n' "$note" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       # Full history, because amending the initial commit needs to know
       # whether there is exactly one. persist-credentials stays off; the push
       # authenticates explicitly rather than leaving a token in git config.
       - name: '📂 Checkout Calling Repository'
+        if: ${{ steps.sentinel.outputs.present == 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
 
       - name: '🎉 Initialise from template'
+        if: ${{ steps.sentinel.outputs.present == 'true' }}
         uses: tannergolden/standards/.github/actions/init-template@v1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

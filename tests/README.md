@@ -60,6 +60,7 @@ _Every script, every shell block._
 | [`harness.py`](harness.py)                                                         | Tests for the test harness itself.                                                            |
 | [`init-template-concurrency.py`](init-template-concurrency.py)                     | A workflow that force-pushes a rewritten tree must not race itself.                           |
 | [`init-template-removal.py`](init-template-removal.py)                             | What only the template needs never reaches a generated repository, bar a workflow.            |
+| [`init-template-sentinel.py`](init-template-sentinel.py)                           | Initialisation looks for its sentinel before it fetches any history.                          |
 | [`init-template-shape.py`](init-template-shape.py)                                 | The initial commit describes the template a repository came from, read from its tree.         |
 | [`init-template-substitution.py`](init-template-substitution.py)                   | The identity substitutions, which shipped without a gate.                                     |
 | [`init-template-visibility.py`](init-template-visibility.py)                       | A public repository never keeps the issue form that would publish a vulnerability.            |
