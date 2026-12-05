@@ -51,7 +51,8 @@ The analysis runs the **`security-extended`** query pack - a broader vulnerabili
 The analysis engine is configured within the repository's infrastructure layer to provide reliable, long-running security intelligence.
 
 - **Workflow**: `.github/workflows/checks.yml` (the `codeql` job)
-- **Supported Languages**: C++, C#, Go, Java, JavaScript/TypeScript, Python, Ruby, Swift, and GitHub Actions (workflow files and composite action metadata, analyzed without a build).
+- **Supported Languages**: C and C++ (a source file, never headers alone), C#, Go, Java and Kotlin, JavaScript/TypeScript (`.mjs`, `.cjs`, `.mts` and `.cts` included), Python, Ruby, Rust, Swift (on a macOS runner, the only one CodeQL extracts it on), and GitHub Actions (workflow files and composite action metadata, analyzed without a build).
+- **Languages and Build Modes**: detected from the tree unless the `languages` input names them, comma-separated, for a tree the walk misreads. `build-mode` sets `none` or `autobuild` for each compiled language that offers it, and leaves every other language at CodeQL's default.
 - **Analysis Window**: Configured for a 6-hour timeout to ensure deep, multi-pass analysis of complex dependencies.
 
 ---

@@ -63,13 +63,13 @@ labels, settings and rulesets through the API and never touches your tree. See
 
 ### Gates
 
-| Workflow             | Job name                  | Notes                                                                         |
-| :------------------- | :------------------------ | :---------------------------------------------------------------------------- |
-| `ci.yml`             | `🧪 Lint, Test & Build`   | Required check, frontmatter included. Also spelling, links, dependency review |
-| `gitleaks.yml`       | `🔍 Scan for Secrets`     | Required check. Full history; skipped, which passes, in a merge queue         |
-| `semantic-pr.yml`    | `✍️ DCO Sign-Off`         | Required check, plus title, branch-name and per-commit message validation     |
-| `lint-workflows.yml` | `🧰 Actionlint + zizmor`  | Workflows are code with credentials attached                                  |
-| `codeql.yml`         | `🔍 Analyze (<language>)` | Languages detected, not declared. Public repositories                         |
+| Workflow             | Job name                  | Notes                                                                                                                          |
+| :------------------- | :------------------------ | :----------------------------------------------------------------------------------------------------------------------------- |
+| `ci.yml`             | `🧪 Lint, Test & Build`   | Required check, frontmatter included, on any runner. Registry tokens through `CI_ENV`. Also spelling, links, dependency review |
+| `gitleaks.yml`       | `🔍 Scan for Secrets`     | Required check. Full history; skipped, which passes, in a merge queue                                                          |
+| `semantic-pr.yml`    | `✍️ DCO Sign-Off`         | Required check, plus title, branch-name and per-commit message validation                                                      |
+| `lint-workflows.yml` | `🧰 Actionlint + zizmor`  | Workflows are code with credentials attached                                                                                   |
+| `codeql.yml`         | `🔍 Analyze (<language>)` | Languages detected, or named in `languages`. Public repositories                                                               |
 
 ### Operations
 

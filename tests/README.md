@@ -45,6 +45,7 @@ _Every script, every shell block._
 | [`ci-runners.py`](ci-runners.py)                                                   | Lint, Test & Build runs where the project builds, and checks out what it needs.               |
 | [`ci-stage-resolution.py`](ci-stage-resolution.py)                                 | The primary required check must never report green having run nothing.                        |
 | [`cliff-config.py`](cliff-config.py)                                               | The changelog config must use keys git-cliff actually reads.                                  |
+| [`codeql-languages.py`](codeql-languages.py)                                       | CodeQL analyzes the languages a repository has, the way each one can be analyzed.             |
 | [`commit-identity.py`](commit-identity.py)                                         | Who a commit is by: never an AI, and signed off by its author.                                |
 | [`commit-rule-parity.py`](commit-rule-parity.py)                                   | The local commitlint config must reject what the CI gate rejects.                             |
 | [`commit-type-parity.py`](commit-type-parity.py)                                   | The Conventional Commit type list is encoded five times, not three.                           |

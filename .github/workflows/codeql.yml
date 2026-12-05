@@ -8,6 +8,23 @@
 # Languages are DETECTED, not declared. The matrix is built by walking the
 # calling repository's tree, so a repository that picks up a new language
 # starts being analyzed for it without anyone remembering to update a list.
+# `languages` names them instead, comma-separated, for a tree the walk
+# misreads: a Flutter app's Kotlin shim, say, which CodeQL can only analyze
+# by building the whole Android project.
+#
+# `build-mode` decides how each compiled language is extracted. `none` reads
+# C and C++, C#, Java and Rust from source, with no build; `autobuild`
+# builds C and C++, C#, Go, Java and Kotlin, and Swift. A compiled language
+# that lacks the mode asked for keeps CodeQL's default, with a notice, and
+# empty leaves every language at CodeQL's default, as before. `manual` is
+# refused: this workflow runs no build of its own between CodeQL's steps,
+# so it would analyze nothing.
+#
+# Swift is analyzed on macos-latest, because CodeQL extracts it only on
+# macOS; every other language on ubuntu-latest. CodeQL cannot build Swift on
+# macOS 27, or on macOS 26 with Xcode 27 selected, so Swift analysis fails
+# there until CodeQL supports it. Naming the other languages in `languages`
+# leaves Swift out meanwhile.
 #
 # Two conditions make CodeQL skip cleanly rather than fail. Neither is a
 # problem with the code under analysis:
@@ -53,6 +70,22 @@ on:
         required: false
         type: string
         default: 'security-extended'
+      languages:
+        description: >-
+          Comma-separated CodeQL languages to analyze in place of the ones
+          detected, such as 'java-kotlin,python'. Empty detects them from
+          the tree.
+        required: false
+        type: string
+        default: ''
+      build-mode:
+        description: >-
+          How each compiled language is extracted: none or autobuild. A
+          language without that mode keeps CodeQL's default. Empty leaves
+          every language at CodeQL's default.
+        required: false
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -65,6 +98,7 @@ jobs:
       contents: read # walk the checkout to build the language matrix
     outputs:
       languages: ${{ steps.detect.outputs.languages }}
+      build_modes: ${{ steps.detect.outputs.build_modes }}
       is_public: ${{ steps.visibility.outputs.is_public }}
     steps:
       - name: '🛡️ Harden Runner'
@@ -81,52 +115,119 @@ jobs:
       - name: '🕵️ Detect Languages'
         id: detect
         shell: python
+        env:
+          LANGUAGES: ${{ inputs.languages }}
+          BUILD_MODE: ${{ inputs.build-mode }}
         run: |
           import os
           import json
+          import re
+          import sys
 
           # Extension to CodeQL language identifier.
           # https://codeql.github.com/docs/codeql-overview/supported-languages-and-frameworks/
           mapping = {
-              "cpp": {".c", ".cpp", ".h", ".hpp", ".cc", ".cxx"},
+              # No headers: C and C++ are analyzed by building them, and a
+              # tree of headers alone, vendored or a header-only library,
+              # gave the build nothing to compile, so the analysis failed.
+              "cpp": {".c", ".cc", ".cpp", ".cxx"},
               "csharp": {".cs"},
               "go": {".go"},
-              "java": {".java"}, # Kotlin is also supported via 'java'
-              "javascript-typescript": {".js", ".ts", ".jsx", ".tsx", ".vue"},
+              "java": {".java", ".kt", ".kts"}, # CodeQL analyzes Kotlin as 'java'
+              "javascript-typescript": {".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx", ".vue"},
               "python": {".py"},
               "ruby": {".rb", ".erb", ".rake"},
+              "rust": {".rs"},
               "swift": {".swift"}
           }
           # 'actions' is also supported, detected below by path rather than
           # extension, because its files are locations, not a suffix.
 
+          # Every name `languages` accepts, CodeQL's aliases included, under
+          # the identifier detection gives it, so a language named there is
+          # reported under the same job name and results category.
+          aliases = {
+              "actions": "actions",
+              "c": "cpp", "c-cpp": "cpp", "cpp": "cpp",
+              "csharp": "csharp",
+              "go": "go",
+              "java": "java", "java-kotlin": "java", "kotlin": "java",
+              "javascript": "javascript-typescript", "javascript-typescript": "javascript-typescript", "typescript": "javascript-typescript",
+              "python": "python",
+              "ruby": "ruby",
+              "rust": "rust",
+              "swift": "swift"
+          }
+
+          # The compiled languages each build mode applies to. Every other
+          # language is read from its source whatever the mode says.
+          # https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-for-compiled-languages
+          compiled = {"cpp", "csharp", "go", "java", "rust", "swift"}
+          build_modes = {
+              "none": {"cpp", "csharp", "java", "rust"},
+              "autobuild": {"cpp", "csharp", "go", "java", "swift"}
+          }
+
+          failed = False
+          build_mode = os.environ.get("BUILD_MODE", "").strip()
+          if build_mode == "manual":
+              print("::error title=CodeQL build-mode::manual builds with steps placed between CodeQL's init and analyze, and this workflow has none, so it would analyze nothing. Pass none or autobuild, or run CodeQL from a workflow of your own.")
+              failed = True
+          elif build_mode and build_mode not in build_modes:
+              print(f"::error title=CodeQL build-mode::'{build_mode}' is not a build mode this workflow runs. Pass none or autobuild, or leave it empty for CodeQL's default.")
+              failed = True
+
           found_languages = set()
+          requested = [name for name in re.split(r"[\s,]+", os.environ.get("LANGUAGES", "").lower()) if name]
 
-          for root, dirs, files in os.walk("."):
-              # Skip housekeeping directories: vendored and generated code
-              # produces findings nobody in this repository can act on.
-              skip_dirs = {".git", "node_modules", ".config", "dist", "tmp", "vendor", "third_party", ".venv", "venv", "target", "build", "out"}
-              dirs[:] = [d for d in dirs if d not in skip_dirs]
+          if requested:
+              for name in requested:
+                  if name in aliases:
+                      found_languages.add(aliases[name])
+                  else:
+                      print(f"::error title=CodeQL languages::'{name}' is not a language CodeQL analyzes. Use one of: {', '.join(sorted(aliases))}.")
+                      failed = True
+              print(f"Languages named by the caller: {found_languages}")
+          else:
+              for root, dirs, files in os.walk("."):
+                  # Skip housekeeping directories: vendored and generated code
+                  # produces findings nobody in this repository can act on.
+                  skip_dirs = {".git", "node_modules", ".config", "dist", "tmp", "vendor", "third_party", ".venv", "venv", "target", "build", "out"}
+                  dirs[:] = [d for d in dirs if d not in skip_dirs]
 
-              # GitHub Actions is matched by path rather than extension: the
-              # extractor reads workflow files under `.github/workflows` and
-              # action metadata files (`action.yml`), and a bare `.yml` rule
-              # would claim every YAML file in the tree.
-              in_workflows = root.replace(os.sep, "/").endswith(".github/workflows")
+                  # GitHub Actions is matched by path rather than extension: the
+                  # extractor reads workflow files under `.github/workflows` and
+                  # action metadata files (`action.yml`), and a bare `.yml` rule
+                  # would claim every YAML file in the tree.
+                  in_workflows = root.replace(os.sep, "/").endswith(".github/workflows")
 
-              for file in files:
-                  ext = os.path.splitext(file)[1]
-                  for lang, extensions in mapping.items():
-                      if ext in extensions:
-                          found_languages.add(lang)
-                  if (in_workflows and ext in {".yml", ".yaml"}) or file in {"action.yml", "action.yaml"}:
-                      found_languages.add("actions")
+                  for file in files:
+                      ext = os.path.splitext(file)[1]
+                      for lang, extensions in mapping.items():
+                          if ext in extensions:
+                              found_languages.add(lang)
+                      if (in_workflows and ext in {".yml", ".yaml"}) or file in {"action.yml", "action.yaml"}:
+                          found_languages.add("actions")
 
-          print(f"Detected languages: {found_languages}")
+              print(f"Detected languages: {found_languages}")
+
+          if failed:
+              sys.exit(1)
+
+          # Matrix entries that add a build mode to the languages offering
+          # it. A language left out runs at CodeQL's default, as every one
+          # did before `build-mode` existed.
+          modes = []
+          for lang in sorted(found_languages):
+              if build_mode and lang in build_modes[build_mode]:
+                  modes.append({"language": lang, "build-mode": build_mode})
+              elif build_mode and lang in compiled:
+                  print(f"::notice title=CodeQL build-mode::CodeQL has no build mode {build_mode} for {lang}, so {lang} is analyzed with its default.")
 
           # An empty list makes the matrix skip rather than fail.
           with open(os.environ['GITHUB_OUTPUT'], 'a') as gh_output:
               print(f"languages={json.dumps(sorted(found_languages))}", file=gh_output)
+              print(f"build_modes={json.dumps(modes)}", file=gh_output)
 
       - name: '🔎 Detect Repository Visibility'
         id: visibility
@@ -149,7 +250,8 @@ jobs:
     needs: detect-languages
     if: ${{ needs.detect-languages.outputs.languages != '[]' && needs.detect-languages.outputs.is_public == 'true' }}
     name: '🔍 Analyze (${{ matrix.language }})'
-    runs-on: ubuntu-latest
+    # CodeQL extracts Swift on macOS alone. See the header.
+    runs-on: ${{ matrix.language == 'swift' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 360
     permissions:
       actions: read # CodeQL resolves workflow run metadata during analysis
@@ -160,9 +262,15 @@ jobs:
       fail-fast: false
       matrix:
         language: ${{ fromJson(needs.detect-languages.outputs.languages) }}
+        # Each entry names a detected language, so it adds `build-mode` to
+        # that language's job rather than starting a job of its own.
+        include: ${{ fromJson(needs.detect-languages.outputs.build_modes) }}
 
     steps:
+      # harden-runner watches a Linux runner and nothing else, so Swift's
+      # macOS runner skips it rather than stop on it.
       - name: '🛡️ Harden Runner'
+        if: ${{ runner.os == 'Linux' }}
         uses: tannergolden/standards/.github/actions/harden@v1
         with:
           egress-policy: audit
@@ -172,13 +280,17 @@ jobs:
         with:
           persist-credentials: false
 
+      # An empty build-mode is the same as none passed: CodeQL's default.
       - name: '🟢 Initialize CodeQL'
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: ${{ matrix.language }}
           queries: ${{ inputs.queries }}
+          build-mode: ${{ matrix.build-mode }}
 
+      # Nothing to build where the language is read from source alone.
       - name: '🏗️ Autobuild'
+        if: ${{ matrix.build-mode != 'none' }}
         uses: github/codeql-action/autobuild@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
 
       - name: '🔍 Perform CodeQL Analysis'
