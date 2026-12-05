@@ -31,7 +31,7 @@ def test_a_forks_pull_request_is_not_adopted(run_shell, fake_gh):
     assert "EXISTING=[]" in result.stdout
 
 
-def test_the_repositorys_own_pull_request_is_adopted(run_shell, fake_gh):
+def test_a_pull_request_from_this_repository_is_adopted(run_shell, fake_gh):
     result = lookup(run_shell, fake_gh, [{"number": 7, "isCrossRepository": True},
                                          {"number": 9, "isCrossRepository": False}])
     assert "EXISTING=[9]" in result.stdout

@@ -67,6 +67,8 @@ Docker = "Docker"
 docstrings = "docstrings"
 Docstrings = "Docstrings"
 DORA = "DORA"
+# Clojure's data notation, as in deps.edn.
+edn = "edn"
 ESLint = "ESLint"
 # R's DESCRIPTION role for a funder, and two model scores: false positive
 # rate and mean absolute percentage error.
