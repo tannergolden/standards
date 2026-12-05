@@ -19,7 +19,7 @@ failed every job calling `.github/actions/setup` in a repository with a pom.xml.
 from __future__ import annotations
 
 import pytest
-from conftest import workflow_step_shell
+from conftest import load_yaml, workflow_step_shell
 
 ACTION = ".github/actions/setup/action.yml"
 STEP = "☕ Select Java"
@@ -54,6 +54,22 @@ class TestAnIntegerMajorIsSelected:
         assert result.returncode == 0, result
         assert "not preinstalled" in result.output
         assert result.exported == {}, "nothing may be exported for a JDK that is not there"
+
+
+class TestAnArmRunnerIsReadToo:
+    def test_an_arm64_variable_is_selected(self, run_shell, tmp_path):
+        """macos-latest names its JDKs JAVA_HOME_<major>_arm64, which the X64 lookup never matched."""
+        result = select(run_shell, tmp_path, "21", runner={"JAVA_HOME_21_arm64": "/opt/java/21"})
+        assert result.returncode == 0, result
+        assert result.exported["JAVA_HOME"].endswith("/opt/java/21")
+
+
+class TestTheStepRunsWhereverABuildFileIs:
+    def test_a_multi_project_or_a_mobile_build_is_seen(self):
+        condition = " ".join(load_yaml(ACTION)["runs"]["steps"][
+            [s.get("name") for s in load_yaml(ACTION)["runs"]["steps"]].index(STEP)]["if"].split())
+        for pattern in ("'settings.gradle.kts'", "'*/build.gradle'", "'*/build.gradle.kts'", "'*/pom.xml'"):
+            assert pattern in condition, condition
 
 
 class TestANonIntegerFallsBackInsteadOfCrashing:

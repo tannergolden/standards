@@ -16,7 +16,9 @@
 #             .github/scripts/requirements.txt, and scripts/*.py
 #   Go        go.mod
 #   Rust      Cargo.toml
-#   Java      pom.xml, build.gradle, build.gradle.kts
+#   Java      pom.xml, build.gradle, build.gradle.kts or settings.gradle(.kts),
+#             at the root or one folder down, as a multi-project build, Android,
+#             Flutter and React Native keep them
 #   Ruby      Gemfile
 #   .NET      any *.csproj, *.fsproj, or *.sln
 #
@@ -239,7 +241,9 @@ runs:
       run: python -m pip install --require-hashes --requirement .github/scripts/requirements.txt
 
     - name: '☕ Select Java'
-      if: hashFiles('pom.xml', 'build.gradle', 'build.gradle.kts') != ''
+      if: >-
+        hashFiles('pom.xml', 'build.gradle', 'build.gradle.kts', 'settings.gradle', 'settings.gradle.kts',
+        '*/pom.xml', '*/build.gradle', '*/build.gradle.kts') != ''
       shell: bash
       env:
         WANTED: ${{ inputs.java-version }}
@@ -269,8 +273,12 @@ runs:
         # a pom.xml, while the input's own description promised a fallback.
         SELECTED=""
         if [ -z "${WANTED//[0-9]/}" ] && [ -n "$WANTED" ]; then
-          VAR="JAVA_HOME_${WANTED}_X64"
-          SELECTED="${!VAR:-}"
+          # An x64 image names it _X64 and an Arm one, macos-latest among
+          # them, _arm64.
+          for VAR in "JAVA_HOME_${WANTED}_X64" "JAVA_HOME_${WANTED}_arm64" "JAVA_HOME_${WANTED}_ARM64"; do
+            SELECTED="${!VAR:-}"
+            [ -z "$SELECTED" ] || break
+          done
         elif [ -n "$WANTED" ]; then
           echo "::warning title=Java version::'$WANTED' is not a major version number, and a runner image only exposes preinstalled JDKs by major (JAVA_HOME_<major>_X64). Pass '21' rather than '21.0.5'. Falling back to the image default."
         fi
