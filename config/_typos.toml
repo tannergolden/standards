@@ -27,6 +27,12 @@ extend-exclude = [
   # this repository's to correct.
   "vendor/",
   "third_party/",
+  # A build's output: a bundled action's dist/, a minified file, a source
+  # map. Each holds every word of every dependency it was built from.
+  "dist/",
+  "*.min.js",
+  "*.min.css",
+  "*.map",
 ]
 
 [default.extend-words]
