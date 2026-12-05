@@ -85,6 +85,20 @@ name: '📦 Publish Package'
 on:
   workflow_call:
     inputs:
+      lfs:
+        description: 'Fetch Git LFS objects in the checkouts that build what is published.'
+        required: false
+        type: boolean
+        default: false
+      submodules:
+        description: >-
+          Check out submodules in the checkouts that build what is published:
+          false, true, or recursive. The job's token reads this repository
+          alone, so a submodule in another private repository does not check
+          out.
+        required: false
+        type: string
+        default: 'false'
       # --- npm -------------------------------------------------------------
       npm:
         description: 'Publish to the npm registry.'
@@ -291,6 +305,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: ${{ inputs.lfs }}
+          submodules: ${{ inputs.submodules }}
           fetch-depth: 0 # tags, for version resolution
 
       # registry-url is what writes the .npmrc that NODE_AUTH_TOKEN feeds.
@@ -546,6 +562,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: ${{ inputs.lfs }}
+          submodules: ${{ inputs.submodules }}
           fetch-depth: 0
 
       - name: '🐍 Setup Python'
@@ -784,6 +802,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: ${{ inputs.lfs }}
+          submodules: ${{ inputs.submodules }}
           fetch-depth: 0
 
       # Rust ships with the runner image, so there is no toolchain action to
@@ -993,6 +1013,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: ${{ inputs.lfs }}
+          submodules: ${{ inputs.submodules }}
           fetch-depth: 0
 
       - name: '🔎 Resolve Image, Tags And Platforms'
@@ -1135,6 +1157,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: ${{ inputs.lfs }}
+          submodules: ${{ inputs.submodules }}
           fetch-depth: 0
 
       - name: '🔑 Registry Login'

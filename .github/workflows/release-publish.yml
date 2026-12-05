@@ -57,6 +57,20 @@ name: '🚀 Publish New Release'
 on:
   workflow_call:
     inputs:
+      lfs:
+        description: 'Fetch Git LFS objects in the checkouts that build what is published.'
+        required: false
+        type: boolean
+        default: false
+      submodules:
+        description: >-
+          Check out submodules in the checkouts that build what is published:
+          false, true, or recursive. The job's token reads this repository
+          alone, so a submodule in another private repository does not check
+          out.
+        required: false
+        type: string
+        default: 'false'
       manual-tag:
         description: 'Tag override for a manual run, as v{major}.{minor}.{patch}-{branch}. Empty computes one.'
         required: false
@@ -143,6 +157,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          lfs: ${{ inputs.lfs }}
+          submodules: ${{ inputs.submodules }}
           fetch-depth: 0 # full history for version computation
 
       # One gate for the whole job. Resolves which flow is running and
