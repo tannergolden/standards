@@ -186,6 +186,33 @@ class TestTheVersionMustMoveForward:
         result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v1.19.9", fake_gh)
         assert result.returncode != 0, result
 
+    def test_an_earlier_major_is_refused_on_a_later_ones_code(self, run_shell, released, fake_gh):
+        """The defect: v1.20.1 typed on a default branch that holds v2 moved v1 onto v2's code."""
+        subprocess.run(["git", "tag", "v2.0.0"], cwd=released, check=True)
+        result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v1.20.1", fake_gh)
+        assert result.returncode != 0, result
+        assert "already holds 'v2.0.0'" in result.output
+
+    def test_an_earlier_major_is_cut_from_its_maintenance_branch(self, run_shell, released, fake_gh):
+        subprocess.run(["git", "tag", "v1.20.0"], cwd=released, check=True)
+        subprocess.run(["git", "branch", "v1.x"], cwd=released, check=True)
+        commit_on(released, "main", "feat(x): 💥 v2")
+        subprocess.run(["git", "tag", "v2.0.0"], cwd=released, check=True)
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/main", "HEAD"], cwd=released, check=True)
+        subprocess.run(["git", "checkout", "-q", "v1.x"], cwd=released, check=True)
+        commit_on(released, "v1.x", "fix(x): 🐛 v1 fix")
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/v1.x", "HEAD"], cwd=released, check=True)
+        result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v1.20.1", fake_gh)
+        assert result.returncode == 0, result
+        assert result.outputs["major"] == "v1"
+        assert result.outputs["latest"] == "false"
+
+    def test_a_maintenance_branch_does_not_admit_another_major(self, run_shell, released, fake_gh):
+        commit_on(released, "v1.x", "fix(x): 🐛 v1 fix")
+        subprocess.run(["git", "update-ref", "refs/remotes/origin/v1.x", "HEAD"], cwd=released, check=True)
+        result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v2.0.1", fake_gh)
+        assert result.returncode != 0, result
+
     def test_the_newest_of_all_is_marked_latest(self, run_shell, released, fake_gh):
         result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v2.0.1", fake_gh)
         assert result.returncode == 0, result

@@ -159,13 +159,20 @@ jobs:
           # true is that this commit is already on the default branch, which
           # stays true for a legitimate re-cut from an earlier merged commit
           # and does not care what the ref happened to be called.
+          #
+          # A fix to an earlier major, once the default branch holds the
+          # next one, is cut from that major's maintenance branch, such as
+          # `v1.x`, which the integration ruleset protects as it does the
+          # default branch.
           BASE="refs/remotes/origin/${DEFAULT_BRANCH}"
+          LINE="refs/remotes/origin/${VERSION%%.*}.x"
           if ! git rev-parse -q --verify "$BASE" >/dev/null; then
             echo "::error title=Release::Could not resolve '${BASE}' to check that this commit is on the release line. The checkout needs fetch-depth: 0. Refusing to publish rather than guessing."
             exit 1
           fi
-          if ! git merge-base --is-ancestor HEAD "$BASE"; then
-            echo "::error title=Release::This commit is not on the default branch '${DEFAULT_BRANCH}'. A release is cut from merged, reviewed code: moving the major tag onto anything else hands unreviewed code to every repository pinned to it. Merge first, then dispatch against the default branch."
+          if ! git merge-base --is-ancestor HEAD "$BASE" \
+              && ! { git rev-parse -q --verify "$LINE" >/dev/null && git merge-base --is-ancestor HEAD "$LINE"; }; then
+            echo "::error title=Release::This commit is not on the default branch '${DEFAULT_BRANCH}' or the maintenance branch '${VERSION%%.*}.x'. A release is cut from merged, reviewed code: moving the major tag onto anything else hands unreviewed code to every repository pinned to it. Merge first, then dispatch against that branch."
             exit 1
           fi
 
@@ -205,6 +212,20 @@ jobs:
               exit 1
             fi
           fi
+          # ⚠️ AN EARLIER MAJOR NEVER TAKES A LATER ONE'S CODE. Typed on the
+          # default branch after v2.0.0, v1.20.1 passes every check above,
+          # and moving v1 onto it would hand v2's breaking changes to every
+          # repository pinned to @v1. So a commit that already holds a later
+          # major's release is refused for an earlier one.
+          for TAG in $RELEASES; do
+            OTHER="${TAG%%.*}"
+            [ "$OTHER" != "$MAJOR" ] || continue
+            [ "$(printf '%s\n%s\n' "$OTHER" "$MAJOR" | sort -V | tail -n 1)" = "$OTHER" ] || continue
+            if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null && git merge-base --is-ancestor "refs/tags/${TAG}" HEAD; then
+              echo "::error title=Release::This commit already holds '${TAG}'. Tagging it '${VERSION}' would move ${MAJOR} onto ${OTHER}'s code, breaking every repository pinned to ${MAJOR}. Cut ${MAJOR} fixes from the '${MAJOR}.x' branch."
+              exit 1
+            fi
+          done
           HIGHEST="$(printf '%s\n%s\n' "$RELEASES" "$VERSION" | grep . | sort -V | tail -n 1)"
           if [ "$HIGHEST" = "$VERSION" ]; then
             echo "latest=true" >> "$GITHUB_OUTPUT"

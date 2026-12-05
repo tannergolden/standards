@@ -11,7 +11,7 @@
   ],
   "conditions": {
     "ref_name": {
-      "include": ["~DEFAULT_BRANCH", "refs/heads/Development"],
+      "include": ["~DEFAULT_BRANCH", "refs/heads/Development", "refs/heads/v[0-9]*.x"],
       "exclude": []
     }
   },
