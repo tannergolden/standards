@@ -21,12 +21,20 @@
           - 'docs/**'
           - 'LICENSE'
 
+# Every name the common test tools give a test, wherever the project keeps
+# its tests: a test folder at any depth, or a test named beside its code.
 'type: tests':
   - changed-files:
       - any-glob-to-any-file:
           - '**/*.test.*'
           - '**/*.spec.*'
-          - 'tests/**'
+          - '**/*_test.*'
+          - '**/*_spec.rb'
+          - '**/test_*.py'
+          - '**/tests/**'
+          - '**/test/**'
+          - '**/__tests__/**'
+          - 'spec/**'
 
 'type: chore':
   - changed-files:
