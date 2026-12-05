@@ -56,6 +56,25 @@
 # reads the absence as a deletion: it switches the line off and never
 # brings the form back.
 #
+# ⚠️ A TEMPLATE THAT KEEPS ITS README FOR ITSELF LEAVES THE OWNER ONE. A
+# template's README describes the template, and GitHub copies it like every
+# other file, so a generated repository opened on a page about somebody
+# else's project. A template that names `/README.md` under
+# `# --- Only ever in the template` has it deleted with the rest, and the
+# new repository's own is written in its place from the seed the template
+# ships, `docs/templates/Project-README.md`: its title and H1 become the
+# seed title's emoji and the repository's name in capitals, its type
+# `index`, and its description and the bold line under its title the
+# repository's description on GitHub, read from the repository object, or
+# the event, as the visibility is. With no description the bold line keeps
+# its placeholder, which the frontmatter repeats; with no seed the README is
+# that frontmatter, the name and the line alone. It is written after the
+# identity is rewritten, from the seed as that pass left it, so the seed's
+# credits name the owner like every other file's and the owner's own
+# description is never rewritten. It is the owner's from then on: its line
+# stays switched off, so no sync touches it. A template that leaves
+# README.md to its owners hands its own over as before, identity rewritten.
+#
 # EVERY FOLDER LOG IS REDRAWN LAST, the workflows' aside. A log lists the
 # files beside it, so one naming the sentinel, or a file deleted above, would
 # describe a repository that does not exist; the lock written below belongs
@@ -108,6 +127,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 
@@ -135,6 +155,21 @@ WORKFLOW_DIR = ".github/workflows/"
 # The issue form that would publish a vulnerability on a public repository.
 # See the header: deleted there, kept on a private one.
 VULNERABILITY_FORM = ".github/ISSUE_TEMPLATE/Vulnerability-Report.yaml"
+
+# The README a template may keep for itself, the seed the new repository's
+# own is written from, and the line that seed leaves for a description.
+# See the header.
+README = "README.md"
+README_SEED = "docs/templates/Project-README.md"
+README_LINE = "[One line: what this project does, and for whom.]"
+
+# A document's hidden frontmatter and one field in it, read as
+# check-frontmatter.py reads them, and the two masthead lines the README
+# takes from its repository: the H1, and a line wholly in bold.
+FRONTMATTER = re.compile(r"\A<!--\n(?P<body>.*?)\n-->[ \t]*(?=\n|\Z)", re.S)
+FIELD = re.compile(r"^(?P<key>[A-Za-z_][\w-]*):(?:[ \t]+(?P<value>.*?))?[ \t]*$")
+HEADING_1 = re.compile(r"^ {0,3}#(?:[ \t]|$)")
+BOLD_LINE = re.compile(r"^\*\*(?P<text>(?!\s)(?:(?!\*\*).)+(?<!\s))\*\*$")
 
 # A sealed block's opening marker and a code fence, read as template sync
 # reads them. See the header: nothing inside a sealed block is rewritten.
@@ -494,6 +529,152 @@ def remove_vulnerability_form(root: pathlib.Path, visibility: str | None) -> tup
     return [], []
 
 
+def description_of(repository) -> str:
+    """A repository object's description on GitHub, on one line; '' when it has none."""
+    description = repository.get("description") if isinstance(repository, dict) else None
+    return " ".join(description.split()) if isinstance(description, str) else ""
+
+
+def frontmatter_value(value: str) -> str:
+    """`value` as the frontmatter writes one: a single-quoted YAML scalar, a quote in it doubled.
+
+    The block is an HTML comment, which the first `-->` anywhere in it would
+    close, showing the rest of the block on the page; so one inside a value
+    is written `--&gt;`.
+    """
+    return "'" + value.replace("'", "''").replace("-->", "--&gt;") + "'"
+
+
+def unquoted(raw: str) -> str:
+    """A frontmatter value without its quotes, as check-frontmatter.py reads one."""
+    raw = raw.strip()
+    if len(raw) >= 2 and raw[0] == raw[-1] == "'":
+        return raw[1:-1].replace("''", "'")
+    if len(raw) >= 2 and raw[0] == raw[-1] == '"':
+        return raw[1:-1].replace('\\"', '"')
+    return raw
+
+
+def leading_emoji(title: str) -> str:
+    """The emoji a title opens with, such as `📘` in `📘 PROJECT README`; '' when it opens with a word.
+
+    An emoji is a symbol, with whatever joins, modifies or presents it: a
+    variation selector, a skin tone, a zero-width joiner.
+    """
+    words = title.split()
+    first = words[0] if words else ""
+    if first and unicodedata.category(first[0]) == "So" and all(
+            unicodedata.category(char) in ("So", "Sk", "Mn", "Me", "Cf") for char in first):
+        return first
+    return ""
+
+
+def project_readme(seed: str | None, *, name: str, description: str) -> str:
+    """The README a generated repository starts with, in place of the one its template keeps.
+
+    From `seed`, the template's docs/templates/Project-README.md, when it
+    ships one: the frontmatter's title and the first H1 become the seed
+    title's emoji and `name` in capitals, the type `index`, and the
+    frontmatter's description and the first line wholly in bold after the
+    H1, inside the masthead, become `description`. With no description, the
+    bold line stays as written and the frontmatter takes its words.
+    Everything else is the seed's, byte for byte. With no seed, the
+    frontmatter, the name as an H1 and the description, or the placeholder
+    a seed would carry.
+
+    Pure, and at module level like `rewrite()`, so it is tested directly.
+    """
+    about = " ".join(description.split())
+    heading = name.upper()
+    if seed is None:
+        line = about or README_LINE
+        return (f"<!--\ntitle: {frontmatter_value(heading)}\ndescription: {frontmatter_value(line)}\n"
+                f"type: index\n-->\n\n# {heading}\n\n{line}\n")
+
+    text = seed.replace("\r\n", "\n").replace("\r", "\n")
+    block = FRONTMATTER.match(text)
+    head = block.group("body").split("\n") if block else []
+    lines = (text[block.end():] if block else "\n\n" + text).split("\n")
+
+    fields: dict[str, str] = {}
+    for line in head:
+        if (field := FIELD.match(line)) and field.group("key") not in fields:
+            fields[field.group("key")] = unquoted(field.group("value") or "")
+    emoji = leading_emoji(fields.get("title", ""))
+    title = f"{emoji} {heading}" if emoji else heading
+
+    # The masthead: the first H1 outside a code fence, then the first line
+    # wholly in bold before the masthead closes. A bold line further down,
+    # such as a closing line in the footer, is the seed's and stays.
+    h1 = bold = None
+    fenced = False
+    for number, line in enumerate(lines):
+        stripped = line.strip()
+        if FENCE.match(stripped):
+            fenced = not fenced
+        elif fenced:
+            continue
+        elif h1 is None:
+            if HEADING_1.match(line):
+                h1 = number
+        elif stripped in ("</div>", "---"):
+            break
+        elif BOLD_LINE.match(stripped):
+            bold = number
+            break
+
+    def indent(line: str) -> str:
+        return line[:len(line) - len(line.lstrip())]
+
+    placeholder = README_LINE
+    if bold is not None:
+        placeholder = BOLD_LINE.match(lines[bold].strip()).group("text")
+        if about:
+            lines[bold] = f"{indent(lines[bold])}**{about}**"
+    if h1 is not None:
+        lines[h1] = f"{indent(lines[h1])}# {title}"
+
+    # Each of the three fields in place, once; any other field as the seed
+    # wrote it; and one the seed left out, after the rest.
+    values = {"title": frontmatter_value(title), "description": frontmatter_value(about or placeholder),
+              "type": "index"}
+    written: list[str] = []
+    done: set[str] = set()
+    for line in head:
+        field = FIELD.match(line)
+        key = field.group("key") if field else None
+        if key not in values:
+            written.append(line)
+        elif key not in done:
+            written.append(f"{key}: {values[key]}")
+            done.add(key)
+    written += [f"{key}: {value}" for key, value in values.items() if key not in done]
+    return "<!--\n" + "\n".join(written) + "\n-->" + "\n".join(lines)
+
+
+def read_seed(root: pathlib.Path) -> str | None:
+    """The README seed the tree holds, or None: never a file outside the repository, even through a link."""
+    path = root / README_SEED
+    try:
+        if not path.resolve().is_relative_to(root.resolve()) or not path.is_file():
+            return None
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def write_readme(root: pathlib.Path, *, name: str, description: str) -> bool:
+    """Write the generated repository's own README.md; see the header. Returns whether a seed made it.
+
+    For a repository whose template kept its own README for itself, once
+    that README is deleted and the identity rewritten: the seed read here
+    already names the owner, and nothing written here is rewritten again.
+    """
+    seed = read_seed(root)
+    (root / README).write_bytes(project_readme(seed, name=name, description=description).encode("utf-8"))
+    return seed is not None
+
+
 def main() -> int:
     token = os.environ["GH_TOKEN"]
     repo = os.environ["REPO"]                       # owner/name
@@ -561,7 +742,10 @@ def main() -> int:
         removed, left = remove_template_only(root, sync)
     except sync.SyncError as exc:
         raise SystemExit(f"::error title=Initialisation::{exc}") from None
-    deleted = [path for path in removed if path != sentinel.as_posix()]
+    # A README the template keeps for itself is replaced below, not lost,
+    # so it is named as written rather than deleted.
+    replaced = README in removed
+    deleted = [path for path in removed if path not in (sentinel.as_posix(), README)]
     if deleted:
         print(f"Deleted {len(deleted)} file(s) only the template needs: {', '.join(deleted)}.")
     for path in left:
@@ -605,6 +789,20 @@ def main() -> int:
 
     sentinel.unlink(missing_ok=True)
     print(f"Rewrote {len(changed)} file(s); removed {sentinel}.")
+
+    # The template's own README, deleted above, gives way to this
+    # repository's. Written only now, from the seed as the pass above left
+    # it, so the seed's credits name the owner like every file's, while the
+    # description stays exactly as GitHub holds it. The header says why.
+    about, seeded = "", False
+    if replaced:
+        about = description_of(repository) or description_of(event_repository())
+        seeded = write_readme(root, name=name, description=about)
+        print(f"Wrote {README} for this repository in place of the template's own, "
+              + (f"from {README_SEED}" if seeded else f"with no seed, as the template ships no {README_SEED}")
+              + (", with its description on GitHub." if about else
+                 "; it has no description on GitHub, so the line for one waits in brackets.")
+              + f" Its line in {sync.LIST_PATH} stays switched off, so no sync touches it.")
 
     # ⚠️ TEMPLATE SYNC'S BASELINE IS RECORDED HERE OR NOWHERE. The commit
     # GitHub generated is the template's tree byte for byte, and the amend
@@ -670,6 +868,24 @@ def main() -> int:
         "Each keeps its line there, switched off. Take the # away from one\n"
         "and run 🔄 Template Sync to have it back.\n"
     ) if deleted else ""
+    # And the README that took the place of the template's own, and from what.
+    written = (
+        "\n"
+        "It wrote this repository's own README in place of the template's,\n"
+        "which .github/template-sync keeps for the template alone:\n"
+        "\n"
+        + (f"- {README}, from {README_SEED}\n" if seeded else
+           f"- {README}, a title and one line, as the template ships no\n"
+           f"  {README_SEED} to write it from\n")
+        + "\n"
+        + ("It is titled with this repository's name, and says what the project\n"
+           "does in the words of its description on GitHub. It is yours from\n"
+           "here: its line stays switched off, so no sync touches it.\n" if about else
+           "It is titled with this repository's name. This repository has no\n"
+           "description on GitHub, so the line saying what it does waits in\n"
+           "brackets. It is yours from here: its line stays switched off, so no\n"
+           "sync touches it.\n")
+    ) if replaced else ""
     # And what is still here, file by file, since only its owner can delete it.
     stays = (
         "\n"
@@ -711,7 +927,7 @@ def main() -> int:
         "template's account were deliberately left alone - the shared\n"
         "standards the workflow stubs call among them - because each belongs\n"
         "to that account, not this one.\n"
-        + gone + stays + public +
+        + gone + written + stays + public +
         "\n"
         "Already wired: continuous integration, secret scanning, static\n"
         "analysis, workflow linting, governance automation, and pull request\n"
@@ -771,6 +987,9 @@ def main() -> int:
         f"| Commit identity | `{email}` |\n"
         f"| Files rewritten | {len(changed)} |\n"
         f"| Deleted, only the template needs them | {len(deleted)} |\n"
+        + ("| README written in place of the template's | "
+           + (f"From `{README_SEED}`" if seeded else "A title and one line: the template ships no seed")
+           + " |\n" if replaced else "")
         + (f"| Left for you to delete, workflow files only the template needs | {len(left)} |\n" if left else "")
         + (f"| Deleted, issue forms a public repository would publish reports through | {len(exposed)} |\n"
            if exposed else "") +
@@ -779,6 +998,13 @@ def main() -> int:
         "\n"
         + ("**Deleted:** " + ", ".join(f"`{path}`" for path in deleted) + ". Each keeps its line in "
            "`.github/template-sync`, switched off.\n\n" if deleted else "")
+        + (f"**Written:** `{README}`, "
+           + (f"from `{README_SEED}`" if seeded else
+              f"a title and one line, as the template ships no `{README_SEED}`")
+           + ", in place of the template's own, which `.github/template-sync` keeps for the template alone. "
+           + ("" if about else "This repository has no description on GitHub, so the line saying what it does "
+              "waits in brackets. ")
+           + "Its line stays switched off, so no sync touches it.\n\n" if replaced else "")
         + ("**Left for you to delete:** " + ", ".join(f"`{path}`" for path in left) + ". GitHub lets no "
            "workflow token change a workflow file, so initialisation could not. Each keeps its line in "
            "`.github/template-sync`, switched off, so no sync brings it back.\n\n" if left else "")

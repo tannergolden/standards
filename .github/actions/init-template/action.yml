@@ -27,6 +27,13 @@
 # run already reads says whether it is public, or the event payload when
 # the API cannot be read; when neither does, the form stays with a warning.
 #
+# A TEMPLATE THAT KEEPS ITS README FOR ITSELF LEAVES THE OWNER ONE. When the
+# list names `/README.md` under that heading, the README deleted with the
+# rest gives way to the new repository's own, written from the seed the
+# template ships, `docs/templates/Project-README.md`, with the repository's
+# name and its description on GitHub; with no seed, those two alone. Its
+# line stays switched off, so no sync touches it.
+#
 # ⚠️ IT DOES NOT REWRITE A REPOSITORY ADDRESS. `<owner>/standards` is the
 # repository every consumer calls, and the template itself, the agent
 # instruction publisher and the account's `.github` are the same kind

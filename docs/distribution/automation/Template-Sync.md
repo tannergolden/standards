@@ -112,6 +112,11 @@ How the file is read:
   switched off: take the `#` away and the next sync adds it. A workflow file is the one exception:
   GitHub lets the workflow token change nothing under `.github/workflows/`, so initialisation leaves
   it in place, names it, and you delete it. No sync touches it while its line is off.
+- **A README the template keeps for itself gives way to yours.** A template whose README describes
+  the template names `/README.md` under that heading. Initialisation deletes it and writes your
+  repository's own in its place, from the seed in `docs/templates/Project-README.md`, titled with
+  your repository's name and described by its description on GitHub. Its line stays switched off and
+  it has no baseline here, so no sync offers the template's README back or reads yours as a conflict.
 - **On a public repository the vulnerability issue form goes too.** Every issue on a public
   repository is public, so initialisation deletes `.github/ISSUE_TEMPLATE/Vulnerability-Report.yaml`
   there. Unlike a file the template keeps for itself, its line stays on and it keeps a baseline, so
@@ -365,6 +370,7 @@ The engine is tested here, on real git repositories, with no network:
 | `tests/template-sync-workflow.py`   | The workflow, the action, the token policy, the issue, and init's first lock               |
 | `tests/init-template-removal.py`    | What init deletes, the workflows it leaves alone, and every sync after it                  |
 | `tests/init-template-visibility.py` | The vulnerability issue form init deletes from a public repository, and the syncs after it |
+| `tests/init-template-readme.py`     | The README init writes in place of the template's own, and the syncs after it              |
 
 The random histories carry an **oracle that does not ask the engine**: every line is a unique token,
 so "did the template's change arrive" is a set question. Each known-bad design - one baseline per
@@ -469,6 +475,9 @@ dispatch of **🔄 Template Sync** syncs it from the template it came from, as a
   set. A stub any repository might adopt -
   🏷️ Cut Release, which a kit consumed by tag uses too - belongs with the owner's files instead,
   where it arrives and stays.
+- **Name `/README.md` under that heading when your README describes the template**, and ship the
+  seed `docs/templates/Project-README.md`. Initialisation writes each generated repository's README
+  from it, with that repository's name and description; without the seed, it writes those two alone.
 - **Release with 🏷️ Cut Release.** Generated repositories follow the moving major, so a merge to the
   default branch reaches nobody until a release moves it.
 

@@ -470,7 +470,7 @@ Run the new version over this repository, and report what it finds before the en
 ```text
 <context>
 The change: {{CHANGE}}.
-.github/scripts/init-template.py runs once in each repository generated from a template and then removes its sentinel, so a change reaches only the repositories generated after the next release. Its header says what it rewrites, what it deletes and what it never touches: nothing under .github/workflows/, since the workflow token cannot push there, and no address of a shared repository such as tannergolden/standards. The init-template-*.py tests, template-identity-rewrite.py and template-sync-workflow.py hold it.
+.github/scripts/init-template.py runs once in each repository generated from a template and then removes its sentinel, so a change reaches only the repositories generated after the next release. Its header says what it rewrites, what it deletes, the README it writes in place of a template's own, and what it never touches: nothing under .github/workflows/, since the workflow token cannot push there, and no address of a shared repository such as tannergolden/standards. The init-template-*.py tests, template-identity-rewrite.py and template-sync-workflow.py hold it.
 </context>
 
 <task>

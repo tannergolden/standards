@@ -550,9 +550,11 @@ class SyncWorld:
         if not init:
             return
         # init's own steps, in init's order: what only the template needs goes
-        # first - a workflow file aside - the folder logs are redrawn last, the
-        # one beside the workflows aside.
-        self.init.remove_template_only(self.repo, self.sync)
+        # first - a workflow file aside - a README the template kept for
+        # itself gives way to the repository's once the identity is
+        # rewritten, and the folder logs are redrawn last, the one beside the
+        # workflows aside.
+        removed, _ = self.init.remove_template_only(self.repo, self.sync)
         for path in sorted(self.repo.rglob("*")):
             if not path.is_file() or ".git" in path.relative_to(self.repo).parts:
                 continue
@@ -564,6 +566,8 @@ class SyncWorld:
             )
             if new != data:
                 path.write_bytes(new)
+        if self.init.README in removed:
+            self.init.write_readme(self.repo, name=self.REPOSITORY.split("/", 1)[1], description="")
         (self.repo / self.sync.SENTINEL).unlink(missing_ok=True)
         if lock:
             made = self.sync.generation_lock(

@@ -65,6 +65,7 @@ _Every script, every shell block._
 | [`generators-are-gated.py`](generators-are-gated.py)                               | The generated documents must be checked by something that runs.                               |
 | [`harness.py`](harness.py)                                                         | Tests for the test harness itself.                                                            |
 | [`init-template-concurrency.py`](init-template-concurrency.py)                     | A workflow that force-pushes a rewritten tree must not race itself.                           |
+| [`init-template-readme.py`](init-template-readme.py)                               | A generated repository's README describes the new project, not the template it came from.     |
 | [`init-template-removal.py`](init-template-removal.py)                             | What only the template needs never reaches a generated repository, bar a workflow.            |
 | [`init-template-sentinel.py`](init-template-sentinel.py)                           | Initialisation looks for its sentinel before it fetches any history.                          |
 | [`init-template-shape.py`](init-template-shape.py)                                 | The initial commit describes the template a repository came from, read from its tree.         |

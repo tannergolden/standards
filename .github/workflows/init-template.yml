@@ -27,6 +27,15 @@
 # first 🔄 Template Sync after this reads its absence as a deletion and
 # switches its line off rather than bringing it back.
 #
+# A TEMPLATE THAT KEEPS ITS README FOR ITSELF LEAVES THE OWNER ONE. A
+# template's README describes the template, so one that names `/README.md`
+# under that heading has it deleted with the rest, and this writes the new
+# repository's own in its place from the seed the template ships,
+# `docs/templates/Project-README.md`: titled with the repository's name and
+# described by its description on GitHub, or, with no seed, those two
+# alone. Its line stays switched off, so no sync touches it. A template that
+# leaves README.md to its owners hands its own over, rewritten.
+#
 # ⚠️ NOTHING UNDER .github/workflows/ CHANGES HERE. The push authenticates
 # with the GITHUB_TOKEN, and GitHub refuses it any change in that folder,
 # the README there included; no `permissions:` key grants that right. So a
