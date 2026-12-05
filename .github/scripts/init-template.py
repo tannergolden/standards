@@ -980,6 +980,12 @@ def main() -> int:
         return 1
 
     print(f"Initialised: {mode}.")
+    # The licence by its own first line, such as "MIT License": the summary
+    # names what this repository was given rather than assuming the golden
+    # path's, since a template built on it may ship another.
+    licence_file = root / "LICENSE"
+    licence = next((line.strip() for line in licence_file.read_text(encoding="utf-8", errors="replace").splitlines()
+                    if line.strip()), "licence in `LICENSE`") if licence_file.is_file() else ""
     summary(
         "### 🎉 Template Init\n\n"
         "| Field | Value |\n| :--- | :--- |\n"
@@ -1017,9 +1023,16 @@ def main() -> int:
            "this repository is public.\n\n" if unsure else "") +
         "The sentinel has been removed, so this workflow is now inert and will not run again.\n"
         "\n"
-        "> **Next:** give CI this project's own lint, test and build commands, as "
-        "[🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md) "
-        "says. Until then CI checks only what the template shipped.\n"
+        "> **Next:** the steps only a person can do, in "
+        "[🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/v1/docs/introduction/What-You-Do-By-Hand.md): "
+        "the `ADMIN_TOKEN` secret and a run of 🎯 Apply Standards, which set this repository's settings and "
+        "rulesets, then CI's own lint, test and build commands. Until then CI checks only what the template "
+        "shipped.\n"
+        ">\n"
+        + (f"> **Licence:** `LICENSE` is the {licence} in the owner's name. If that is not your choice, replace "
+           "it now: it is seeded once, so no sync brings it back.\n" if licence else
+           "> **Licence:** this repository has no `LICENSE`, so nobody else may use its code. Add one if "
+           "others should.\n")
     )
     return 0
 

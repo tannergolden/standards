@@ -69,3 +69,12 @@ class TestTheRunWaitsOnTheAnswer:
             if uses.startswith("actions/checkout") or "/actions/init-template@" in uses:
                 assert steps.index(step) > look_at, step.get("name")
                 assert step.get("if") == "${{ steps.sentinel.outputs.present == 'true' }}", step.get("name")
+
+
+class TestAForkIsNotInitialisedByAPush:
+    """A fork of a template still holds the sentinel, and is not a template."""
+
+    def test_the_job_skips_a_fork_unless_someone_dispatches_it(self):
+        condition = " ".join(load_yaml(WORKFLOW)["jobs"]["init"]["if"].split())
+        assert "!github.event.repository.fork" in condition, condition
+        assert "github.event_name == 'workflow_dispatch' ||" in condition, condition

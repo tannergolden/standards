@@ -227,6 +227,19 @@ class TestFromTheSeed:
         assert (f"Wrote README.md for this repository in place of the template's own, from {SEED_PATH}, with its "
                 "description on GitHub.") in capsys.readouterr().out
 
+    def test_the_summary_names_the_hand_steps_and_the_licence(self, world, monkeypatch, tmp_path):
+        """The README seed says nothing of them, so the summary is where a new owner first reads them."""
+        world.generate(init=False)
+        _, summary = initialise(world, monkeypatch, tmp_path, description="A widget's API")
+        assert "What-You-Do-By-Hand.md" in summary and "`ADMIN_TOKEN`" in summary
+        assert "`LICENSE` is the MIT License in the owner's name" in summary
+
+    def test_without_a_licence_the_summary_says_so(self, world, monkeypatch, tmp_path):
+        world.generate(init=False)
+        (world.repo / "LICENSE").unlink()
+        _, summary = initialise(world, monkeypatch, tmp_path, description="A widget's API")
+        assert "this repository has no `LICENSE`" in summary
+
     def test_without_a_description_they_say_the_line_waits(self, world, monkeypatch, tmp_path):
         world.generate(init=False)
         message, summary = initialise(world, monkeypatch, tmp_path, description=None)

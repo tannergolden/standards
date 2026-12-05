@@ -114,6 +114,12 @@ permissions: {}
 jobs:
   init:
     name: '🎉 Claim This Repository'
+    # ⚠️ NEVER IN A FORK BY ITSELF. A contributor's fork of a template is not
+    # a template and still holds the sentinel, so a push to its default
+    # branch, such as GitHub's Sync fork button, would rewrite the fork for
+    # its owner and leave it diverged from upstream. Someone who forked on
+    # purpose to start a project runs it from the Actions tab.
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.repository.fork }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

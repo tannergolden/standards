@@ -29,11 +29,12 @@ This is that list, in the order you meet it. If a step is not here, you should n
 
 ## 1️⃣ At Generation
 
-| Step                      | Why it is yours                                                                                                                                                                                                 |
-| :------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Choose the visibility** | The toggle is on the generate form and defaults to public. It cannot be changed later without consequences - **7️⃣ When It Goes Public** lists them.                                                             |
-| **Choose the name**       | It becomes the licence holder line, the documentation footers, and the initial commit subject.                                                                                                                  |
-| **Write the description** | It becomes the About line on GitHub and the line a drawn header letters under the title. Keep it to [about 150 characters](../technical/interface/Document-Styling-&-Formatting.md#the-repository-description). |
+| Step                      | Why it is yours                                                                                                                                                                                                                                                |
+| :------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Choose the visibility** | The toggle is on the generate form and defaults to public. It cannot be changed later without consequences - **7️⃣ When It Goes Public** lists them.                                                                                                            |
+| **Choose the name**       | It becomes the README title, the contact links and the initial commit subject.                                                                                                                                                                                 |
+| **Check the licence**     | Initialisation writes `LICENSE` as MIT in your name, whatever the repository. If you want another licence, or none, replace the file now: [choosealicense.com](https://choosealicense.com/) compares them. It is seeded once, so no sync undoes a replacement. |
+| **Write the description** | It becomes the About line on GitHub and the line a drawn header letters under the title. Keep it to [about 150 characters](../technical/interface/Document-Styling-&-Formatting.md#the-repository-description).                                                |
 
 > [!WARNING]
 > **Visibility is the one irreversible-feeling choice.** A repository made public later publishes every commit and every past Actions log with it. Check the toggle before you click.
