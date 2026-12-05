@@ -287,6 +287,10 @@ jobs:
           languages: ${{ matrix.language }}
           queries: ${{ inputs.queries }}
           build-mode: ${{ matrix.build-mode }}
+          # A calling repository's own CodeQL configuration, when it keeps
+          # one at this path: `paths-ignore` exists only there, and is how a
+          # committed bundle, vendored code or fixtures stay out of analysis.
+          config-file: ${{ hashFiles('.github/codeql/codeql-config.yml') != '' && './.github/codeql/codeql-config.yml' || '' }}
 
       # Nothing to build where the language is read from source alone.
       - name: '🏗️ Autobuild'
