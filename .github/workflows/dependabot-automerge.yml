@@ -12,6 +12,10 @@
 # pull requests get a notice and are otherwise left alone, and a major in any
 # of a pull request's commits counts, not only one in its head commit.
 #
+# SO IS ANY PULL REQUEST A PERSON HAS PUSHED TO. Only a run Dependabot itself
+# started, on commits that are all Dependabot's and signed, approves anything:
+# what a person adds to a Dependabot branch is theirs to have reviewed.
+#
 # Approving and enabling auto-merge are both best-effort. Either can fail on
 # repository settings a maintainer has not turned on, and failing the job
 # would redden every Dependabot pull request in an unconfigured repository
@@ -72,10 +76,13 @@ jobs:
     permissions:
       pull-requests: write # approve the pull request
       contents: write # allow the squash merge once required checks pass
-    # Keyed to the pull request AUTHOR rather than the actor, so a
-    # maintainer pushing to a Dependabot branch does not turn their own
-    # commit into an auto-approved one.
-    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == (inputs.base-branch || github.event.repository.default_branch) }}
+    # ⚠️ KEYED TO THE AUTHOR AND THE ACTOR BOTH. The author alone stays
+    # Dependabot after anyone with write access pushes to its branch, and
+    # that push fires `synchronize` like Dependabot's own: this job would
+    # approve and queue a person's commit as if Dependabot had made it. The
+    # actor is whoever pushed, so a person's push, reopen or edit runs
+    # nothing here, and a re-run keeps the actor of the run it repeats.
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' && github.base_ref == (inputs.base-branch || github.event.repository.default_branch) }}
     steps:
       - name: '🛡️ Harden Runner'
         uses: tannergolden/standards/.github/actions/harden@v1
@@ -97,6 +104,13 @@ jobs:
       # with it. So every commit's message is read here, every block in each,
       # and a failure to list them fails the job rather than approving what it
       # could not read. The steps below go ahead only on an explicit `false`.
+      #
+      # ⚠️ SO DOES A COMMIT THAT IS NOT DEPENDABOT'S. The metadata action
+      # checks the first commit's author and signature and only warns, and a
+      # re-run approves whatever head the pull request has by then. Every
+      # commit must be Dependabot's, by its GitHub account, and carry a
+      # signature GitHub verified; one that is not leaves `found` unset, so
+      # nothing below runs and the pull request waits for a person.
       - name: '🔎 Check Every Commit for a Major Update'
         id: major
         env:
@@ -106,6 +120,17 @@ jobs:
           UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
         run: |
           set -euo pipefail
+          others="$(gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/commits" \
+            --jq '.[] | select(.author.login != "dependabot[bot]" or .commit.verification.verified != true) | .sha')"
+          if [ -n "$others" ]; then
+            echo "::notice title=Not Dependabot's alone::A commit in this pull request is not a verified Dependabot commit, so it is not auto-approved or auto-merged: ${others//$'\n'/, }."
+            {
+              echo "### 🖐️ Not Dependabot's alone"
+              echo ""
+              echo "A commit in this pull request was not made and signed by Dependabot, so it was left for a person to review and merge."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           messages="$(gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/commits" --jq '.[].commit.message')"
           if [ "$UPDATE_TYPE" = 'version-update:semver-major' ] ||
             grep -q 'update-type: version-update:semver-major' <<< "$messages"; then

@@ -22,8 +22,8 @@
 # update traffic to keep moving and the shortest path from a stale revision to
 # somebody else's pipeline.
 #
-# The author check lives in the called workflow, keyed to the pull request
-# author rather than the actor, so nothing here needs to repeat it.
+# The author and actor checks live in the called workflow, so nothing here
+# needs to repeat them.
 #
 # ---
 
