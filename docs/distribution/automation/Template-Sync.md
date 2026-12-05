@@ -448,9 +448,12 @@ dispatch of **🔄 Template Sync** syncs it from the template it came from, as a
   that is switched on or names anything but one file. It changes nothing under
   `.github/workflows/`, because GitHub refuses the workflow token any push that does: a workflow
   listed there stays, named for each owner to delete, no identity in that folder is rewritten, and
-  its log is never redrawn. Keep such a workflow inert outside the template with a guard that
-  names it, such as `github.event.repository.is_template && github.event.repository.name == 'path'`,
-  since `is_template` is true in a derived template too. A stub any repository might adopt -
+  its log is never redrawn. Keep such a workflow inert outside the template with a guard on a
+  repository variable only the template sets, such as
+  `github.event.repository.is_template && vars.TEMPLATE_SOURCE == 'true'`: `is_template` is true in
+  a derived template too, and a guard on the template's name stops matching when it is renamed.
+  The golden path template sets `TEMPLATE_SOURCE` to `true`, and its stubs stay silent where it is
+  set. A stub any repository might adopt -
   🏷️ Cut Release, which a kit consumed by tag uses too - belongs with the owner's files instead,
   where it arrives and stays.
 - **Release with 🏷️ Cut Release.** Generated repositories follow the moving major, so a merge to the

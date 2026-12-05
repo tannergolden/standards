@@ -30,14 +30,22 @@ class TestTheReusableWorkflow:
     def jobs(self):
         return load_yaml(WORKFLOW)["jobs"]
 
-    def test_the_check_runs_in_every_template_and_the_sync_outside_the_golden_path(self):
+    def test_the_check_runs_in_every_template_and_the_sync_on_a_dispatch_in_one(self):
         jobs = self.jobs()
         assert jobs["check"]["if"].replace(" ", "") == "${{github.event.repository.is_template}}"
-        # Outside a template, always; in a template derived from another, on a
-        # dispatch alone; in the golden path template, never.
+        # Outside a template, always; in a template, on a dispatch alone, and
+        # never by its name: whether it follows another is the derivation
+        # step's to say, from GitHub's record.
         assert jobs["sync"]["if"].replace(" ", "") == (
-            "${{!github.event.repository.is_template||(github.event_name=='workflow_dispatch'&&"
-            "github.event.repository.name!='path')}}")
+            "${{!github.event.repository.is_template||github.event_name=='workflow_dispatch'}}")
+        assert "repository.name" not in jobs["sync"]["if"]
+
+    def test_a_template_that_follows_nothing_runs_none_of_the_sync(self):
+        steps = self.jobs()["sync"]["steps"]
+        gated = {s.get("id") or s.get("name"): s.get("if", "") for s in steps}
+        for key in ("resolve", "sync", "📥 Fetch The Template"):
+            assert "steps.derive.outputs.follows == 'true'" in gated[key], key
+        assert "steps.derive.outputs.follows == 'true'" in gated["📌 Keep What Waits In View"]
 
     def test_the_run_and_the_waiting_issue_both_follow_the_derivation(self):
         steps = self.jobs()["sync"]["steps"]
@@ -191,30 +199,53 @@ class TestResolvingTheTemplate:
 class TestReadingTheDerivation:
     """A template follows the one it came from only through its mapping, and nothing else uses one."""
 
-    def run(self, run_shell, tmp_path, is_template, mapping=True):
+    def run(self, run_shell, fake_gh, tmp_path, is_template, mapping=True):
         if mapping:
             (tmp_path / ".github").mkdir(exist_ok=True)
             (tmp_path / ".github/template-derive.json").write_text("{}")
         shell = workflow_step_shell(WORKFLOW, "sync", "derive")
-        return run_shell(shell, cwd=tmp_path, env={"IS_TEMPLATE": is_template})
+        return run_shell(shell, cwd=tmp_path,
+                         env=fake_gh.env(IS_TEMPLATE=is_template, GH_TOKEN="x", REPO="janedoe/widget"))
 
-    def test_a_derived_template_syncs_through_its_mapping(self, run_shell, tmp_path):
-        result = self.run(run_shell, tmp_path, "true")
+    def test_a_derived_template_syncs_through_its_mapping(self, run_shell, fake_gh, tmp_path):
+        result = self.run(run_shell, fake_gh, tmp_path, "true")
         assert result.returncode == 0, result.output
-        assert result.outputs == {"map": f"{tmp_path}/.github/template-derive.json"}
+        assert result.outputs == {"map": f"{tmp_path}/.github/template-derive.json", "follows": "true"}
+        assert fake_gh.calls == []
 
-    def test_a_template_without_one_stops_and_says_what_to_write(self, run_shell, tmp_path):
-        result = self.run(run_shell, tmp_path, "true", mapping=False)
+    def test_a_template_made_from_another_without_one_stops_and_says_what_to_write(
+            self, run_shell, fake_gh, tmp_path):
+        fake_gh.route("repos/janedoe/widget", '{"template_repository": {"full_name": "tannergolden/path"}}')
+        result = self.run(run_shell, fake_gh, tmp_path, "true", mapping=False)
         assert result.returncode == 1
+        assert "generated from tannergolden/path" in result.output
         assert ".github/template-derive.json" in result.output
         assert "template-sync.py lock --map" in result.output
 
-    def test_outside_a_template_the_file_means_nothing(self, run_shell, tmp_path):
+    def test_a_template_made_from_none_follows_nothing_and_succeeds(self, run_shell, fake_gh, tmp_path):
+        # The golden path template is one: whatever it is called, a dispatch
+        # there has nothing to sync and nothing to fail.
+        fake_gh.route("repos/janedoe/widget", '{"template_repository": null}')
+        result = self.run(run_shell, fake_gh, tmp_path, "true", mapping=False)
+        assert result.returncode == 0, result.output
+        assert result.outputs == {"map": "", "follows": "false"}
+        assert "follows none" in result.output
+
+    def test_a_record_that_cannot_be_read_stops_the_run(self, run_shell, fake_gh, tmp_path):
+        # A lost answer is never taken for "no origin", which would skip a
+        # derived template's sync without a word.
+        fake_gh.route("repos/janedoe/widget", "HTTP 502", code=1)
+        result = self.run(run_shell, fake_gh, tmp_path, "true", mapping=False)
+        assert result.returncode == 1
+        assert "Could not read" in result.output
+
+    def test_outside_a_template_the_file_means_nothing(self, run_shell, fake_gh, tmp_path):
         # A repository generated from a derived template may have kept the
         # file; it syncs from that template, unmapped, all the same.
-        result = self.run(run_shell, tmp_path, "false")
+        result = self.run(run_shell, fake_gh, tmp_path, "false")
         assert result.returncode == 0, result.output
-        assert result.outputs == {"map": ""}
+        assert result.outputs == {"map": "", "follows": "true"}
+        assert fake_gh.calls == []
 
 
 class TestHoldingAnEarlierAutoMerge:
