@@ -191,8 +191,13 @@ jobs:
     permissions: {}
     # Bots manage their own branch names. Exempted by pull request AUTHOR as
     # well as event actor, so a maintainer updating a Dependabot branch does
-    # not fail Dependabot's naming.
-    if: ${{ github.event.pull_request.number && !endsWith(github.actor, '[bot]') && !endsWith(github.event.pull_request.user.login, '[bot]') }}
+    # not fail Dependabot's naming. A fork's branch is its owner's to name,
+    # such as the `patch-1` GitHub's web editor makes, and the head of an
+    # open pull request cannot be renamed, so a fork is not checked either.
+    if: >-
+      ${{ github.event.pull_request.number && !endsWith(github.actor, '[bot]')
+      && !endsWith(github.event.pull_request.user.login, '[bot]')
+      && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - name: '🛡️ Harden Runner'
         uses: tannergolden/standards/.github/actions/harden@v1
@@ -216,7 +221,11 @@ jobs:
           # branch punishes the human for their tool's naming, so the
           # names are accepted and kept in a list that says plainly it is
           # compatibility rather than vocabulary.
-          if printf '%s' "$HEAD_REF" | grep -qE "^(${PREFIXES})/.+"; then
+          # A promotion opens its pull request from a long-lived branch,
+          # such as Development into Preview, and those names carry no type.
+          if printf '%s' "$HEAD_REF" | grep -qxE "Experimental|Development|Preview|Release|Archived"; then
+            echo "✅ Promotion from a long-lived branch: $HEAD_REF"
+          elif printf '%s' "$HEAD_REF" | grep -qE "^(${PREFIXES})/.+"; then
             echo "✅ Branch name follows convention: $HEAD_REF"
           elif [ -n "$AGENT_PREFIXES" ] && printf '%s' "$HEAD_REF" | grep -qE "^(${AGENT_PREFIXES})/.+"; then
             echo "✅ Tool-generated branch name accepted: $HEAD_REF"
