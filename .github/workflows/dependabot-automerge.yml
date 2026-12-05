@@ -12,9 +12,9 @@
 # pull requests get a notice and are otherwise left alone, and a major in any
 # of a pull request's commits counts, not only one in its head commit.
 #
-# SO IS ANY PULL REQUEST A PERSON HAS PUSHED TO. Only a run Dependabot itself
-# started, on commits that are all Dependabot's and signed, approves anything:
-# what a person adds to a Dependabot branch is theirs to have reviewed.
+# SO IS ANY PULL REQUEST A PERSON HAS PUSHED TO. Only commits that are all
+# Dependabot's and signed are approved, whoever started the run: what a
+# person adds to a Dependabot branch is theirs to have reviewed.
 #
 # Approving and enabling auto-merge are both best-effort. Either can fail on
 # repository settings a maintainer has not turned on, and failing the job
@@ -77,13 +77,14 @@ jobs:
     permissions:
       pull-requests: write # approve the pull request
       contents: write # allow the squash merge once required checks pass
-    # ⚠️ KEYED TO THE AUTHOR AND THE ACTOR BOTH. The author alone stays
+    # ⚠️ KEYED TO THE AUTHOR, AND THE COMMITS DECIDE. The author alone stays
     # Dependabot after anyone with write access pushes to its branch, and
-    # that push fires `synchronize` like Dependabot's own: this job would
-    # approve and queue a person's commit as if Dependabot had made it. The
-    # actor is whoever pushed, so a person's push, reopen or edit runs
-    # nothing here, and a re-run keeps the actor of the run it repeats.
-    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' && github.base_ref == (inputs.base-branch || github.event.repository.default_branch) }}
+    # that push fires `synchronize` like Dependabot's own. So the commit
+    # check below holds any pull request with a commit that is not a signed
+    # Dependabot commit, whoever started the run: a person's push, a reopen,
+    # an edit or a re-run. Never `github.actor`, which is Dependabot for a
+    # rebase anyone may ask it for: zizmor calls that check spoofable.
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.base_ref == (inputs.base-branch || github.event.repository.default_branch) }}
     steps:
       - name: '🛡️ Harden Runner'
         uses: tannergolden/standards/.github/actions/harden@v1

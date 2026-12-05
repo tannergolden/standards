@@ -13,8 +13,9 @@ could not read approves nothing.
 Nor does a commit that is not Dependabot's. The job was keyed to the pull
 request's author, which stays Dependabot after a person pushes to its
 branch, so their commit was approved and queued as if Dependabot had made
-it. The job now also needs Dependabot as the actor, and every commit must be
-Dependabot's and signed, or nothing is approved.
+it. Every commit must now be Dependabot's and signed, or nothing is
+approved, whoever started the run: not the actor, which is Dependabot for a
+rebase anyone may ask it for.
 """
 
 from __future__ import annotations
@@ -128,11 +129,13 @@ class TestOnlyDependabotsOwnCommitsGoAhead:
     def test_a_commit_no_account_claims_holds_it(self, run_shell, fake_gh, tmp_path):
         self.held(run_shell, fake_gh, tmp_path, commit(self.PATCH, login=None))
 
-    def test_the_job_runs_only_for_dependabot_s_own_events(self):
-        """The author alone stays Dependabot after a person pushes to its branch."""
+    def test_the_job_keys_on_the_author_and_never_on_the_actor(self):
+        """The author alone stays Dependabot after a person pushes to its branch, so the commits
+        decide, above. The actor is Dependabot for a rebase anyone may ask it for: zizmor fails
+        the lint on an actor check as spoofable."""
         guard = load_yaml(AUTOMERGE)["jobs"][JOB]["if"]
         assert "github.event.pull_request.user.login == 'dependabot[bot]'" in guard
-        assert "github.actor == 'dependabot[bot]'" in guard
+        assert "github.actor" not in guard
 
 
 class TestOnlyAnExplicitFalseGoesAhead:
