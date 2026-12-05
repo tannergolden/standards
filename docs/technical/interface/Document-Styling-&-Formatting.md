@@ -186,7 +186,9 @@ fields, the fields and values allowed, and the keyword limits. Whether a descrip
 to read its document is left to review. `make lint-docs` runs the check here, and `ci.yml` runs it in
 every repository as **🗂️ Check Frontmatter**, inside `🧪 Lint, Test & Build`. Its `frontmatter` input
 decides what a broken document does there: `enforce` fails the job, `warn` (the default while
-repositories adopt this section) reports each problem and passes, and `off` skips the check.
+repositories adopt this section) reports each problem and passes, `synced` fails the job for a
+document Template Sync keeps current in that repository and reports the rest, holding every document
+where there is no `.github/template-sync.lock`, and `off` skips the check.
 
 ---
 

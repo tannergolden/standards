@@ -34,8 +34,22 @@
 # checked like any other document.
 #
 # `--mode enforce`, the default, exits 1 on any problem; `--mode warn`
-# reports each one as a warning and exits 0. Nothing here touches the
-# network or anything outside the working tree.
+# reports each one as a warning and exits 0.
+#
+# `--mode synced` is for a repository generated from a template: the
+# documents Template Sync keeps current here are held as `enforce` holds
+# them, and every other document as `warn` does. The template checks itself
+# with `enforce`, so a synced document arrives meeting the standard, and a
+# problem in one is an edit here that broke it. What the owner wrote adopts
+# the standard at its own pace. "Kept current" is template-sync.py's own
+# reading, imported rather than copied, so the check and every sync agree:
+# a path the lock records that the owner's list switches on. A repository
+# with no lock is the template itself, or one that does not sync, and every
+# document is held, exactly as under `enforce`.
+#
+# Nothing here touches the network or writes outside the working tree, but
+# for the empty scratch repository `synced` matches the list in, which is
+# how template-sync.py asks git what a list's lines mean.
 #
 # Run it from a repository's root:
 #
@@ -44,7 +58,9 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -241,16 +257,76 @@ def problems(path: str, text: str) -> list[tuple[int, str]]:
     return found
 
 
+def template_sync():
+    """template-sync.py, beside this script, loaded the way init-template.py loads it."""
+    path = pathlib.Path(__file__).with_name("template-sync.py")
+    spec = importlib.util.spec_from_file_location("template_sync", path)
+    module = importlib.util.module_from_spec(spec)
+    # Registered BEFORE it runs, as importlib's own recipe does: its
+    # dataclasses resolve their string annotations through sys.modules.
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def kept_current(sync, files: list[str]) -> set[str] | None:
+    """The paths Template Sync keeps current here, or None where nothing here syncs.
+
+    Read as a sync reads them: the lock and the list parsed by template-sync.py
+    itself, the list matched by git, a file the owner deleted kept current only
+    when a line of its own asks for it back, and the template's docs/ or assets/
+    found where a repository that hid them keeps them. A lock without the list
+    keeps nothing current, since a sync then restores the list and syncs nothing
+    else. Raises the sync's own SyncError for a lock it would refuse.
+    """
+    if not os.path.isfile(sync.LOCK_PATH):
+        return None
+    with open(sync.LOCK_PATH, encoding="utf-8") as handle:
+        lock = sync.load_lock(handle.read())
+    try:
+        with open(sync.LIST_PATH, encoding="utf-8", errors="replace") as handle:
+            listed = handle.read()
+    except FileNotFoundError:
+        return set()
+    known = {path: state for path, state in lock.files.items() if path not in sync.NEVER}
+    synced = sync.matched(listed, known)
+    asked = sync.exact_on(listed)
+    synced -= {path for path in synced if known[path].deleted and path not in asked}
+    done = subprocess.run(["git", "ls-files", "-z"], capture_output=True, text=True, check=False)
+    here = [name for name in done.stdout.split("\0") if name] if done.returncode == 0 else files
+    relocation = sync.hidden_folders(here, known)
+    return {relocation.here(path) for path in synced}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Check every Markdown document's hidden frontmatter.")
-    parser.add_argument("--mode", choices=("enforce", "warn"), default="enforce",
-                        help="enforce exits 1 on a problem; warn reports it and exits 0")
+    parser.add_argument("--mode", choices=("enforce", "warn", "synced"), default="enforce",
+                        help="enforce exits 1 on a problem; warn reports it and exits 0; synced enforces "
+                             "what Template Sync keeps current here and warns on the rest")
     mode = parser.parse_args(argv).mode
 
     files = markdown_files()
     skills = {os.path.dirname(f) for f in files if os.path.basename(f) == "SKILL.md"}
     skip = set_aside(files)
-    checked = 0
+
+    # The documents a problem fails the check for: None for every one.
+    held: set[str] | None = None if mode == "enforce" else set()
+    if mode == "synced":
+        sync = template_sync()
+        try:
+            held = kept_current(sync, files)
+        except (sync.SyncError, OSError, UnicodeDecodeError) as exc:
+            # Never read as "nothing syncs here", which would warn on what
+            # the lock exists to enforce: unreadable, it holds everything.
+            print(f"::warning title=Frontmatter::{sync.LOCK_PATH} could not be read ({exc}), so every "
+                  "document is held to the standard, as under enforce.")
+            held = None
+        else:
+            if held is None:
+                print(f"Frontmatter: there is no {sync.LOCK_PATH}, so nothing here syncs from a template "
+                      "and every document is held to the standard, as under enforce.")
+
+    checked: list[str] = []
     offenders: list[tuple[str, int, str]] = []
     for path in files:
         if path in skip or exempt(path, skills):
@@ -262,23 +338,32 @@ def main(argv: list[str] | None = None) -> int:
             continue
         if loader_fence(text):
             continue
-        checked += 1
+        checked.append(path)
         offenders += [(path, line, message) for line, message in problems(path, text)]
 
+    if mode == "synced" and held is not None:
+        kept = sum(path in held for path in checked)
+        print(f"Frontmatter: Template Sync keeps {kept} of {len(checked)} document(s) current here. A problem "
+              "in one of those fails this check; a problem anywhere else is reported and passes.")
+
     if not offenders:
-        print(f"✅ Frontmatter: all {checked} document(s) carry the hidden frontmatter the standard defines.")
+        print(f"✅ Frontmatter: all {len(checked)} document(s) carry the hidden frontmatter the standard defines.")
         return 0
 
-    level = "error" if mode == "enforce" else "warning"
+    failing = sorted({path for path, _, _ in offenders if held is None or path in held})
     for path, line, message in offenders:
+        level = "error" if held is None or path in held else "warning"
         print(f"::{level} file={path},line={line},title=Frontmatter::{message}")
     broken = len({path for path, _, _ in offenders})
-    print(f"\nFrontmatter: {len(offenders)} problem(s) in {broken} of {checked} document(s).")
+    print(f"\nFrontmatter: {len(offenders)} problem(s) in {broken} of {len(checked)} document(s).")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
-            verdict = "Failed" if mode == "enforce" else "Found Problems"
+            verdict = "Failed" if failing else "Found Problems"
             handle.write(f"### 🗂️ Frontmatter Check {verdict}\n\n")
+            if mode == "synced" and held is not None and failing:
+                handle.write("Template Sync keeps these current, so their problems fail the check: "
+                             + ", ".join(f"`{path}`" for path in failing) + ".\n\n")
             handle.write("| File | Line | Problem |\n| :--- | :--- | :--- |\n")
             for path, line, message in offenders:
                 handle.write(f"| `{path}` | {line} | {message} |\n")
@@ -288,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
                 "allows: https://github.com/tannergolden/standards/blob/Development/docs/"
                 "technical/interface/Document-Styling-%26-Formatting.md\n"
             )
-    return 1 if mode == "enforce" else 0
+    return 1 if failing else 0
 
 
 if __name__ == "__main__":

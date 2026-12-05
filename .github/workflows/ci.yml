@@ -179,7 +179,9 @@ on:
         description: >-
           What a document whose hidden frontmatter breaks the documentation
           standard does to this job: enforce fails it, warn reports the
-          problem and passes, off skips the check.
+          problem and passes, synced fails it for a document Template Sync
+          keeps current in this repository and reports the rest, off skips
+          the check.
         required: false
         type: string
         default: 'warn'

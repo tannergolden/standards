@@ -13,6 +13,9 @@
 # script runs from `$GITHUB_ACTION_PATH`, against the calling repository's
 # checkout. `mode: warn` reports each problem without failing, which is how
 # a repository adopts the standard before every document follows it.
+# `mode: synced` is for a repository generated from a template: it fails on
+# a document Template Sync keeps current there and reports the rest, reading
+# the lock and the list with template-sync.py, which ships beside the script.
 #
 # Used as:
 #
@@ -27,7 +30,11 @@ description: 'Verifies every Markdown document opens with the hidden frontmatter
 
 inputs:
   mode:
-    description: 'enforce fails on a document that breaks the standard; warn reports it and passes.'
+    description: >-
+      enforce fails on a document that breaks the standard; warn reports it
+      and passes; synced fails on a document Template Sync keeps current in
+      this repository and reports the rest, and holds every document where
+      there is no .github/template-sync.lock.
     required: false
     default: 'enforce'
 

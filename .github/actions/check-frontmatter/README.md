@@ -24,6 +24,8 @@ _One `uses:` line, one job done._
 
 [`action.yml`](action.yml) is the `check-frontmatter` composite action: verifies every Markdown document opens with the hidden frontmatter the documentation standard defines. Another repository calls it as `tannergolden/standards/.github/actions/check-frontmatter@v1`, and this repository's own self-checks as `./.github/actions/check-frontmatter`. It ships [`.github/scripts/check-frontmatter.py`](../../scripts/check-frontmatter.py), found beside it at `$GITHUB_ACTION_PATH`. Its inputs and outputs are documented in `action.yml` itself.
 
+`mode: synced` fails on a document [Template Sync](../template-sync/README.md) keeps current in the calling repository, meaning a path `.github/template-sync.lock` records that the owner's `.github/template-sync` switches on, and reports every other document without failing. The script reads both with [`template-sync.py`](../../scripts/template-sync.py), which ships beside it, so the check and every sync agree on what each line means. A repository with no lock, such as the template itself, has every document held to the standard, as `enforce` holds them.
+
 ---
 
 ## 📝 File Log

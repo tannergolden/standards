@@ -15,7 +15,7 @@ description: 'Verifies every Markdown document opens with the hidden frontmatter
 
 inputs:
   mode:
-    description: 'enforce fails on a document that breaks the standard; warn reports it and passes.'
+    description: 'enforce fails on a document that breaks the standard; warn reports it and passes; synced fails on a document Template Sync keeps current in this repository and reports the rest, and holds every document where there is no .github/template-sync.lock.'
     required: false
     default: 'enforce'
 

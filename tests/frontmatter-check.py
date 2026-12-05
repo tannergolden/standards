@@ -9,6 +9,13 @@ routes by that block, so `check-frontmatter.py` fails the one that breaks
 it. The rules here and the rules in the specification are the same rules:
 the last class reads the specification's own tables, so neither can change
 without the other.
+
+A repository generated from a template had two choices, and neither fit:
+`enforce` failed it on documents its owner had not yet brought to the
+standard, and `warn` let an edit break a document the template keeps
+current there without failing anything. `synced` fails on the second and
+reports the first, reading the lock and the list with template-sync.py, so
+these build both as a sync writes them.
 """
 
 from __future__ import annotations
@@ -202,6 +209,113 @@ class TestTheGate:
         assert "call notes" not in result.output
 
 
+sync = load_script(".github/scripts/template-sync.py")
+LIST = "# What the template keeps current here.\n/docs/guide.md\n#/docs/off.md\n\n# --- Your rules ---\n"
+BROKEN = "# No frontmatter\n"
+
+
+def lock(*paths: str, deleted: tuple[str, ...] = ()) -> str:
+    """A lock as a sync writes it, recording `paths` and marking `deleted` as the owner's deletions."""
+    files = {path: sync.FileState("a" * 40, "100644", path in deleted) for path in paths}
+    return sync.dump_lock(sync.Lock("tannergolden/path", "v1.0.0", "b" * 40, None, files, {}))
+
+
+class TestTheSyncedMode:
+    """`synced` holds what Template Sync keeps current here to enforce, and warns on the rest.
+
+    The template checks itself with `enforce`, so a document it keeps current
+    arrives meeting the standard: a problem in one is an edit here that broke
+    it. The owner's own documents adopt the standard at their own pace. What
+    counts as kept current is the sync's own reading of the lock and the
+    list, so these build both the way a sync writes them.
+    """
+
+    def test_a_kept_document_fails_and_every_other_is_reported(self, git_repo, run_shell):
+        files = {".github/template-sync.lock": lock("docs/guide.md", "docs/off.md"),
+                 ".github/template-sync": LIST,
+                 "docs/guide.md": BROKEN, "docs/off.md": BROKEN, "README.md": BROKEN}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 1, result.output
+        assert "::error file=docs/guide.md,line=1,title=Frontmatter::no frontmatter" in result.output
+        assert "::warning file=docs/off.md,line=1" in result.output, "switched off in the list"
+        assert "::warning file=README.md,line=1" in result.output, "never in the lock"
+        assert "keeps 1 of 3 document(s) current" in result.output
+        assert "Frontmatter Check Failed" in result.summary
+        assert "so their problems fail the check: `docs/guide.md`." in result.summary
+
+    def test_problems_only_in_the_owners_documents_pass(self, git_repo, run_shell):
+        files = {".github/template-sync.lock": lock("docs/guide.md", "docs/off.md"),
+                 ".github/template-sync": LIST,
+                 "docs/guide.md": doc(*GOOD), "docs/off.md": BROKEN, "README.md": BROKEN}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 0, result.output
+        assert "::error" not in result.output
+        assert "::warning file=README.md,line=1" in result.output
+        assert "Frontmatter Check Found Problems" in result.summary
+
+    def test_without_a_lock_every_document_is_held_as_enforce_holds_it(self, git_repo, run_shell):
+        """The template itself, or a repository that does not sync."""
+        files = {".github/template-sync": LIST, "docs/guide.md": doc(*GOOD), "README.md": BROKEN}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 1, result.output
+        assert "::error file=README.md,line=1" in result.output
+        assert "there is no .github/template-sync.lock" in result.output
+
+    def test_a_lock_without_the_list_keeps_nothing_current(self, git_repo, run_shell):
+        """A sync restores a missing list and syncs nothing else, so nothing here is the template's."""
+        files = {".github/template-sync.lock": lock("docs/guide.md"), "docs/guide.md": BROKEN}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 0, result.output
+        assert "::warning file=docs/guide.md,line=1" in result.output
+
+    def test_a_lock_the_sync_would_refuse_holds_every_document(self, git_repo, run_shell):
+        """Read as "nothing syncs", it would warn on the documents it exists to enforce."""
+        files = {".github/template-sync.lock": "{not json", ".github/template-sync": LIST,
+                 "README.md": BROKEN}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 1, result.output
+        assert "::warning title=Frontmatter::.github/template-sync.lock could not be read" in result.output
+        assert "::error file=README.md,line=1" in result.output
+
+    def test_a_deleted_file_is_kept_current_only_when_its_own_line_asks(self, git_repo, run_shell):
+        """As a sync reads it: a pattern still matching a file the owner deleted is not a request."""
+        files = {".github/template-sync.lock": lock("docs/guide.md", deleted=("docs/guide.md",)),
+                 ".github/template-sync": "/docs/**\n\n# --- Your rules ---\n",
+                 "docs/guide.md": BROKEN}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 0, result.output
+        assert "::warning file=docs/guide.md,line=1" in result.output
+
+        asked = {".github/template-sync": "/docs/**\n\n# --- Your rules ---\n/docs/guide.md\n"}
+        result = run_in(git_repo, asked, run_shell, mode="synced")
+        assert result.returncode == 1, result.output
+        assert "::error file=docs/guide.md,line=1" in result.output
+
+    def test_a_hidden_docs_folder_is_read_where_this_repository_keeps_it(self, git_repo, run_shell):
+        """A vault moves the template's docs/ to .docs/, and the sync keeps it current there."""
+        files = {".github/template-sync.lock": lock("docs/guide.md"), ".github/template-sync": LIST,
+                 ".docs/guide.md": BROKEN}
+        result = run_in(git_repo, files, run_shell, mode="synced")
+        assert result.returncode == 1, result.output
+        assert "::error file=.docs/guide.md,line=1" in result.output
+
+    def test_a_generated_repository_as_init_leaves_it(self, sync_world, run_shell):
+        """Generated and initialised by the template's own steps: the list keeps docs/guide.md
+        current and leaves README.md to its owner, and neither carries frontmatter."""
+        sync_world.generate()
+        result = run_shell(f'exec python3 "{ROOT}/.github/scripts/check-frontmatter.py" --mode synced',
+                           cwd=sync_world.repo)
+        assert result.returncode == 1, result.output
+        assert "::error file=docs/guide.md,line=1" in result.output
+        assert "::warning file=README.md,line=1" in result.output
+
+    def test_enforce_and_warn_ignore_the_lock(self, git_repo, run_shell):
+        files = {".github/template-sync.lock": lock("docs/guide.md"), ".github/template-sync": LIST,
+                 "docs/guide.md": doc(*GOOD), "README.md": BROKEN}
+        assert run_in(git_repo, files, run_shell).returncode == 1
+        assert run_in(git_repo, {}, run_shell, mode="warn").returncode == 0
+
+
 class TestTheWiring:
     def test_ci_runs_the_action_with_the_input(self):
         text = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
@@ -219,6 +333,19 @@ class TestTheWiring:
         action = load_yaml(".github/actions/check-frontmatter/action.yml")
         assert "../../scripts/check-frontmatter.py" in action["runs"]["steps"][0]["run"]
         assert "python3 .github/scripts/check-frontmatter.py" in (ROOT / "Makefile").read_text(encoding="utf-8")
+
+    def test_every_place_that_names_the_modes_names_synced(self):
+        """The script accepts it, so the action, its forwarder and ci.yml's input must offer it."""
+        from conftest import load_yaml, workflow_inputs
+
+        for rel in (".github/actions/check-frontmatter/action.yml", "actions/check-frontmatter/action.yml"):
+            assert "synced" in load_yaml(rel)["inputs"]["mode"]["description"], rel
+        assert "synced" in workflow_inputs(".github/workflows/ci.yml")["frontmatter"]["description"]
+
+    def test_the_script_refuses_a_mode_it_does_not_know(self, git_repo, run_shell):
+        result = run_in(git_repo, {"README.md": doc(*GOOD)}, run_shell, mode="lenient")
+        assert result.returncode == 2, result.output
+        assert "invalid choice" in result.output
 
 
 class TestTheSpecificationAgrees:
