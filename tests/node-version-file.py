@@ -35,3 +35,12 @@ def test_ci_and_the_forwarder_pass_it_on():
     forwarder = load_yaml("actions/setup/action.yml")
     assert "node-version-file" in forwarder["inputs"]
     assert forwarder["runs"]["steps"][0]["with"]["node-version-file"] == "${{ inputs.node-version-file }}"
+
+
+def test_a_package_one_folder_down_gets_the_version_it_asked_for():
+    first = node_steps()[0]
+    condition = " ".join(first["if"].split())
+    assert "hashFiles('*/package.json') != ''" in condition
+    assert "inputs.node-version != '22.x' || inputs.node-version-file != ''" in condition
+    default = load_yaml(SETUP)["inputs"]["node-version"]["default"]
+    assert f"'{default}'" in condition, "the condition names the input's default"

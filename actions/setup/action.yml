@@ -15,7 +15,7 @@ description: 'Makes the toolchains a repository uses available, detected from th
 
 inputs:
   node-version:
-    description: 'Node.js version, used when a package.json is present.'
+    description: 'Node.js version, used when a package.json is at the root, or one folder down when this or `node-version-file` is set.'
     required: false
     default: '22.x'
   node-version-file:

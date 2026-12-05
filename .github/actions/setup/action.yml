@@ -82,7 +82,7 @@ description: 'Makes the toolchains a repository uses available, detected from th
 
 inputs:
   node-version:
-    description: 'Node.js version, used when a package.json is present.'
+    description: 'Node.js version, used when a package.json is at the root, or one folder down when this or `node-version-file` is set.'
     required: false
     default: '22.x'
   node-version-file:
@@ -172,8 +172,13 @@ runs:
         done < <(printf '%s\n' "${CI_ENV:-}")
         exit "$status"
 
+    # A package.json one folder down, such as frontend/, gets Node.js only
+    # when a version was asked for: the runner's own is newer than this
+    # input's default, and a caller that asked for nothing keeps it.
     - name: '🟢 Setup Node.js'
-      if: hashFiles('package.json') != ''
+      if: >-
+        hashFiles('package.json') != '' || (hashFiles('*/package.json') != ''
+        && (inputs.node-version != '22.x' || inputs.node-version-file != ''))
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
       with:
         node-version: ${{ inputs.node-version-file == '' && inputs.node-version || '' }}

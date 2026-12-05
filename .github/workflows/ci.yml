@@ -90,7 +90,7 @@ on:
   workflow_call:
     inputs:
       node-version:
-        description: 'Node.js version, used when the repository has a package.json.'
+        description: 'Node.js version, used when a package.json is at the root, or one folder down when this or `node-version-file` is set.'
         required: false
         type: string
         default: '22.x'
