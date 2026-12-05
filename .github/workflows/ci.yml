@@ -109,8 +109,10 @@ on:
         default: '21'
       setup-command:
         description: >-
-          Command that installs dependencies. Empty falls back to
-          `make setup`, then to the toolchain step's own install.
+          Command that installs dependencies, such as `npm ci`,
+          `pip install -e .[test]` or `bundle install`. Empty falls back to
+          `make setup` where a Makefile has one; otherwise nothing is
+          installed beyond the toolchains themselves.
         required: false
         type: string
         default: ''
