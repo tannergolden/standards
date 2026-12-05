@@ -156,6 +156,27 @@ What the workflows do today decides what a `v2.0.0` involves:
   `actions/` at the next major, and drops it from 🚦 Self Checks and from the release's reference
   check.
 
+### 🧾 What Waits For v2
+
+A change that would break a caller pinned to `@v1` waits here, so it is made once, together, rather
+than forgotten. Each was held back from v1 on purpose:
+
+| Change                                                                                   | Why it waits                                                                                                    |
+| :--------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| Delete the forwarders under `actions/`                                                   | A caller of an old address fails the day they go                                                                |
+| Pin each first-party reference inside a release to that release's commit, not `@v1`      | A release would then run its own actions, but the rewrite changes what every tag holds and how a release is cut |
+| Make `frontmatter: 'synced'` the CI default, in place of `warn`                          | A default that starts failing builds is a behaviour change for every caller that set nothing                    |
+| Drop the token fallbacks, `ADMIN_TOKEN` and `BOT_ACCESS_TOKEN`, for the GitHub App alone | A caller with a token and no App would stop applying settings, syncing workflow files and opening pull requests |
+
+The golden path template's next major holds these, and a repository moves to it by changing `ref:`
+in its 🔄 Template Sync stub:
+
+| Change                                                                                                            | Why it waits                                                                                                     |
+| :---------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| Move each repository's own CI commands out of `checks.yml`, into a file only the owner edits                      | Every generated repository's `ci` job would lose the commands it was given until its owner moved them            |
+| Ship the vulnerability issue form as a seed a private repository copies, not a synced file of the public template | Dropping it from the list deletes it, at the next sync, from every private repository that uses it as its intake |
+| Move the stubs from `@v1` of the standards to `@v2`                                                               | It is the standards' own major, and the template releases its stubs when they move                               |
+
 ---
 
 ## 🔗 See Also
