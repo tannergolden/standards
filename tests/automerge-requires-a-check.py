@@ -16,7 +16,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from conftest import ROOT, workflow_step_shell
 
 AUTOMERGE = ".github/workflows/dependabot-automerge.yml"
@@ -53,6 +52,7 @@ class TestTheDependabotMergeWaitsForARequiredCheck:
 
     def test_branch_protection_that_requires_a_check_queues_it(self, run_shell, fake_gh):
         result = enable(run_shell, fake_gh, "[]", PROTECTED)
+        assert result.returncode == 0
         assert any("pr merge --auto --squash" in call for call in fake_gh.calls)
 
     def test_an_answer_it_cannot_read_holds_the_merge(self, run_shell, fake_gh):
@@ -77,5 +77,5 @@ def test_open_pr_asks_the_same_question(run_shell, fake_gh, answer, merges, tmp_
     fake_gh.route("repos/owner/repo/rules/branches/main", answer[0])
     fake_gh.route("repos/owner/repo/branches/main", answer[1])
     result = run_shell(text[start:end] + "requires_a_check && echo REQUIRED || echo NONE\n",
-                       env=fake_gh.env(GITHUB_REPOSITORY="owner/repo", BASE="main"), shell="bash")
+                       env=fake_gh.env(GITHUB_REPOSITORY="owner/repo", BASE="main"))
     assert ("REQUIRED" if merges else "NONE") in result.stdout

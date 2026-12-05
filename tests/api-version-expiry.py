@@ -45,7 +45,7 @@ def test_every_script_asks_for_the_same_version():
 
 
 def test_the_version_is_moved_before_github_stops_serving_it():
-    assert datetime.date.today() < ENDS - WARNING, (
+    assert datetime.datetime.now(datetime.UTC).date() < ENDS - WARNING, (
         f"GitHub stops serving REST API version {VERSION} on {ENDS:%Y-%m-%d}. Move every script in "
         f"{sorted(pinned().get(VERSION, ()))} to the current version in a minor release, then update "
         "VERSION and ENDS here."

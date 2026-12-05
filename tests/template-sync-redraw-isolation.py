@@ -23,7 +23,6 @@ import subprocess
 import sys
 
 import pytest
-
 from conftest import ROOT, SYNC_ENV, TEMPLATE_LIST, load_yaml, workflow_step_shell
 
 WORKFLOW = ".github/workflows/template-sync.yml"
