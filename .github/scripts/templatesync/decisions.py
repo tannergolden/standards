@@ -330,6 +330,19 @@ def settle(decision: Decision, mapping: Mapping | None) -> Decision:
     return dataclasses.replace(decision, detail=decision.detail + advice)
 
 
+def removes_only(diff: str) -> bool:
+    """Whether some hunk of a unified diff only takes lines away: the template removed or moved them."""
+    hunks, current = [], None
+    for line in diff.splitlines():
+        if line.startswith("@@"):
+            current = []
+            hunks.append(current)
+        elif current is not None:
+            current.append(line)
+    return any(any(ln.startswith("-") for ln in hunk) and not any(ln.startswith("+") for ln in hunk)
+               for hunk in hunks)
+
+
 def kept_yours(path: str, target: Side, write: Side | None, why: str, diff: str) -> Decision:
     """The owner's `# keep mine` settled it: their lines stand, and the template's change is shown, not applied.
 
@@ -464,8 +477,13 @@ def decide(
             # Shown: only what the owner's lines stood over, never what arrived.
             shown = udiff(path, mine, resolved(merged, o, t, line_set=line_set, side="template")[0])
             mine = refilled(mine, ours_rows, target_rows, drawn=drawn)
+            why = "The template's other changes to it arrived."
+            if removes_only(shown):
+                # A section the template moved arrives in its new place while
+                # the owner's copy stays in the old one.
+                why += " It removed or moved some of the lines you kept: check the file for a second copy of them."
             return kept_yours(path, target, Side(mode, mine) if mine != ours.data or mode != ours.mode else None,
-                              "The template's other changes to it arrived.", shown)
+                              why, shown)
     return Decision(path, "conflict", detail=SAME_LINES, diff=udiff(path, b, t))
 
 

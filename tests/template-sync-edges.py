@@ -1123,6 +1123,27 @@ class TestAnOwnerKeepsTheirLines:
         assert "validate --strict" in decision.diff, "the change not applied is shown"
         assert "Merged, your lines kept" in result.report and "validate --strict" in result.report
 
+    def test_a_section_the_template_moved_is_named_as_a_possible_second_copy(self, sync_world):
+        # The owner edits a section the template then moves: their copy stays
+        # where it was, and the template's arrives in its new place.
+        before = "# Guide\n\n## One\n\nfirst\n\n## Two\n\nsecond\n\n## Three\n\nthird\n"
+        sync_world.release("v1.0.1", {"docs/guide.md": before})
+        sync_world.generate()
+        sync_world.owner({"docs/guide.md": before.replace("first\n", "first, and mine\n"),
+                          ".github/template-sync": keeping(sync_world, "docs/guide.md")})
+        sync_world.release("v1.1.0", {"docs/guide.md":
+                                      "# Guide\n\n## Two\n\nsecond\n\n## Three\n\nthird\n\n## One\n\nfirst\n"})
+        result = sync_world.run_sync()
+        decision = next(d for d in result.decisions if d.path == "docs/guide.md")
+        assert decision.outcome == "yours-kept"
+        assert sync_world.text("docs/guide.md").count("## One") == 2
+        assert "check the file for a second copy" in decision.detail
+
+    def test_a_kept_change_that_moves_nothing_says_nothing_of_copies(self, sync_world):
+        self.setup_world(sync_world)
+        decision = next(d for d in sync_world.run_sync().decisions if d.path == ".github/workflows/checks.yml")
+        assert "second copy" not in decision.detail
+
     def test_the_templates_next_change_elsewhere_merges_as_usual(self, sync_world):
         self.setup_world(sync_world)
         sync_world.run_sync()
