@@ -718,14 +718,13 @@ def main() -> int:
         "validation all run from the first push, calling shared workflows\n"
         "pinned to a major tag so fixes arrive without a pull request.\n"
         "\n"
-        "Not wired yet, and deliberately so. checks.yml needs this project's\n"
-        "real lint, test, and build commands. Until it has them it checks only\n"
-        "what the template gave it, or fails where it was given nothing to\n"
-        "check, because a check that checks nothing would report green to\n"
-        "branch protection.\n"
-        "The repository settings and the branch and tag rulesets are written\n"
-        "by dispatching 🎯 Apply Standards with an ADMIN_TOKEN. The README's\n"
-        "first five minutes walks through both.\n"
+        "Not wired yet, and deliberately so: this project's own lint, test\n"
+        "and build commands. Until CI has them it checks only what the\n"
+        "template shipped, and fails where it was given nothing to check,\n"
+        "because a check that checks nothing would report green to branch\n"
+        "protection. The repository settings and the branch and tag rulesets\n"
+        "are written by dispatching 🎯 Apply Standards. What You Do By Hand,\n"
+        "in tannergolden/standards, lists both with every other manual step.\n"
     )
 
     # A fresh generation has exactly one commit, and template generation
@@ -792,8 +791,9 @@ def main() -> int:
            "this repository is public.\n\n" if unsure else "") +
         "The sentinel has been removed, so this workflow is now inert and will not run again.\n"
         "\n"
-        "> **Next:** give `.github/workflows/checks.yml` the lint, test, and build commands for "
-        "your language. Until then CI fails on purpose.\n"
+        "> **Next:** give CI this project's own lint, test and build commands, as "
+        "[🙋 What You Do By Hand](https://github.com/tannergolden/standards/blob/Development/docs/introduction/What-You-Do-By-Hand.md) "
+        "says. Until then CI checks only what the template shipped.\n"
     )
     return 0
 
