@@ -478,8 +478,15 @@ dispatch of **🔄 Template Sync** syncs it from the template it came from, as a
 - **Name `/README.md` under that heading when your README describes the template**, and ship the
   seed `docs/templates/Project-README.md`. Initialisation writes each generated repository's README
   from it, with that repository's name and description; without the seed, it writes those two alone.
-- **Release with 🏷️ Cut Release.** Generated repositories follow the moving major, so a merge to the
-  default branch reaches nobody until a release moves it.
+- **Release with 🏷️ Cut Release, soon after each merge.** Generated repositories follow the moving
+  major, so a merge to the default branch reaches nobody until a release moves it.
+- **Keep the default branch on the line you integrate into, not on a release.** "Use this template"
+  copies the default branch, so a repository generated between a merge and the next release starts
+  a little ahead of it. That is safe: its first sync sees baselines only the newer history holds,
+  says so, and waits until a release passes them, so nothing goes backwards. A default branch on
+  `Release` would close the gap and cost more: GitHub names a generated repository's default branch
+  after the template's, so every new repository would start on `Release`, and the template's own
+  automation, Dependabot's pull requests among it, would propose its changes there.
 
 ---
 
