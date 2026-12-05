@@ -596,7 +596,7 @@ jobs:
           status=0
           typos . --config "$CONFIG" || status=$?
           if [ "$status" -ne 0 ]; then
-            echo "::notice title=A correct word?::Add it under [default.extend-words] in a _typos.toml at the repository root, as WORD = \"WORD\". typos reads that file together with the shared list."
+            echo "::notice title=A correct word?::Add it under [default.extend-words] in a _typos.toml at the repository root, as WORD = \"WORD\", or leave a data folder out under [files] extend-exclude there. typos reads that file together with the shared list."
             exit "$status"
           fi
 
