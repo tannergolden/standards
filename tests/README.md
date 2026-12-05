@@ -91,6 +91,7 @@ _Every script, every shell block._
 | [`prune-deployment-scope.py`](prune-deployment-scope.py)                           | An empty environment name must not widen a destructive prune.                                 |
 | [`prune-run-defaults.py`](prune-run-defaults.py)                                   | Two wrappers around one destructive action must not disagree on safety.                       |
 | [`pypi-tooling-hashes.py`](pypi-tooling-hashes.py)                                 | The PyPI job installs its default tooling by hash, for every Python it may run.               |
+| [`pypi-version-check.py`](pypi-version-check.py)                                   | The PyPI job says when nothing new will reach the index.                                      |
 | [`README.md`](README.md)                                                           | This file.                                                                                    |
 | [`release-assets.py`](release-assets.py)                                           | A release carries the licence its assets were released under.                                 |
 | [`release-callable.py`](release-callable.py)                                       | Cut Release is callable, and a call gets the same guards a dispatch does.                     |

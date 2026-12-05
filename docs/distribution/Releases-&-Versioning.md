@@ -64,6 +64,16 @@ Automated tags are designed to provide maximum context at a glance.
 >
 > **Example**: `v0.1.0-development.2601072132.g7b3f1a`
 
+> [!IMPORTANT]
+> **A Python package that reads its version from git cannot parse this tag on its own.** setuptools-scm, and hatch-vcs, which uses it, stop the build at the first such tag with `Can't parse version from tag`. Tell it where the version is, in `pyproject.toml`:
+>
+> ```toml
+> [tool.setuptools_scm]  # with hatch-vcs: [tool.hatch.version.raw-options]
+> tag_regex = '^v(?P<version>\d+\.\d+\.\d+)(?:-.*)?$'
+> ```
+>
+> The newest setuptools-scm also takes it as `regex` under `[tool.setuptools_scm.tag]`, and warns that `tag_regex` is deprecated.
+
 ---
 
 ## 🗺️ Promotion & Delivery Flow

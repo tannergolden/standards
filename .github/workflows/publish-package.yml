@@ -551,6 +551,10 @@ jobs:
         with:
           name: pypi-tooling.txt
 
+      # ⚠️ A VERSION READ FROM GIT NEEDS A `tag_regex`. setuptools-scm and
+      # hatch-vcs cannot parse a release tag such as
+      # v0.1.0-release.2612051530.g0d65af4, and the checkout above fetches
+      # every tag; Releases & Versioning gives the line for pyproject.toml.
       - name: '🏗️ Build Distributions'
         id: build
         working-directory: ${{ inputs.pypi-directory }}
@@ -592,6 +596,61 @@ jobs:
           # where the failure is a 400 with no useful detail.
           python -m twine check dist/*
           ls -1 dist
+
+      # What the npm and crates jobs already say: a version nobody bumped,
+      # and a version the index already holds. `twine upload --skip-existing`
+      # passes over a file already there, so without this a release cut with
+      # last month's version ended green with nothing uploaded.
+      - name: '🔎 Check The Version'
+        id: check
+        working-directory: ${{ inputs.pypi-directory }}
+        env:
+          EXPECTED: ${{ inputs.version }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          TWINE_REPOSITORY_URL: ${{ inputs.pypi-repository-url }}
+        run: |
+          set -euo pipefail
+          # The name and version as the distributions carry them: a wheel is
+          # `{name}-{version}-...whl` and a source archive `{name}-{version}.tar.gz`.
+          read -r NAME VERSION < <(python - <<'PY'
+          import pathlib
+          files = sorted(pathlib.Path("dist").iterdir())
+          wheel = next((f.name for f in files if f.name.endswith(".whl")), None)
+          if wheel:
+              name, version = wheel.split("-")[:2]
+          else:
+              stem = next(f.name for f in files if f.name.endswith(".tar.gz"))[: -len(".tar.gz")]
+              name, version = stem.rsplit("-", 1)
+          print(name, version)
+          PY
+          )
+          echo "name=${NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Package: ${NAME} ${VERSION}"
+
+          # Warned, not failed, as the npm job does. A release tag carries
+          # more than the version (v0.1.0-release.2612051530.g0d65af4), so
+          # only its X.Y.Z is compared.
+          WANT="${EXPECTED:-${RELEASE_TAG:-}}"
+          WANT="$(printf '%s' "${WANT#v}" | grep -oE '^[0-9]+\.[0-9]+\.[0-9]+' || true)"
+          case "$VERSION" in
+            "$WANT"*) ;;
+            *) [ -z "$WANT" ] || echo "::warning title=Version mismatch::The distributions say ${VERSION} but the release says ${WANT}. Uploading ${VERSION}, which is what the index will record." ;;
+          esac
+
+          # Only PyPI and TestPyPI answer this question in this form; another
+          # index is left to the upload.
+          case "$TWINE_REPOSITORY_URL" in
+            *test.pypi.org*) INDEX='https://test.pypi.org' ;;
+            *upload.pypi.org*) INDEX='https://pypi.org' ;;
+            *) INDEX='' ;;
+          esac
+          if [ -n "$INDEX" ] && curl -sSfL -o /dev/null "${INDEX}/pypi/${NAME}/${VERSION}/json" 2> /dev/null; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Already on PyPI::${NAME} ${VERSION} is already on ${INDEX#https://}. Nothing new will be uploaded; bump the version to publish this release."
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
 
       # Trusted Publishing exchanges this run's OIDC identity for a token
       # that lives for minutes, so a repository would store no PyPI
@@ -670,6 +729,9 @@ jobs:
           METHOD: ${{ steps.upload.outputs.method }}
           DRY_RUN: ${{ inputs.dry-run }}
           TARGET: ${{ inputs.pypi-repository-url }}
+          NAME: ${{ steps.check.outputs.name }}
+          VERSION: ${{ steps.check.outputs.version }}
+          PUBLISHED: ${{ steps.check.outputs.published }}
         run: |
           {
             echo "### 🐍 PyPI"
@@ -680,7 +742,12 @@ jobs:
               echo "| Field | Value |"
               echo "| :--- | :--- |"
               echo "| Endpoint | \`${TARGET}\` |"
+              echo "| Package | ${NAME:-unknown} ${VERSION:-} |"
               echo "| Auth | ${METHOD:-none resolved} |"
+              if [ "$PUBLISHED" = "true" ]; then
+                echo ""
+                echo "**Already on the index.** Nothing new was uploaded: bump the version to publish this release."
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
