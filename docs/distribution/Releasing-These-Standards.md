@@ -69,13 +69,16 @@ Nothing computes the version here: you type it into the dispatch form.
 - [ ] Open **Actions → 🏷️ Cut Release → Run workflow**, leave the branch on `Development`, set
       `version` to `vX.Y.Z`, and leave `move-major` on.
 - [ ] Read the run summary: the version cut, and `v1` now pointing at it.
+- [ ] Only now merge a change to [the golden path template](https://github.com/tannergolden/path)
+      that needs this release, such as a stub passing a new input. A repository is generated from
+      the template's default branch, so one merged before `v1` moves starts with failing checks.
 
 One release runs at a time: a second dispatch waits for the first to finish.
 
 > [!WARNING]
 > **Leave `move-major` on.** With it off, the version is tagged and published but `v1` stays where it
-> was, and the prune still runs. It keeps only the newest release, so it deletes the release and the
-> tag that `v1` stands on.
+> was, and the prune still runs. It keeps only the newest release page, so it deletes the page `v1`
+> stands on. Every tag stays, so `v1` still resolves, but no release page describes it.
 
 ---
 

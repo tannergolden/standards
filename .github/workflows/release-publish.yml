@@ -448,5 +448,5 @@ jobs:
           if [ "$PACKAGE_CONCLUSION" = "failure" ]; then
             echo "::error title=Release publish::Packaging failed. Check that the build produced output and that the release/ directory can be written."
           else
-            echo "::error title=Release publish::The release could not be published. The job needs contents: write, and the tag must not already exist."
+            echo "::error title=Release publish::The release could not be published. The job needs contents: write, and the tag must not already exist. A 403 on the release step means the workflow token could not create the tag at this commit, which GitHub can refuse for a commit behind the default branch: dispatch from the default branch, or publish a draft by hand so the tag exists first."
           fi
