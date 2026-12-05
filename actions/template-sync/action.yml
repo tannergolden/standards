@@ -15,7 +15,7 @@ description: "Syncs a generated repository's scaffold from its template, checks 
 
 inputs:
   mode:
-    description: "`run` syncs this repository, `check` checks a template's list, `track` keeps the waiting-files issue current."
+    description: "`run` syncs this repository, `check` checks a template's list, `track` keeps the waiting-files issue current, `redraw` and `redrawn` run and apply a redraw that `run` left for later."
     required: false
     default: 'run'
   template-dir:
@@ -54,6 +54,34 @@ inputs:
     description: 'A mapping file, for a repository defined as a delta of its template rather than generated from it. Empty for a generated repository.'
     required: false
     default: ''
+  redraw:
+    description: "With `run`: `now` runs the template's redraw command in place; `later` leaves it for `redraw` in a job with no secret, and says what to run in the `redraw` output."
+    required: false
+    default: 'now'
+  command:
+    description: 'With `redraw` and `redrawn`: the command, as the `redraw` output gave it.'
+    required: false
+    default: ''
+  finished:
+    description: 'With `redrawn`: whether the job that ran `redraw` finished.'
+    required: false
+    default: 'true'
+  patch:
+    description: 'With `redrawn`: the edit `redraw` handed on.'
+    required: false
+    default: ''
+  problem:
+    description: 'With `redrawn`: what `redraw` said went wrong.'
+    required: false
+    default: ''
+  clean:
+    description: "With `redrawn`: the sync's own `clean`."
+    required: false
+    default: 'true'
+  report:
+    description: "With `redrawn`: the sync's own `report`."
+    required: false
+    default: ''
 
 outputs:
   changed:
@@ -77,6 +105,15 @@ outputs:
   report:
     description: 'The pull request body: what changed, what waits, and why.'
     value: '${{ steps.forward.outputs.report }}'
+  redraw:
+    description: 'From `run` with `redraw: later`: the command `redraw` runs, as JSON. Empty when none waits.'
+    value: '${{ steps.forward.outputs.redraw }}'
+  patch:
+    description: 'From `redraw`: what the command changed, as a compressed patch for `redrawn`.'
+    value: '${{ steps.forward.outputs.patch }}'
+  problem:
+    description: 'From `redraw`: what went wrong, if anything did.'
+    value: '${{ steps.forward.outputs.problem }}'
 
 runs:
   using: 'composite'
@@ -95,3 +132,10 @@ runs:
         repository: '${{ inputs.repository }}'
         version: '${{ inputs.version }}'
         map: '${{ inputs.map }}'
+        redraw: '${{ inputs.redraw }}'
+        command: '${{ inputs.command }}'
+        finished: '${{ inputs.finished }}'
+        patch: '${{ inputs.patch }}'
+        problem: '${{ inputs.problem }}'
+        clean: '${{ inputs.clean }}'
+        report: '${{ inputs.report }}'
