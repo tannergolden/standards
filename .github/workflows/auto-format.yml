@@ -30,9 +30,9 @@
 # tree and running the formatter execute code this workflow does not
 # control, so that happens in a job with a read-only token and no secret at
 # all, and only the resulting edit is handed on. The job that opens the pull
-# request, with BOT_ACCESS_TOKEN where there is one, runs nothing from the
-# repository: it applies that edit and refuses one that does anything but
-# change the contents of files already tracked.
+# request, with the GitHub App's token or BOT_ACCESS_TOKEN where there is
+# one, runs nothing from the repository: it applies that edit and refuses one
+# that does anything but change the contents of files already tracked.
 #
 # Called, not triggered. A consuming repository adds a stub:
 #
@@ -53,7 +53,10 @@
 #         contents: write # push the fixed topic branch (PR-only flow)
 #         pull-requests: write # open or update the auto-format pull request
 #       uses: tannergolden/standards/.github/workflows/auto-format.yml@v1
+#       with:
+#         app-id: ${{ vars.BOT_APP_ID }}
 #       secrets:
+#         BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
 #         BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
 #
 # ---
@@ -87,12 +90,30 @@ on:
         required: false
         type: boolean
         default: false
+      app-id:
+        description: >-
+          The ID of the GitHub App the delivery job mints its token from, with
+          the BOT_APP_PRIVATE_KEY secret. A stub passes the BOT_APP_ID
+          repository variable. The App needs Contents, Pull requests and
+          Workflows, each Read and write. Empty uses BOT_ACCESS_TOKEN, as
+          before.
+        required: false
+        type: string
+        default: ''
     secrets:
       BOT_ACCESS_TOKEN:
         description: >-
           Optional PAT with repo and workflow scopes. Without it, formatting
           changes to workflow files are reverted rather than pushed, because
-          the default token cannot write them.
+          the default token cannot write them. Not needed when the GitHub
+          App is configured.
+        required: false
+      BOT_APP_PRIVATE_KEY:
+        description: >-
+          The private key of the GitHub App that app-id names. With both set,
+          the delivery job acts with a token minted from the App instead of
+          BOT_ACCESS_TOKEN, and fails, naming the fix, when it cannot be
+          minted.
         required: false
 
 permissions: {}
@@ -101,7 +122,8 @@ jobs:
   # ⚠️ NO SECRET AND NO WRITE IN THIS JOB, EVER. It installs the dependency
   # tree and runs the formatter, and a runner holds every secret its job
   # names: an install script could read BOT_ACCESS_TOKEN, a token for every
-  # repository its owner has, from this job if it were named here.
+  # repository its owner has, or the App's key, from this job if either were
+  # named here.
   format:
     name: '🎨 Prettier Fix'
     runs-on: ubuntu-latest
@@ -272,6 +294,17 @@ jobs:
           egress-policy: audit
           notice: '🖌️ Auto Format: proposes the formatting fix as a pull request.'
 
+      # The App's token when the caller configured one, else BOT_ACCESS_TOKEN,
+      # else nothing, and then the default GITHUB_TOKEN below. A configured
+      # App that cannot mint one fails here.
+      - name: '🔑 Token'
+        id: token
+        uses: tannergolden/standards/.github/actions/app-token@v1
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          token: ${{ secrets.BOT_ACCESS_TOKEN }}
+
       - name: '📂 Checkout Calling Repository'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -305,16 +338,16 @@ jobs:
       - name: '🔐 Resolve Workflow-File Policy'
         id: policy
         env:
-          HAVE_PAT: ${{ secrets.BOT_ACCESS_TOKEN != '' }}
+          HAVE_TOKEN: ${{ steps.token.outputs.token != '' }}
         run: |
           set -euo pipefail
           NOTE=""
-          if [ "$HAVE_PAT" != "true" ]; then
+          if [ "$HAVE_TOKEN" != "true" ]; then
             SKIPPED=$(git status --porcelain -- .github/workflows | awk '{print $2}' | tr '\n' ' ')
             if [ -n "$SKIPPED" ]; then
               git checkout -- .github/workflows/ 2>/dev/null || true
               NOTE="> [!WARNING]
-          > Workflow-file formatting was skipped because no \`BOT_ACCESS_TOKEN\` secret is configured (\`GITHUB_TOKEN\` cannot push workflow files). Skipped: \`$SKIPPED\`. Run Prettier on these files locally, or add a PAT with \`repo\` and \`workflow\` scopes as \`BOT_ACCESS_TOKEN\`."
+          > Workflow-file formatting was skipped because neither the GitHub App nor a \`BOT_ACCESS_TOKEN\` secret is configured (\`GITHUB_TOKEN\` cannot push workflow files). Skipped: \`$SKIPPED\`. Run Prettier on these files locally, configure the GitHub App with Workflows write, or add a PAT with \`repo\` and \`workflow\` scopes as \`BOT_ACCESS_TOKEN\`."
             fi
           fi
           {
@@ -329,7 +362,7 @@ jobs:
       - name: '🚀 Propose Fixes as Pull Request'
         uses: tannergolden/standards/.github/actions/open-pr@v1
         with:
-          token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
           branch: 'style/auto-format'
           base: ${{ inputs.base }}
           automerge: ${{ inputs.automerge }}
@@ -351,8 +384,9 @@ jobs:
             > If required checks are waiting, this pull request was opened
             > with the default `GITHUB_TOKEN`, and GitHub starts no checks
             > on such a pull request by itself. Approve the waiting runs
-            > from this pull request, or configure a `BOT_ACCESS_TOKEN`
-            > secret so automation pull requests run CI on their own.
+            > from this pull request, or configure the GitHub App or a
+            > `BOT_ACCESS_TOKEN` secret so automation pull requests run CI
+            > on their own.
 
       - name: '📝 Report Failure (Deliver)'
         if: ${{ failure() }}

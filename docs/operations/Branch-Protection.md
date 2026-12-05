@@ -44,7 +44,7 @@ _PR-only merges. Linear history. Restricted pushes._
 >
 > Or paste each file into **Settings → Rules → Rulesets → Import a ruleset**; they are already in GitHub's import shape.
 >
-> To have a **workflow** do it instead, dispatch `apply-standards.yml` with `apply-rulesets: true`. That path needs an `ADMIN_TOKEN` secret, because the workflow is not you: `GITHUB_TOKEN` cannot write rulesets under any permissions, and the job fails with that explanation rather than a bare 403. See [Creating the `ADMIN_TOKEN`](#-creating-the-admin_token) for how to make one.
+> To have a **workflow** do it instead, dispatch `apply-standards.yml` with `apply-rulesets: true`. That path needs the GitHub App, or failing that an `ADMIN_TOKEN` secret, because the workflow is not you: `GITHUB_TOKEN` cannot write rulesets under any permissions, and the job fails with that explanation rather than a bare 403. See [🔐 Security & Secrets → The Automation App](./Security-&-Secrets.md#-the-automation-app) for the App, and [Creating the `ADMIN_TOKEN`](#-creating-the-admin_token) for the token.
 >
 > **Either way it previews first.** A ruleset names required status checks, and a check that nothing can report leaves pull requests _pending_ rather than failed - blocking every merge with no error to explain it. The script refuses to apply a ruleset whose checks no workflow in the target declares; `REQUIRE_CHECKS=false` overrides that when the workflows are arriving in the same change.
 
@@ -82,7 +82,7 @@ Reviews column = the **recommended team posture** once you have reviewers; the s
 > [!NOTE]
 > **Shipped default vs. team hardening.** The integration and promotion rulesets in `data/rulesets/` ship with `required_approving_review_count: 0` - PRs are gated on **green CI only**, so a solo maintainer is never deadlocked approving their own pull requests. The review counts in the matrix above are the **recommended team configuration**: once you have a second maintainer, raise the count (and consider `dismiss_stale_reviews_on_push` and `require_code_owner_review`) by editing the ruleset JSON before you apply it, or afterwards under **Settings → Rules → Rulesets**.
 >
-> **Raise it together with one setting.** `apply-settings` turns on **Allow GitHub Actions to create and approve pull requests**, because with it the built-in token opens the pull requests of auto-format, auto-index and template sync, and approves Dependabot's. At 0 required approvals an approval from a workflow decides nothing. At 1 or more it is a way around review: a workflow can approve a pull request in a reviewer's place. So when you raise the count, turn the setting off with `can_approve_pull_request_reviews: false` in a [`settings-file` override](./Repository-Settings.md#departing-from-the-standard), and add a `BOT_ACCESS_TOKEN`, also as a Dependabot secret, which those workflows use instead. Any workflow that a collaborator with write access pushes can read that secret, and an approval it gives counts as its account's, so make it a machine account's token rather than a maintainer's, require review from code owners, and keep that account out of `.github/CODEOWNERS`, so its approval never satisfies the rule.
+> **Raise it together with one setting.** `apply-settings` turns on **Allow GitHub Actions to create and approve pull requests**, because with it the built-in token opens the pull requests of auto-format, auto-index and template sync, and approves Dependabot's. At 0 required approvals an approval from a workflow decides nothing. At 1 or more it is a way around review: a workflow can approve a pull request in a reviewer's place. So when you raise the count, turn the setting off with `can_approve_pull_request_reviews: false` in a [`settings-file` override](./Repository-Settings.md#departing-from-the-standard), and configure the [GitHub App](./Security-&-Secrets.md#-the-automation-app) or add a `BOT_ACCESS_TOKEN`, either one also as a Dependabot secret, which those workflows use instead. Any workflow that a collaborator with write access pushes can read that secret, and an approval it gives counts as the App's or the token account's, so make a token a machine account's rather than a maintainer's, require review from code owners, and keep that account out of `.github/CODEOWNERS`, so its approval never satisfies the rule.
 
 ---
 
@@ -98,7 +98,7 @@ Reviews column = the **recommended team posture** once you have reviewers; the s
 
 **Recommended team hardening** (enable as your team grows):
 
-- [ ] **Required Approvals ≥ 1**: Raise `required_approving_review_count` in the ruleset, and in the same change turn off Actions' pull request approval, with a machine account's `BOT_ACCESS_TOKEN` in its place and code owner review required (see the note above).
+- [ ] **Required Approvals ≥ 1**: Raise `required_approving_review_count` in the ruleset, and in the same change turn off Actions' pull request approval, with the GitHub App, or a machine account's `BOT_ACCESS_TOKEN`, in its place and code owner review required (see the note above).
 - [ ] **Dismiss Stale Approvals**: New commits reset the approval state.
 - [ ] **Require Review from CODEOWNERS**: Uncomment and populate `.github/CODEOWNERS` first.
 - [ ] **Require Signed Commits**: Verified identity via GPG/SSH for auditability.
@@ -132,6 +132,12 @@ Hardening beyond the shipped default is a settings change, not a new file - for 
 **You only need this for the workflow path.** Running `apply-rulesets.sh` yourself
 needs no token at all, because you already hold the rights. The secret exists so a
 _workflow_ can do it, and the workflow is not you.
+
+**The GitHub App comes first.** When the stub passes `app-id` and the
+`BOT_APP_PRIVATE_KEY` secret, the settings and rulesets jobs act with a token minted
+from the App, which lasts an hour, and never read this one. This token is the
+fallback for a repository without the App; making the App is in
+[🔐 Security & Secrets → The Automation App](./Security-&-Secrets.md#-the-automation-app).
 
 **The built-in `GITHUB_TOKEN` can never do this.** Writing a ruleset requires the
 repository `administration` permission, which GitHub does not grant to the built-in
@@ -206,8 +212,8 @@ it again, making another takes about a minute, which is cheaper than carrying a
 permanent administration token. Choose a longer window only if you have a scheduled
 job re-applying them, which nothing here does.
 
-A GitHub App installation token with the same permission works identically, and is
-the better answer for an organisation, where a personal token ties repository
+The GitHub App is the better answer, and the one the workflow takes first: its
+tokens last an hour and act as the App, where a personal token ties repository
 governance to one person's account.
 
 ### Store it
@@ -230,7 +236,8 @@ and `dry-run` left **on**. Read the plans, then run it again with `dry-run` off.
 
 > [!NOTE]
 > **Labels never need this token.** Applying the taxonomy uses `issues: write` from
-> the built-in token, so a repository with no `ADMIN_TOKEN` still gets its labels.
+> the built-in token, so a repository with neither the App nor an `ADMIN_TOKEN` still
+> gets its labels.
 > Only the settings and rulesets jobs are gated.
 
 > [!CAUTION]

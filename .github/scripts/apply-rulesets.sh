@@ -173,7 +173,7 @@ fi
 # An unreadable workflow directory is a token problem, not a repository
 # problem, and it gets its own message naming the fix.
 if [ -n "$MISSING" ] && [ "$WORKFLOWS_READABLE" != "true" ]; then
-  echo "::error title=Rulesets::Could not read the workflows in ${TARGET_REPO}, so the required status checks could not be verified. On a PRIVATE repository the token needs Contents: Read as well as Administration: Read and write - add it to the ADMIN_TOKEN, or set REQUIRE_CHECKS=false to apply without the preflight."
+  echo "::error title=Rulesets::Could not read the workflows in ${TARGET_REPO}, so the required status checks could not be verified. On a PRIVATE repository the token needs Contents: Read as well as Administration: Read and write - give it to the GitHub App or the ADMIN_TOKEN, or set REQUIRE_CHECKS=false to apply without the preflight."
   exit 1
 fi
 

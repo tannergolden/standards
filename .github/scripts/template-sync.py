@@ -2081,9 +2081,9 @@ def plan(
         if defer(path) or (decision.pair and defer(decision.pair)):
             for name in filter(None, (path, decision.pair)):
                 decisions[name] = Decision(name, "deferred", detail=(
-                    "A workflow file, and this run's token cannot write workflows. Set a "
-                    "BOT_ACCESS_TOKEN that can - the `workflow` scope, or Workflows write - and the "
-                    "next sync delivers it."),
+                    "A workflow file, and this run's token cannot write workflows. Configure the "
+                    "GitHub App with Workflows write, or set a BOT_ACCESS_TOKEN that can - the "
+                    "`workflow` scope, or Workflows write - and the next sync delivers it."),
                     diff=decisions[name].diff)
     return [decisions[p] for p in sorted(decisions)]
 
@@ -3055,7 +3055,7 @@ ISSUE_TITLE = "🔄 Template sync is waiting on you"
 ISSUE_LABEL = "automated"
 REASONS = {
     "conflict": "You and the template changed the same part of it",
-    "needs a token": "It is a workflow file, and no BOT_ACCESS_TOKEN can write it",
+    "needs a token": "It is a workflow file, and neither the GitHub App nor a BOT_ACCESS_TOKEN can write it",
 }
 
 
@@ -3085,7 +3085,7 @@ def issue_body(template: str, pending: dict[str, dict], mapping: Mapping | None 
         "**A conflict** settles when the lines the template changed read as the template has them - "
         f"the sync pull request shows the change - {settle} Make the change on your default branch, "
         "never on the sync branch: each sync rewrites that branch from your default branch.\n\n"
-        "**A workflow file** settles once a `BOT_ACCESS_TOKEN` secret that can write workflows exists.\n\n"
+        "**A workflow file** settles once the GitHub App, or a `BOT_ACCESS_TOKEN` secret, can write workflows.\n\n"
         "This issue is redrawn on every sync and closes itself when nothing is waiting.\n"
     )
 

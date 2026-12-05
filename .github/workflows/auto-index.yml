@@ -19,9 +19,9 @@
 # purpose, because a run that indexed nothing must not report a pass.
 #
 # ⚠️ THE DEFAULT GITHUB_TOKEN CANNOT PUSH ANY FILE UNDER .github/workflows/,
-# the README there included. Without a BOT_ACCESS_TOKEN, a regenerated log in
-# that folder is reverted rather than pushed, and the pull request says
-# which, so every other index still lands.
+# the README there included. Without the GitHub App or a BOT_ACCESS_TOKEN, a
+# regenerated log in that folder is reverted rather than pushed, and the pull
+# request says which, so every other index still lands.
 #
 # Called, not triggered. A consuming repository adds a stub:
 #
@@ -42,7 +42,10 @@
 #         contents: write # push the regenerated topic branch (PR-only flow)
 #         pull-requests: write # open or update the index pull request
 #       uses: tannergolden/standards/.github/workflows/auto-index.yml@v1
+#       with:
+#         app-id: ${{ vars.BOT_APP_ID }}
 #       secrets:
+#         BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
 #         BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
 #
 # ---
@@ -64,12 +67,29 @@ on:
         required: false
         type: boolean
         default: false
+      app-id:
+        description: >-
+          The ID of the GitHub App the job mints its token from, with the
+          BOT_APP_PRIVATE_KEY secret. A stub passes the BOT_APP_ID repository
+          variable. The App needs Contents, Pull requests and Workflows, each
+          Read and write. Empty uses BOT_ACCESS_TOKEN, as before.
+        required: false
+        type: string
+        default: ''
     secrets:
       BOT_ACCESS_TOKEN:
         description: >-
           Optional PAT with repo and workflow scopes. Without it, a
           regenerated log under .github/workflows/ is reverted rather than
-          pushed, because the default token cannot write there.
+          pushed, because the default token cannot write there. Not needed
+          when the GitHub App is configured.
+        required: false
+      BOT_APP_PRIVATE_KEY:
+        description: >-
+          The private key of the GitHub App that app-id names. With both set,
+          the job acts with a token minted from the App instead of
+          BOT_ACCESS_TOKEN, and fails, naming the fix, when it cannot be
+          minted.
         required: false
 
 permissions: {}
@@ -88,6 +108,17 @@ jobs:
         with:
           egress-policy: audit
           notice: '🗂️ Machined Indexes: regenerates every AUTO-INDEX block and proposes the result as a pull request.'
+
+      # The App's token when the caller configured one, else BOT_ACCESS_TOKEN,
+      # else nothing, and then the default GITHUB_TOKEN below. A configured
+      # App that cannot mint one fails here.
+      - name: '🔑 Token'
+        id: token
+        uses: tannergolden/standards/.github/actions/app-token@v1
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          token: ${{ secrets.BOT_ACCESS_TOKEN }}
 
       - name: '📂 Checkout Calling Repository'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,16 +139,16 @@ jobs:
         id: policy
         if: ${{ steps.index.outputs.updated != '0' }}
         env:
-          HAVE_PAT: ${{ secrets.BOT_ACCESS_TOKEN != '' }}
+          HAVE_TOKEN: ${{ steps.token.outputs.token != '' }}
         run: |
           set -euo pipefail
           NOTE=""
-          if [ "$HAVE_PAT" != "true" ]; then
+          if [ "$HAVE_TOKEN" != "true" ]; then
             SKIPPED=$(git status --porcelain -- .github/workflows | awk '{print $2}' | tr '\n' ' ')
             if [ -n "$SKIPPED" ]; then
               git checkout -- .github/workflows/ 2>/dev/null || true
               NOTE="> [!WARNING]
-          > An index under \`.github/workflows/\` was left as it was, because no \`BOT_ACCESS_TOKEN\` secret is configured and \`GITHUB_TOKEN\` cannot push files in that folder. Skipped: \`$SKIPPED\`. Regenerate it in a commit of your own, or add a PAT with \`repo\` and \`workflow\` scopes as \`BOT_ACCESS_TOKEN\`."
+          > An index under \`.github/workflows/\` was left as it was, because neither the GitHub App nor a \`BOT_ACCESS_TOKEN\` secret is configured and \`GITHUB_TOKEN\` cannot push files in that folder. Skipped: \`$SKIPPED\`. Regenerate it in a commit of your own, configure the GitHub App with Workflows write, or add a PAT with \`repo\` and \`workflow\` scopes as \`BOT_ACCESS_TOKEN\`."
             fi
           fi
           {
@@ -133,7 +164,7 @@ jobs:
         if: ${{ steps.index.outputs.updated != '0' }}
         uses: tannergolden/standards/.github/actions/open-pr@v1
         with:
-          token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
           branch: 'docs/auto-index'
           base: ${{ inputs.base }}
           automerge: ${{ inputs.automerge }}
@@ -158,8 +189,9 @@ jobs:
             > If required checks are waiting, this pull request was opened
             > with the default `GITHUB_TOKEN`, and GitHub starts no checks
             > on such a pull request by itself. Approve the waiting runs
-            > from this pull request, or configure a `BOT_ACCESS_TOKEN`
-            > secret so automation pull requests run CI on their own.
+            > from this pull request, or configure the GitHub App or a
+            > `BOT_ACCESS_TOKEN` secret so automation pull requests run CI
+            > on their own.
 
       - name: '📝 Report Failure (Indexes)'
         if: ${{ failure() }}

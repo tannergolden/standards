@@ -33,6 +33,8 @@ _Every script, every shell block._
 | Entry                                                                              | Purpose                                                                                       |
 | :--------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
 | [`accepted-risk-rationale.py`](accepted-risk-rationale.py)                         | An accepted security finding is only accepted while its reason is true.                       |
+| [`app-token-wiring.py`](app-token-wiring.py)                                       | Every token a converted workflow acts with comes from its job's token step.                   |
+| [`app-token.py`](app-token.py)                                                     | The App token action: three outcomes, a loud failure, and nothing printed.                    |
 | [`apply-settings-groups.py`](apply-settings-groups.py)                             | Every setting is compared before it is written, and a skip says why.                          |
 | [`apply-settings-validation.py`](apply-settings-validation.py)                     | A settings file that yields nothing, or names what it cannot, must fail.                      |
 | [`apply-standards-dry-run.py`](apply-standards-dry-run.py)                         | A dry run must be visible in every job that performs one.                                     |

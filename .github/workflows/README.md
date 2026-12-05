@@ -49,7 +49,10 @@ jobs:
 ```
 
 **4. Secrets are opt-in.** Workflows that take secrets declare them optional; add `secrets: inherit`
-where a workflow lists any. Without them the workflow degrades and says so rather than failing.
+where a workflow lists any. Without them the workflow degrades and says so rather than failing. The
+five that once needed a personal access token prefer a GitHub App: pass `app-id: ${{ vars.BOT_APP_ID }}`
+under `with:`, since an input is never inherited, and the `BOT_APP_PRIVATE_KEY` secret; see
+[🔐 Security & Secrets → The Automation App](../../docs/operations/Security-&-Secrets.md#-the-automation-app).
 
 **5. A trigger file must live in your repository.** GitHub will not run a `workflow_call` definition
 that lives somewhere else. Generating from a template installs every stub for you; adding one by
@@ -266,9 +269,9 @@ every published path resolves a pin and would exercise the released copy rather 
 - **The default `GITHUB_TOKEN` cannot push workflow files**, and the checks on a pull request it
   opens wait until someone with write access approves them. Automation degrades gracefully and
   says which limit it hit.
-- **Settings and rulesets need an admin token.** The default token cannot write either regardless
-  of the permissions a job requests, and the settings job checks the token administers the
-  repository before it compares anything.
+- **Settings and rulesets need the GitHub App or an admin token.** The default token cannot write
+  either regardless of the permissions a job requests, and the settings job checks a personal token
+  administers the repository before it compares anything.
 - **`uses: ./...` does not work inside a reusable workflow.** A relative path resolves against the
   _calling_ repository's checkout, which is why every internal reference here is absolute and pinned.
 

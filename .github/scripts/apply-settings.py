@@ -42,7 +42,10 @@
 #
 # THE TOKEN IS CHECKED FIRST. The repository object says whether the token
 # administers it, so a token that cannot fails here with the fix named,
-# rather than as a 403 on the first write.
+# rather than as a 403 on the first write. A GitHub App's installation token
+# is the exception: it holds no role on the repository for that object to
+# report, whatever the App was granted, so each of its writes speaks for
+# itself instead.
 #
 # DRY RUN BY DEFAULT, like apply-rulesets.sh. A caller that forgets the flag
 # gets a plan rather than a change. With FAIL_ON_DRIFT=true a dry run also
@@ -887,6 +890,12 @@ def write_summary(repo_name: str, plan: Plan, verdict: str, failures: list[str])
                 fh.write(f"- {item}\n")
 
 
+def installation_token() -> bool:
+    """Whether gh acts with a GitHub App installation token, which GitHub prefixes `ghs_`."""
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+    return token.startswith("ghs_")
+
+
 def write_outputs(plan: Plan, failed: int) -> None:
     path = os.environ.get("GITHUB_OUTPUT")
     if not path:
@@ -939,11 +948,12 @@ def main() -> int:
     # The repository object says what the token may do here. A token without
     # admin fails now, with the fix, instead of as a 403 on the first write.
     permissions = repo.get("permissions")
-    if isinstance(permissions, dict) and permissions.get("admin") is False:
+    if isinstance(permissions, dict) and permissions.get("admin") is False and not installation_token():
         error(
             f"The token cannot administer '{repo_name}', so none of its settings can be written. "
             "Store a token with Administration: Read and write on this repository as the "
-            "ADMIN_TOKEN secret; see docs/operations/Branch-Protection.md."
+            "ADMIN_TOKEN secret, or configure the GitHub App with that permission; see "
+            "docs/operations/Branch-Protection.md."
         )
         return 1
 

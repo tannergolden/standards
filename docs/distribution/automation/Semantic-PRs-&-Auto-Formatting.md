@@ -50,7 +50,7 @@ Monitors the codebase for style drift and proposes corrections - without ever wr
 - **Workflow**: `.github/workflows/auto-format.yml` (Standalone for on-demand execution)
 - **Execution**: Runs on each push to `Development` (drift can only appear when the branch changes - zero idle runs), or on demand via `workflow_dispatch`.
 - **Remediation**: Runs Prettier repository-wide and, when drift exists, **opens a pull request** targeting `Development` (via the `open-pr` composite action). Long-lived branches are PR-only for automation exactly as they are for humans.
-- **Isolation**: the install and the formatter run in a job with a read-only token and no secret, since both execute code the workflow does not control. That job hands on only its edit, and a second job, which runs nothing from the repository, applies it and opens the pull request with `BOT_ACCESS_TOKEN` where there is one. It refuses an edit that creates, deletes, renames or changes the mode of a file, and skips with a warning a fix too large to hand on (about half a megabyte of diff), which is better made locally.
+- **Isolation**: the install and the formatter run in a job with a read-only token and no secret, since both execute code the workflow does not control. That job hands on only its edit, and a second job, which runs nothing from the repository, applies it and opens the pull request with a token minted from the GitHub App, or with `BOT_ACCESS_TOKEN`, where the caller has either; that job alone holds them. It refuses an edit that creates, deletes, renames or changes the mode of a file, and skips with a warning a fix too large to hand on (about half a megabyte of diff), which is better made locally.
 - **Layered defense**: where the `ci` job's lint includes a format check, such as a `make lint` that runs one, CI rejects unformatted changes, so drift only reaches the default branch when something bypassed that check, or when there was none. The hooks the golden path template ships check commit messages and secrets, not formatting, so a repository that wants drift caught before a commit wires a format hook of its own; this workflow is the safety net either way, and the only one that covers an edit made in the GitHub web editor.
 
 ---
@@ -91,7 +91,7 @@ If the Semantic PR check fails:
 If an Auto-Formatting pull request appears:
 
 1. **Review & Merge**: The PR contains only Prettier output; merge it through the normal gates once CI is green.
-2. **Pending Checks**: If required checks are waiting, the PR was opened with the default `GITHUB_TOKEN`, and GitHub starts no checks on such a PR by itself. Approve the waiting runs from the PR, or configure a `BOT_ACCESS_TOKEN` secret so automation PRs run CI automatically.
+2. **Pending Checks**: If required checks are waiting, the PR was opened with the default `GITHUB_TOKEN`, and GitHub starts no checks on such a PR by itself. Approve the waiting runs from the PR, or configure the [GitHub App](../../operations/Security-&-Secrets.md#-the-automation-app) or a `BOT_ACCESS_TOKEN` secret so automation PRs run CI automatically.
 3. **Local Linting**: Run `make lint` locally before pushing to ensure you are seeing what the CI sees.
 
 ### 🔗 See also

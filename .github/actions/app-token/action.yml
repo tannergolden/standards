@@ -1,0 +1,269 @@
+# --- Composite Action ---
+#
+# 🔑 GitHub App Token
+#
+# Purpose: hands a job the token it acts with. With a GitHub App configured,
+# that is an installation token minted from the App; without one, it is the
+# personal access token the caller passes; with neither, it is empty, so the
+# job's own fallback, usually GITHUB_TOKEN, applies exactly as before.
+#
+# WHY AN APP. BOT_ACCESS_TOKEN and ADMIN_TOKEN are personal access tokens,
+# stored in every repository that runs the automation, and a leaked classic
+# token is its owner's whole account. An installation token lasts an hour,
+# holds only the permissions the App was granted, reaches only the
+# repositories the App is installed on, and acts as the App, not as a person.
+#
+# ⚠️ A BROKEN APP FAILS, IT NEVER FALLS BACK. With both the App ID and the
+# key set, a key GitHub refuses, or an App that is not installed where the
+# token must reach, fails the step and names the fix. Falling back to the
+# personal token there would hide the broken App until the token it was
+# meant to replace expired. Half an App, an ID without a key or a key
+# without an ID, is not an App: it warns, and the personal token is used.
+#
+# THE KEY NEVER LEAVES THIS STEP. It is written to a file under RUNNER_TEMP
+# that only the runner's user can read, signs one JWT that lasts ten
+# minutes, and is deleted before the step ends. The JWT reaches curl on
+# stdin, never on a command line, and the token is masked before anything
+# could print it. Neither the key nor the JWT is ever echoed.
+#
+# Minted with openssl, curl and jq, which every GitHub-hosted runner has,
+# rather than a third-party action, so nothing here needs a pin of its own.
+#
+# Used as:
+#
+#   - name: '🔑 Token'
+#     id: token
+#     uses: tannergolden/standards/.github/actions/app-token@v1
+#     with:
+#       app-id: ${{ inputs.app-id }}
+#       private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+#       token: ${{ secrets.BOT_ACCESS_TOKEN }}
+#
+#   - name: '🚀 Act'
+#     env:
+#       GH_TOKEN: ${{ steps.token.outputs.token || github.token }}
+#
+# ---
+
+name: '🔑 GitHub App Token'
+description: 'Mints a GitHub App installation token when an App is configured, and hands on the personal access token when not.'
+
+inputs:
+  app-id:
+    description: >-
+      The GitHub App's ID, or its client ID. A stub passes the BOT_APP_ID
+      repository variable. With private-key set too, the token is minted
+      from the App; empty, the App is not used.
+    required: false
+    default: ''
+  private-key:
+    description: >-
+      The App's private key: the whole .pem file its settings page
+      downloads. A stub passes the BOT_APP_PRIVATE_KEY secret.
+    required: false
+    default: ''
+  token:
+    description: >-
+      The fallback, used only when the App is not configured: a personal
+      access token such as BOT_ACCESS_TOKEN or ADMIN_TOKEN. Empty leaves the
+      output empty, so the job's own fallback applies.
+    required: false
+    default: ''
+  repositories:
+    description: >-
+      The repositories the App token reaches, by name, separated by spaces
+      or commas, all under one owner. Empty means this repository alone. `*`
+      means every repository the App's installation on this repository's
+      owner reaches, whether this one is among them or not.
+    required: false
+    default: ''
+  permissions:
+    description: >-
+      Narrows the App token to these permissions, as name:level pairs
+      separated by spaces or commas, such as `administration:read`. Empty
+      asks for everything the App was granted. Ignored for the personal
+      access token, whose permissions are fixed when it is made.
+    required: false
+    default: ''
+
+outputs:
+  token:
+    description: >-
+      The App's installation token when app-id and private-key are both set,
+      else the token input, else empty. An App token is masked, and lasts an
+      hour.
+    value: ${{ steps.mint.outputs.token }}
+
+runs:
+  using: composite
+  steps:
+    - name: '🔑 Mint The Token'
+      id: mint
+      shell: bash
+      env:
+        APP_ID: ${{ inputs.app-id }}
+        PRIVATE_KEY: ${{ inputs.private-key }}
+        FALLBACK: ${{ inputs.token }}
+        REPOSITORIES: ${{ inputs.repositories }}
+        PERMISSIONS: ${{ inputs.permissions }}
+      run: |
+        set -euo pipefail
+
+        # A heredoc with a random delimiter, so the value reaches the output
+        # exactly as it was given, whatever it contains.
+        put() {
+          local delimiter
+          delimiter="TOKEN_$(openssl rand -hex 16)"
+          {
+            printf 'token<<%s\n' "$delimiter"
+            printf '%s\n' "$1"
+            printf '%s\n' "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+        }
+        fail() {
+          echo "::error title=App token::$1"
+          exit 1
+        }
+
+        # No App, or half of one: the personal token, or nothing. It is never
+        # echoed; the runner already masks it as the secret it came from.
+        if [ -z "$APP_ID" ] || [ -z "$PRIVATE_KEY" ]; then
+          if [ -n "$APP_ID" ] || [ -n "$PRIVATE_KEY" ]; then
+            if [ -n "$APP_ID" ]; then have='app-id'; missing='private-key'; else have='private-key'; missing='app-id'; fi
+            if [ -n "$FALLBACK" ]; then instead='the personal access token is used instead'; else instead='no token is used'; fi
+            echo "::warning title=App token::${have} is set and ${missing} is empty, so the GitHub App is not used and ${instead}. A stub passes both: app-id as the BOT_APP_ID variable and private-key as the BOT_APP_PRIVATE_KEY secret, which on a Dependabot run must be a Dependabot secret."
+          fi
+          put "$FALLBACK"
+          exit 0
+        fi
+
+        [[ "$APP_ID" =~ ^[A-Za-z0-9._-]+$ ]] ||
+          fail "app-id is neither an App ID nor a client ID. Set the BOT_APP_ID variable to the App ID on the App's settings page."
+
+        # Which repositories, under which owner. `*` is every repository the
+        # owner's installation reaches; otherwise names, `name` or
+        # `owner/name`, all under one owner, this repository's by default.
+        current="${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is not set}"
+        owner=''
+        every=false
+        names=()
+        read -r -a entries <<< "$(printf '%s' "$REPOSITORIES" | tr ',\n\t' '   ')"
+        if [ "${#entries[@]}" -eq 0 ]; then
+          entries=("$current")
+        fi
+        if [ "${#entries[@]}" -eq 1 ] && [ "${entries[0]}" = '*' ]; then
+          every=true
+          owner="${current%%/*}"
+        else
+          for entry in "${entries[@]}"; do
+            case "$entry" in
+              */*) entry_owner="${entry%%/*}"; name="${entry#*/}" ;;
+              *) entry_owner="${current%%/*}"; name="$entry" ;;
+            esac
+            [[ "$entry_owner" =~ ^[A-Za-z0-9-]+$ && "$name" =~ ^[A-Za-z0-9._-]+$ ]] ||
+              fail "repositories names '${entry}', which is not a repository name. Use names, or owner/name, separated by spaces or commas, or * alone."
+            if [ -z "$owner" ]; then
+              owner="$entry_owner"
+            elif [ "${owner,,}" != "${entry_owner,,}" ]; then
+              fail "repositories names more than one owner. One token reaches one owner's repositories: mint one token per owner."
+            fi
+            names+=("$name")
+          done
+        fi
+
+        perms='{}'
+        read -r -a pairs <<< "$(printf '%s' "$PERMISSIONS" | tr ',\n\t' '   ')"
+        for pair in "${pairs[@]}"; do
+          [[ "$pair" =~ ^([a-z_-]+):(read|write|admin)$ ]] ||
+            fail "permissions has '${pair}', which is not a name:level pair such as contents:read."
+          perms="$(jq -c --arg name "${BASH_REMATCH[1]//-/_}" --arg level "${BASH_REMATCH[2]}" '.[$name] = $level' <<< "$perms")"
+        done
+
+        # The JWT, signed with the key from a file only this user can read,
+        # which is gone again before anything is sent.
+        umask 077
+        key="$(mktemp "${RUNNER_TEMP:-/tmp}/app-key.XXXXXXXX")"
+        trap 'rm -f "$key"' EXIT
+        printf '%s\n' "$PRIVATE_KEY" > "$key"
+        b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+        now="$(date +%s)"
+        if [[ "$APP_ID" =~ ^[1-9][0-9]*$ ]]; then iss=(--argjson iss "$APP_ID"); else iss=(--arg iss "$APP_ID"); fi
+        header="$(printf '%s' '{"alg":"RS256","typ":"JWT"}' | b64url)"
+        payload="$(jq -jcn "${iss[@]}" --argjson iat "$((now - 60))" --argjson exp "$((now + 540))" \
+          '{iat: $iat, exp: $exp, iss: $iss}' | b64url)"
+        if ! signature="$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$key" -binary 2>/dev/null | b64url)" ||
+          [ -z "$signature" ]; then
+          rm -f "$key"
+          fail "The GitHub App's private key could not sign. Store the whole .pem file from the App's settings page, its BEGIN and END lines included, as the BOT_APP_PRIVATE_KEY secret."
+        fi
+        rm -f "$key"
+        jwt="${header}.${payload}.${signature}"
+
+        # The JWT goes to curl on stdin, as a config line, never as an argument.
+        api="${GITHUB_API_URL:-https://api.github.com}"
+        call() {
+          local args=(-sS --max-time 30 -X "$1" -K - -w '\n%{http_code}'
+            -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28')
+          if [ -n "${3:-}" ]; then
+            args+=(-H 'Content-Type: application/json' --data-binary "$3")
+          fi
+          local out
+          out="$(printf 'header = "Authorization: Bearer %s"\n' "$jwt" | curl "${args[@]}" "${api}$2" 2>/dev/null)" ||
+            out=$'\n000'
+          status="${out##*$'\n'}"
+          body="${out%$'\n'*}"
+        }
+        why() {
+          jq -r '.message // empty' <<< "$body" 2>/dev/null | tr -d '\r\n' | cut -c1-200 || true
+        }
+        refused() {
+          case "$status" in
+            000) fail "Could not reach ${api} to mint the GitHub App's token." ;;
+            401) fail "GitHub refused the App's credentials ($(why)). Check that the BOT_APP_ID variable is this App's ID and that BOT_APP_PRIVATE_KEY holds a current private key of the same App." ;;
+          esac
+        }
+
+        installation=''
+        if [ "$every" = true ]; then
+          page=1
+          while [ -z "$installation" ] && [ "$page" -le 10 ]; do
+            call GET "/app/installations?per_page=100&page=${page}"
+            refused
+            [ "$status" = 200 ] || fail "Could not list the GitHub App's installations (HTTP ${status}: $(why))."
+            installation="$(jq -r --arg owner "${owner,,}" \
+              '[.[] | select((.account.login // "" | ascii_downcase) == $owner) | .id] | first // empty' <<< "$body")"
+            [ "$(jq 'length' <<< "$body")" -ge 100 ] || break
+            page=$((page + 1))
+          done
+          [ -n "$installation" ] ||
+            fail "The GitHub App is not installed on any repository of ${owner}. Install it there from the App's page (Install App), on the repositories it should reach."
+          reach="every repository of ${owner} it is installed on"
+        else
+          call GET "/repos/${owner}/${names[0]}/installation"
+          refused
+          case "$status" in
+            200) installation="$(jq -r '.id // empty' <<< "$body")" ;;
+            404) fail "The GitHub App is not installed on ${owner}/${names[0]}, or the BOT_APP_ID variable names another App. Install it on that repository from the App's page (Install App, then Configure)." ;;
+            *) fail "Could not find the GitHub App's installation on ${owner}/${names[0]} (HTTP ${status}: $(why))." ;;
+          esac
+          reach="$(printf '%s, ' "${names[@]}")"
+          reach="${owner}: ${reach%, }"
+        fi
+        [[ "$installation" =~ ^[0-9]+$ ]] || fail "GitHub named no installation id for the GitHub App."
+
+        request="$(jq -cn --argjson every "$every" --argjson perms "$perms" \
+          '{} | (if $every then . else .repositories = $ARGS.positional end)
+              | (if ($perms | length) > 0 then .permissions = $perms else . end)' \
+          --args "${names[@]}")"
+        call POST "/app/installations/${installation}/access_tokens" "$request"
+        refused
+        case "$status" in
+          201) ;;
+          422) fail "GitHub would not mint the token (HTTP 422: $(why)). It refuses a repository the App's installation does not reach, and a permission the App was not granted." ;;
+          *) fail "Could not mint the GitHub App's installation token (HTTP ${status}: $(why))." ;;
+        esac
+        token="$(jq -r '.token // empty' <<< "$body")"
+        [[ "$token" =~ ^[A-Za-z0-9_.-]+$ ]] || fail "GitHub answered without a usable token."
+        echo "::add-mask::${token}"
+        put "$token"
+        echo "Minted a GitHub App token for ${reach}, until $(jq -r '.expires_at // "an hour from now"' <<< "$body")."

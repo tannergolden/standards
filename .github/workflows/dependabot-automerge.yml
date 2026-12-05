@@ -34,7 +34,10 @@
 #         contents: write # allow the squash merge once required checks pass
 #         pull-requests: write # approve the pull request
 #       uses: tannergolden/standards/.github/workflows/dependabot-automerge.yml@v1
+#       with:
+#         app-id: ${{ vars.BOT_APP_ID }}
 #       secrets:
+#         BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
 #         BOT_ACCESS_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN }}
 #
 # ---
@@ -48,6 +51,16 @@ on:
         description: >-
           Only automate pull requests targeting this branch. Empty means the
           repository's own default branch.
+        required: false
+        type: string
+        default: ''
+      app-id:
+        description: >-
+          The ID of the GitHub App the job mints its token from, to retitle
+          and approve, with the BOT_APP_PRIVATE_KEY secret. A stub passes the
+          BOT_APP_ID repository variable. The App needs Pull requests: Read
+          and write. Empty uses BOT_ACCESS_TOKEN, then GITHUB_TOKEN, as
+          before.
         required: false
         type: string
         default: ''
@@ -65,6 +78,17 @@ on:
           to GITHUB_TOKEN, GitHub refuses it with "GitHub Actions is not
           permitted to approve pull requests", and the warning is easy to
           miss in a green run.
+        required: false
+      BOT_APP_PRIVATE_KEY:
+        description: >-
+          The private key of the GitHub App that app-id names. With both set,
+          the job retitles and approves with a token minted from the App
+          instead of BOT_ACCESS_TOKEN, and fails, naming the fix, when it
+          cannot be minted.
+          ⚠️ ON A DEPENDABOT-TRIGGERED RUN IT MUST BE A DEPENDABOT SECRET,
+          for the reason BOT_ACCESS_TOKEN must. Stored only as an Actions
+          secret it resolves to the empty string here, and the run warns
+          that half the App is configured and uses BOT_ACCESS_TOKEN instead.
         required: false
 
 permissions: {}
@@ -91,6 +115,17 @@ jobs:
         with:
           egress-policy: audit
           notice: '🦾 Dependabot: approves and queues patch and minor updates.'
+
+      # The App's token when the caller configured one, else BOT_ACCESS_TOKEN,
+      # else nothing, and then the default GITHUB_TOKEN below. A configured
+      # App that cannot mint one fails here.
+      - name: '🔑 Token'
+        id: token
+        uses: tannergolden/standards/.github/actions/app-token@v1
+        with:
+          app-id: ${{ inputs.app-id }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          token: ${{ secrets.BOT_ACCESS_TOKEN }}
 
       - name: '🤖 Dependabot Metadata'
         id: meta
@@ -158,7 +193,7 @@ jobs:
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           TITLE: ${{ github.event.pull_request.title }}
-          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           # The title goes in through the environment, never interpolated into
@@ -195,10 +230,10 @@ jobs:
         if: ${{ steps.major.outputs.found == 'false' }}
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.token.outputs.token || secrets.GITHUB_TOKEN }}
         run: |
           gh pr review --approve "$PR_URL" ||
-            echo "::warning::Could not approve. Enable 'Allow GitHub Actions to create and approve pull requests' in Settings, or set a BOT_ACCESS_TOKEN secret."
+            echo "::warning::Could not approve. Enable 'Allow GitHub Actions to create and approve pull requests' in Settings, or configure the GitHub App or a BOT_ACCESS_TOKEN, as Dependabot secrets."
 
       - name: '🚀 Enable Auto-Merge'
         if: ${{ steps.major.outputs.found == 'false' }}

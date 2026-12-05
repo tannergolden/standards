@@ -29,7 +29,7 @@ The written set itself lives in [`data/repository-settings.json`](../../data/rep
 
 ## 🤖 Written by 🎯 Apply Standards
 
-Dispatch **🎯 Apply Standards** with `apply-settings: true` (and an [`ADMIN_TOKEN`](./Branch-Protection.md#-creating-the-admin_token)). The settings file has four groups, and the run makes one plan of all of them:
+Dispatch **🎯 Apply Standards** with `apply-settings: true` (and the [GitHub App](./Security-&-Secrets.md#-the-automation-app), or an [`ADMIN_TOKEN`](./Branch-Protection.md#-creating-the-admin_token)). The settings file has four groups, and the run makes one plan of all of them:
 
 | Group        | Settings                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Where GitHub shows them                      |
 | :----------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------- |
@@ -38,13 +38,13 @@ Dispatch **🎯 Apply Standards** with `apply-settings: true` (and an [`ADMIN_TO
 | `security`   | Secret scanning, push protection, non-provider patterns and Copilot secret scanning, each where the repository's plan has it; Dependabot alerts and security updates; private vulnerability reporting; CodeQL default setup **off**, because it disables the `codeql.yml` stub and rejects its uploads                                                                                                                                                                                                                                                                                                                                                       | Settings → Advanced Security                 |
 | `releases`   | Release immutability **off**, because `release-publish.yml` attaches the artifacts after a drafted release is published, which an immutable release refuses                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Settings → General → Releases                |
 
-Your part is the dispatch and the token - see [🙋 What You Do By Hand](../introduction/What-You-Do-By-Hand.md) for every manual step in one place. Rulesets are **not** in this list on purpose: a wrong setting is a checkbox, while a wrong ruleset blocks every merge in the repository, so branch and tag protection is a [separate job with a separate switch](./Branch-Protection.md).
+Your part is the dispatch and the App or the token - see [🙋 What You Do By Hand](../introduction/What-You-Do-By-Hand.md) for every manual step in one place. Rulesets are **not** in this list on purpose: a wrong setting is a checkbox, while a wrong ruleset blocks every merge in the repository, so branch and tag protection is a [separate job with a separate switch](./Branch-Protection.md).
 
 ### How a run decides
 
 - **Everything is compared before it is written.** The repository object is read once; every other setting has an endpoint that reports its current value, including the Dependabot and vulnerability-reporting toggles, where GitHub answers a GET with 204 or 404. Only differences are sent, so a healthy repository plans `0 change(s)` and makes **no write at all**. Anything else in the plan is real drift, named line by line in the job's step summary.
 - **A setting the repository does not report is skipped, never guessed at.** It is either newer than what the repository exposes or gated by its plan, and a write would be a guess answered with a 422.
-- **The token is checked first.** The repository object says whether the token administers it; one that does not fails before anything is compared, naming `ADMIN_TOKEN` and the permission it lacks, rather than as a 403 on the first write.
+- **The token is checked first.** The repository object says whether the token administers it; one that does not fails before anything is compared, naming `ADMIN_TOKEN` and the permission it lacks, rather than as a 403 on the first write. A GitHub App's token is the exception: GitHub reports no role for it, so it is trusted to hold **Administration** write, and an App without it is refused at the first write instead.
 - **One refused write does not abandon the rest.** Each change is sent on its own. A refusal is reported with the setting, the reason and the consequence, everything after it is still applied, the summary lists what was not, and the job fails at the end. Two refusals are warnings rather than failures: a `409`, which is the owner's or organization's policy overruling a repository setting, and a plan-gated feature GitHub turns down.
 
 > [!NOTE]
@@ -110,11 +110,13 @@ jobs:
       issues: write
     uses: tannergolden/standards/.github/workflows/apply-standards.yml@v1
     with:
+      app-id: ${{ vars.BOT_APP_ID }}
       apply-labels: false
       apply-settings: true
       dry-run: true
       fail-on-drift: true
     secrets:
+      BOT_APP_PRIVATE_KEY: ${{ secrets.BOT_APP_PRIVATE_KEY }}
       ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
 ```
 
@@ -235,7 +237,7 @@ GitHub offers no repository-level endpoint for these, so no automation - ours or
 ### 🔗 See also
 
 > [!TIP]
-> [🛡️ Branch Protection](./Branch-Protection.md) covers the rulesets half and the `ADMIN_TOKEN` both halves share; [🔒 Security & Secrets](./Security-&-Secrets.md) covers what the security features are _for_.
+> [🛡️ Branch Protection](./Branch-Protection.md) covers the rulesets half and the `ADMIN_TOKEN` both halves share without the App; [🔒 Security & Secrets](./Security-&-Secrets.md) covers what the security features are _for_.
 
 ---
 

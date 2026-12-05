@@ -674,6 +674,15 @@ class TestTheTokenAndTheTarget:
         assert "ADMIN_TOKEN" in result.output and "cannot administer" in result.output
         assert not any("actions/permissions" in c for c in fake_gh.calls)
 
+    def test_an_app_installation_token_is_not_refused_for_a_role_it_cannot_hold(self, run_script, fake_gh, tmp_path):
+        """An App's token reports no role on the repository, whatever the App was granted."""
+        world = World(fake_gh, tmp_path)
+        world.repo["permissions"] = {"admin": False, "push": False, "pull": True}
+        result = world.run(run_script, GH_TOKEN="ghs_" + "x" * 36)
+        assert result.returncode == 0, result
+        assert "cannot administer" not in result.output
+        assert "Plan: 0 change(s)" in result.stdout
+
     def test_an_unreadable_repository_is_named(self, run_script, fake_gh, tmp_path):
         fake_gh.route("repos/o/r", "", code=1)
         result = run_script(SCRIPT, cwd=tmp_path, env=fake_gh.env(GH_TOKEN="t", TARGET_REPO="o/r", SETTINGS_FILE=str(SHIPPED)))

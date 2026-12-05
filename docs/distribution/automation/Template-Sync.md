@@ -308,23 +308,31 @@ words belong to the machine that sealed it.
 
 ## 🔑 Tokens
 
-| Without a `BOT_ACCESS_TOKEN`                                                 | With one                         |
-| :--------------------------------------------------------------------------- | :------------------------------- |
-| Files under `.github/workflows/` wait, named in the PR and issue             | They arrive like any other file  |
-| The pull request's checks wait until someone with write access approves them | CI runs on it                    |
-| A **private** template cannot be fetched at all                              | It can, if the token can read it |
+**The GitHub App is the preferred route, and `BOT_ACCESS_TOKEN` the fallback.** With the stub
+passing `app-id: ${{ vars.BOT_APP_ID }}` and the `BOT_APP_PRIVATE_KEY` secret, each job mints an
+App token that lasts an hour, and the personal token is never read. Creating and installing the App:
+[🔐 Security & Secrets → The Automation App](../../operations/Security-&-Secrets.md#-the-automation-app).
+
+| With neither the App nor a `BOT_ACCESS_TOKEN`                                | With either                                                    |
+| :--------------------------------------------------------------------------- | :------------------------------------------------------------- |
+| Files under `.github/workflows/` wait, named in the PR and issue             | They arrive like any other file                                |
+| The pull request's checks wait until someone with write access approves them | CI runs on it                                                  |
+| A **private** template cannot be fetched at all                              | It can, if the App is installed on it or the token can read it |
 
 The default `GITHUB_TOKEN` can do everything else: read a public template, push the branch, open the
 pull request - once **Allow GitHub Actions to create and approve pull requests** is on, which 🎯
-Apply Standards' `apply-settings` sets - and keep the issue. `BOT_ACCESS_TOKEN` is the same secret
-every automation pull request here uses: a PAT with the `repo` and `workflow` scopes, or a
-fine-grained token with **Contents**, **Pull requests**, **Issues** and **Workflows** write on your
-repository - plus **Contents** read on the template, when the template is private.
+Apply Standards' `apply-settings` sets - and keep the issue. The App needs **Contents**, **Pull
+requests** and **Workflows** write on your repository; it finds and fetches the template with a
+second token, narrowed to **Contents** read on every repository of your account it is installed on,
+so a private template is readable once the App is installed on it too. `BOT_ACCESS_TOKEN` is the
+same secret every automation pull request here uses: a PAT with the `repo` and `workflow` scopes, or
+a fine-grained token with **Contents**, **Pull requests**, **Issues** and **Workflows** write on
+your repository - plus **Contents** read on the template, when the template is private.
 
 **What the token can do is read from the token.** A classic PAT names its scopes, so one without
 `workflow` is treated like no token for workflow files: they wait, and everything else arrives. A
-fine-grained token names none and is trusted to have **Workflows** write; without it, GitHub refuses
-the push and the run fails, saying so.
+fine-grained token, or the App's, names none and is trusted to have **Workflows** write; without it,
+GitHub refuses the push and the run fails, saying so.
 
 ---
 
@@ -492,19 +500,20 @@ dispatch of **🔄 Template Sync** syncs it from the template it came from, as a
 
 ## 🩺 Troubleshooting
 
-| Symptom                                                                 | Cause, and the fix                                                                                                                                                    |
-| :---------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| "has not published `v1` yet"                                            | The template has no release. Cut one there                                                                                                                            |
-| "has not been initialised yet"                                          | `.github/TEMPLATE_INIT` is still here. Let init run, or dispatch it                                                                                                   |
-| Workflow files keep waiting                                             | No `BOT_ACCESS_TOKEN`, or a classic one without the `workflow` scope                                                                                                  |
-| "Failed to push branch 'chore/template-sync'"                           | A fine-grained `BOT_ACCESS_TOKEN` without **Workflows** write, or branch protection on the branch                                                                     |
-| "Could not fetch" the template                                          | `BOT_ACCESS_TOKEN` cannot read it: a private template needs read access, and an expired token fails even for a public one. Renew it, or delete it                     |
-| "Could not open the pull request"                                       | Turn on **Allow GitHub Actions to create and approve pull requests**, or set a `BOT_ACCESS_TOKEN`                                                                     |
-| "already holds a newer version"                                         | It was generated after the template's last release. Nothing to do until the next one                                                                                  |
-| A conflict is reported on every run                                     | It is waiting on you: make the lines match the template's on your default branch, add `# keep mine: /path` for it under Your rules, or put a `#` in front of the file |
-| "says this repository syncs from X, and the workflow names Y"           | The stub's `template` input and the lock disagree. Make them agree                                                                                                    |
-| The lock is refused                                                     | It was edited by hand. Restore it from history                                                                                                                        |
-| "the template no longer has the version this file was last synced from" | The template's history was rewritten. Make the file match the template's version, or switch it off                                                                    |
+| Symptom                                                                 | Cause, and the fix                                                                                                                                                                                          |
+| :---------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| "has not published `v1` yet"                                            | The template has no release. Cut one there                                                                                                                                                                  |
+| "has not been initialised yet"                                          | `.github/TEMPLATE_INIT` is still here. Let init run, or dispatch it                                                                                                                                         |
+| Workflow files keep waiting                                             | Neither the App nor a `BOT_ACCESS_TOKEN`, or a classic one without the `workflow` scope                                                                                                                     |
+| "Failed to push branch 'chore/template-sync'"                           | An App, or a fine-grained `BOT_ACCESS_TOKEN`, without **Workflows** write, or branch protection on the branch                                                                                               |
+| "Could not fetch" the template                                          | Neither the App nor `BOT_ACCESS_TOKEN` can read it: a private template needs the App installed on it, or a token with read access, and an expired token fails even for a public one. Renew it, or delete it |
+| An `App token` error                                                    | The App's key is wrong, or the App is not installed on this repository: the error names which. It never falls back to `BOT_ACCESS_TOKEN`                                                                    |
+| "Could not open the pull request"                                       | Turn on **Allow GitHub Actions to create and approve pull requests**, or configure the App or a `BOT_ACCESS_TOKEN`                                                                                          |
+| "already holds a newer version"                                         | It was generated after the template's last release. Nothing to do until the next one                                                                                                                        |
+| A conflict is reported on every run                                     | It is waiting on you: make the lines match the template's on your default branch, add `# keep mine: /path` for it under Your rules, or put a `#` in front of the file                                       |
+| "says this repository syncs from X, and the workflow names Y"           | The stub's `template` input and the lock disagree. Make them agree                                                                                                                                          |
+| The lock is refused                                                     | It was edited by hand. Restore it from history                                                                                                                                                              |
+| "the template no longer has the version this file was last synced from" | The template's history was rewritten. Make the file match the template's version, or switch it off                                                                                                          |
 
 ### 🔗 See also
 
