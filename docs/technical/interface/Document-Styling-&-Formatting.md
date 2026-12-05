@@ -437,9 +437,9 @@ fix lands once.
 | **Trophies** | The case: the tiered trophies, a level card, a next-up card and the achievements     | `assets/trophies/`                                   | `<!-- markdown:trophies:start -->`, wherever the case belongs                                |
 
 Every marker closes with its `:end` twin. **Every repository carries an
-`assets/` folder for the kit to draw into, whatever its project**: both
-templates ship one with `branding/`, `screenshots/`, `diagrams/` and `html/`,
-and the kit makes the folder for each part the first time it draws into it.
+`assets/` folder for the kit to draw into, whatever its project**: the golden
+path template ships one holding only its README, and the kit makes `assets/`,
+and the folder for each part it draws, whenever one is missing.
 
 ### One Page, One Theme
 

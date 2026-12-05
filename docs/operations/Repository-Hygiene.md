@@ -31,7 +31,7 @@ A clean repository is a fast repository. We prioritize organization and automati
 
 ## 🏗️ Standard Repository Topology
 
-We adhere to a standardized structure so that any developer - or agent - can navigate the project within seconds of cloning. This is the shipped layout; add `src/`, `tests/`, `packages/`, `benchmarks/`, and `examples/` as your project grows (all five are pre-reserved in the template's layout):
+We adhere to a standardized structure so that any developer - or agent - can navigate the project within seconds of cloning. This is the shipped layout. It holds no folder for code, so a project never deletes one it will not use: it makes `src/`, `tests/`, `packages/`, `benchmarks/` or `examples/` when the first file of each arrives, under the names the template's [Source Code](https://github.com/tannergolden/path/blob/Development/docs/templates/technical/Source-Code.md) seed keeps for them:
 
 ```txt
 / (repo root)
@@ -43,7 +43,7 @@ We adhere to a standardized structure so that any developer - or agent - can nav
 │   ├── CODEOWNERS         # Read only from the owning repo
 │   ├── dependabot.yml     # Keeps every pinned action current. Read only from the owning repo
 │   └── release.yml        # How GitHub groups a release's generated notes
-├── assets/                # branding/, diagrams/, html/ and screenshots/ to start
+├── assets/                # Its README alone, naming a folder for each kind of file
 ├── docs/                  # The seven folders these standards keep, and templates/
 └── README.md, LICENSE, .editorconfig, .env.example, .gitattributes, .gitignore, .markdownlint.json
 ```
@@ -101,7 +101,7 @@ Every fork or new project seeded from this standards-based repository must maint
 | **`SECURITY.md`** | Responsibility disclosure.            | Provides a path for ethical vulnerability reporting.                                                                                                                                                |
 | **`CODEOWNERS`**  | Review accountability.                | Ensures changes are routed to the right experts.                                                                                                                                                    |
 | **`.gitignore`**  | Noise cancellation.                   | Prevents secrets and artifacts from leaking into Git.                                                                                                                                               |
-| **`assets/`**     | A home for what presents the project. | Every repository carries it, whatever the project: it starts with `branding/`, `screenshots/`, `diagrams/` and `html/`, and the Markdown Kit makes a folder there for each part of a page it draws. |
+| **`assets/`**     | A home for what presents the project. | Every repository carries it, whatever the project: it starts out with only its README, and the Markdown Kit makes it, and a folder in it for each part of a page it draws, whenever one is missing. |
 
 ---
 
