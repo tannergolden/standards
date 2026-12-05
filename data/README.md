@@ -101,8 +101,9 @@ which is a move by another name. `release.yml` prunes superseded release pages, 
 **`protect-major-tags.json`** covers bare majors such as `v1`, with the same three rules and one
 bypass: GitHub Actions, the app every `GITHUB_TOKEN` push is made as. A moving major is the entire
 mechanism behind pinning `@v1`, so it has to move at each release, and `release.yml` moves it with
-the `GITHUB_TOKEN`. Nothing else can: not a person, and not a personal access token, so a leaked
-token cannot re-point what every consumer runs. Creating a major stays open, because the first
+the `GITHUB_TOKEN`. A person pushing with a personal access token cannot. Any workflow run in the
+repository pushes as GitHub Actions too, though, so whoever can push a workflow file there, or push
+to its default branch and dispatch Cut Release, can move a major. Creating a major stays open, because the first
 release of a new major line creates its tag.
 
 A pin fixes only the file it names. The actions and workflows that file calls are named at `@v1`, so

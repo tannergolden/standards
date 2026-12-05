@@ -365,9 +365,10 @@ jobs:
             # Force-moved by design: this IS the moving major tag, and
             # moving it is what makes a fix reach everyone pinned to it.
             # The push authenticates as GitHub Actions, the one actor
-            # protect-major-tags.json lets move a major. A person, or a
-            # personal token, is refused, so a leaked token cannot re-point
-            # what every consumer runs.
+            # protect-major-tags.json lets move a major. A person pushing
+            # with a personal token is refused; a workflow anyone pushed to
+            # this repository is not, which is why write access here is
+            # kept to the people who release it.
             git tag -f "$MAJOR"
             git push --force "$REMOTE" "$MAJOR"
             echo "::warning title=Major tag moved::${MAJOR} now points at ${VERSION}. Every repository pinned to @${MAJOR} runs this code on its next workflow run."

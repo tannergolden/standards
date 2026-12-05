@@ -331,9 +331,11 @@ words belong to the machine that sealed it.
 The default `GITHUB_TOKEN` can do everything else: read a public template, push the branch, open the
 pull request - once **Allow GitHub Actions to create and approve pull requests** is on, which 🎯
 Apply Standards' `apply-settings` sets - and keep the issue. `BOT_ACCESS_TOKEN` is the same secret
-every automation pull request here uses: a PAT with the `repo` and `workflow` scopes, or a
-fine-grained token with **Contents**, **Pull requests**, **Issues** and **Workflows** write on your
-repository - plus **Contents** read on the template, when the template is private.
+every automation pull request here uses: preferably a fine-grained token with **Contents**, **Pull
+requests**, **Issues** and **Workflows** write on your repository alone - plus **Contents** read on
+the template, when the template is private - or a classic PAT with the `repo` and `workflow` scopes.
+A classic PAT reaches every repository you can, the standards and the template included, so a leak
+of it reaches them too.
 
 **What the token can do is read from the token.** A classic PAT names its scopes, so one without
 `workflow` is treated like no token for workflow files: they wait, and everything else arrives. A
