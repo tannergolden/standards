@@ -477,7 +477,7 @@ jobs:
               echo "  ci:"
               echo "    uses: tannergolden/standards/.github/workflows/ci.yml@v1"
               echo "    with:"
-              echo "      lint-command: 'golangci-lint run'"
+              echo "      lint-command: 'go vet ./...'"
               echo "      test-command: 'go test ./...'"
               echo "      build-command: 'go build ./...'"
               echo "\`\`\`"

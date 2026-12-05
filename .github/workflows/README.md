@@ -43,7 +43,7 @@ jobs:
   ci:
     uses: tannergolden/standards/.github/workflows/ci.yml@v1
     with:
-      lint-command: 'golangci-lint run'
+      lint-command: 'go vet ./...'
       test-command: 'go test ./...'
       build-command: 'go build ./...'
 ```
