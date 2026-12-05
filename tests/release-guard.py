@@ -175,6 +175,22 @@ class TestTheVersionMustMoveForward:
         result = self._released(run_shell, released, ["v1.10.0"], "v1.9.0", fake_gh)
         assert result.returncode != 0, result
 
+    def test_a_fix_to_the_previous_major_is_still_accepted(self, run_shell, released, fake_gh):
+        """The defect: once v2.0.0 was out, no v1 fix could ever be cut."""
+        result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v1.20.1", fake_gh)
+        assert result.returncode == 0, result
+        assert result.outputs["latest"] == "false"
+        assert result.outputs["major"] == "v1"
+
+    def test_the_previous_major_still_only_moves_forward(self, run_shell, released, fake_gh):
+        result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v1.19.9", fake_gh)
+        assert result.returncode != 0, result
+
+    def test_the_newest_of_all_is_marked_latest(self, run_shell, released, fake_gh):
+        result = self._released(run_shell, released, ["v1.20.0", "v2.0.0"], "v2.0.1", fake_gh)
+        assert result.returncode == 0, result
+        assert result.outputs["latest"] == "true"
+
     def test_fails_closed_when_the_release_list_cannot_be_read(
         self, run_shell, released, fake_gh
     ):

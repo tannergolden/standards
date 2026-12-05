@@ -155,14 +155,30 @@ jobs:
               | reverse
             ' /tmp/releases.jsonl)"
 
+          # ⚠️ THE LATEST RELEASE IS NEVER PRUNED, however old its page. A fix
+          # to an earlier major, v1.20.1 after v2.0.0, is the newest page by
+          # date, and keeping only that one deleted v2.0.0's: then GitHub's
+          # latest release, which tells every repository on v1 that v2 is
+          # out, named v1 again. A repository with no release yet answers
+          # 404; any other failure stops the run before anything is deleted.
+          if ! LATEST_TAG="$(gh api "repos/${REPO}/releases/latest" --jq '.tag_name' 2>&1)"; then
+            case "$LATEST_TAG" in
+              *"HTTP 404"*) LATEST_TAG="" ;;
+              *) echo "::error title=Prune releases::Could not read the latest release of ${REPO}, which is never pruned: ${LATEST_TAG}"; exit 1 ;;
+            esac
+          fi
+
           total="$(jq 'length' <<<"$ordered")"
-          doomed="$(jq --argjson keep "$KEEP" '.[$keep:]' <<<"$ordered")"
+          kept_releases="$(jq --argjson keep "$KEEP" --arg latest "$LATEST_TAG" \
+            '.[:$keep] + (.[$keep:] | map(select(.tag_name == $latest)))' <<<"$ordered")"
+          doomed="$(jq --argjson keep "$KEEP" --arg latest "$LATEST_TAG" \
+            '.[$keep:] | map(select(.tag_name != $latest))' <<<"$ordered")"
           count="$(jq 'length' <<<"$doomed")"
 
-          echo "Eligible releases: ${total}   keeping: ${KEEP}   deleting: ${count}"
+          echo "Eligible releases: ${total}   keeping: $(jq 'length' <<<"$kept_releases")   deleting: ${count}"
           echo
 
-          jq -r --argjson keep "$KEEP" '.[:$keep][] | "  KEEP    \(.tag_name)  (\(.published_at))"' <<<"$ordered"
+          jq -r '.[] | "  KEEP    \(.tag_name)  (\(.published_at))"' <<<"$kept_releases"
           jq -r '.[] | "  DELETE  \(.tag_name)  (\(.published_at))"' <<<"$doomed"
 
           # With delete-tags on, the sweep: every plain vX.Y.Z tag that no
@@ -177,7 +193,7 @@ jobs:
           # there was nothing to sweep, never that the question went unasked.
           orphans=""
           if [ "$DELETE_TAGS" = "true" ]; then
-            kept="$(jq -r --argjson keep "$KEEP" '.[:$keep][].tag_name' <<<"$ordered")"
+            kept="$(jq -r '.[].tag_name' <<<"$kept_releases")"
             paged="$(jq -r '.[].tag_name' <<<"$doomed")"
             refs="$(gh api --paginate "repos/${REPO}/git/matching-refs/tags/v" --jq '.[].ref')"
             versions="$(printf '%s\n' "$refs" | sed 's|^refs/tags/||' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)"

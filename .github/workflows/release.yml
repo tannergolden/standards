@@ -190,16 +190,30 @@ jobs:
             echo "::error title=Release::Could not read the existing releases of ${GITHUB_REPOSITORY} to check this version moves forward: ${PUBLISHED}. Refusing to publish rather than assuming."
             exit 1
           fi
-          LATEST="$(printf '%s\n' "$PUBLISHED" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
+          #
+          # ⚠️ FORWARD WITHIN ITS OWN MAJOR. Once v2.0.0 is out, v1.20.1 is
+          # still a fix every repository on @v1 needs, so the version is
+          # compared with the newest release of its own major, and marked
+          # the latest release only when it is the newest of all.
+          MAJOR="${VERSION%%.*}"
+          RELEASES="$(printf '%s\n' "$PUBLISHED" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+          LATEST="$(printf '%s\n' "$RELEASES" | grep -E "^${MAJOR}\." | sort -V | tail -n 1 || true)"
           if [ -n "$LATEST" ]; then
             NEWEST="$(printf '%s\n%s\n' "$LATEST" "$VERSION" | sort -V | tail -n 1)"
             if [ "$NEWEST" != "$VERSION" ] || [ "$VERSION" = "$LATEST" ]; then
-              echo "::error title=Release::'$VERSION' is not newer than the current release '$LATEST'. Publishing it would mark an older version as latest and move the major tag backwards, downgrading every repository pinned to it."
+              echo "::error title=Release::'$VERSION' is not newer than the current ${MAJOR} release '$LATEST'. Publishing it would move ${MAJOR} backwards, downgrading every repository pinned to it."
               exit 1
             fi
           fi
+          HIGHEST="$(printf '%s\n%s\n' "$RELEASES" "$VERSION" | grep . | sort -V | tail -n 1)"
+          if [ "$HIGHEST" = "$VERSION" ]; then
+            echo "latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Release::'$VERSION' is a ${MAJOR} release, and '$HIGHEST' stays the latest release."
+          fi
 
-          echo "major=${VERSION%%.*}" >> "$GITHUB_OUTPUT"
+          echo "major=${MAJOR}" >> "$GITHUB_OUTPUT"
 
       # Actions resolve `uses:` against the ref they are called at, so every
       # action a workflow names must exist at the tag being cut. Checked
@@ -333,6 +347,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ inputs.version }}
           MAJOR: ${{ steps.check.outputs.major }}
+          LATEST: ${{ steps.check.outputs.latest }}
           MOVE_MAJOR: ${{ inputs.move-major }}
           ACTOR: ${{ github.actor }}
           ACTOR_ID: ${{ github.actor_id }}
@@ -361,7 +376,7 @@ jobs:
           gh release create "$VERSION" \
             --title "$VERSION" \
             --generate-notes \
-            --latest
+            "--latest=${LATEST}"
 
           {
             echo "### 🏷️ Released $VERSION"

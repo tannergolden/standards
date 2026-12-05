@@ -117,10 +117,20 @@ class TestOnlyAReleaseMovesAMajor:
         assert step["env"]["GH_TOKEN"].replace(" ", "") in ("${{secrets.GITHUB_TOKEN}}", "${{github.token}}")
 
 
-def _prune(run_shell, fake_gh, tmp_path, **env):
+def _prune(run_shell, fake_gh, tmp_path, latest: str | None = None, **env):
     defaults = dict(GH_TOKEN="t", REPO="o/r", KEEP="1", DRY_RUN="false",
                     INCLUDE_PRERELEASES="false", DELETE_TAGS="true")
     defaults.update(env)
+    # The latest release, asked for before the list: ahead of every other
+    # route, since "releases" would match it too. None is a repository
+    # GitHub names no latest release for, which answers 404.
+    if latest is None:
+        fake_gh.routes.insert(0, ("releases/latest", "gh: Not Found (HTTP 404)", 1))
+    elif "HTTP" in latest:
+        fake_gh.routes.insert(0, ("releases/latest", latest, 1))
+    else:
+        fake_gh.routes.insert(0, ("releases/latest", json.dumps({"tag_name": latest}), 0))
+    fake_gh._write()
     return run_shell(
         workflow_step_shell(PRUNE, "prune", "🧹 Prune"),
         cwd=tmp_path,
@@ -195,6 +205,33 @@ class TestThePruneSweepsEveryTagNoKeptReleaseStandsOn:
         fake_gh.route("releases", json.dumps([_release("v1.9.0", "2026-09-26T00:00:00Z")]))
         result = _prune(run_shell, fake_gh, tmp_path)
         assert result.returncode != 0, result
+
+
+class TestTheLatestReleaseIsNeverPruned:
+    """A fix to an earlier major is the newest page by date; the latest release must outlive it."""
+
+    def test_a_v1_fix_after_v2_keeps_both_pages(self, run_shell, fake_gh, tmp_path):
+        fake_gh.route("matching-refs", _refs("v1", "v2", "v1.20.0", "v1.20.1", "v2.0.0"))
+        fake_gh.route("releases", json.dumps([
+            _release("v1.20.1", "2027-03-02T00:00:00Z"),
+            _release("v2.0.0", "2027-03-01T00:00:00Z"),
+            _release("v1.20.0", "2027-02-01T00:00:00Z"),
+        ]))
+        fake_gh.route("release delete", "")
+        fake_gh.route("git/refs/tags", "")
+        result = _prune(run_shell, fake_gh, tmp_path, latest="v2.0.0", DELETE_TAGS="false")
+        assert result.returncode == 0, result
+        deletes = [c for c in fake_gh.calls if "release delete" in c]
+        assert any("v1.20.0" in c for c in deletes), deletes
+        assert not any("v2.0.0" in c or "v1.20.1" in c for c in deletes), deletes
+
+    def test_a_failure_to_read_the_latest_deletes_nothing(self, run_shell, fake_gh, tmp_path):
+        fake_gh.route("releases", json.dumps([_release("v1.9.0", "2026-09-26T00:00:00Z"),
+                                              _release("v1.8.0", "2026-08-26T00:00:00Z")]))
+        fake_gh.route("release delete", "")
+        result = _prune(run_shell, fake_gh, tmp_path, latest="gh: Server Error (HTTP 502)", DELETE_TAGS="false")
+        assert result.returncode != 0, result
+        assert not [c for c in fake_gh.calls if "release delete" in c]
 
 
 class TestTheGuardInThePruneStillProtectsTheMajor:
