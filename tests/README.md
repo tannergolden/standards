@@ -97,14 +97,12 @@ _Every script, every shell block._
 | [`release-pruning.py`](release-pruning.py)                                         | Deleting a published release is a decision a person makes.                                    |
 | [`release-tag-contract.py`](release-tag-contract.py)                               | A version tag is kept for good, a major moves by release alone, and four files must agree.    |
 | [`required-checks.py`](required-checks.py)                                         | Every required check comes from GitHub Actions, and nothing behind one can forge it.          |
-| [`ruleset-drift.py`](ruleset-drift.py)                                             | A dry run of the rulesets says what differs, not only that a ruleset exists.                  |
 | [`ruleset-preflight.py`](ruleset-preflight.py)                                     | An unreadable workflow directory is a token problem, and must say so.                         |
 | [`schedule-documentation.py`](schedule-documentation.py)                           | The schedule page states two rules the repository itself breaks.                              |
 | [`script-error-messages.py`](script-error-messages.py)                             | A script must name the problem, not print a Python traceback.                                 |
 | [`script-requirements.py`](script-requirements.py)                                 | The template's own scripts get their requirements before CI runs them.                        |
 | [`small-correctness.py`](small-correctness.py)                                     | Three narrow defects, each one an unknown being read as a benign answer.                      |
 | [`spelling-check.py`](spelling-check.py)                                           | The spelling check annotates each typo on its line, then fails on any.                        |
-| [`standards-drift.py`](standards-drift.py)                                         | The drift check reads every repository, names no private one, writes nothing.                 |
 | [`stub-delivery-docs.py`](stub-delivery-docs.py)                                   | Only one mechanism installs trigger stubs, and the docs must name it.                         |
 | [`template-identity-rewrite.py`](template-identity-rewrite.py)                     | Dotfiles are not suffixes, so three entries could never match.                                |
 | [`template-sync-decisions.py`](template-sync-decisions.py)                         | Every decision the planner can make, for every situation it can be in.                        |

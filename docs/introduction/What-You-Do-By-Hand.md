@@ -59,9 +59,6 @@ What each workflow does with the App, and what a half-configured App does: [🔐
 > [!WARNING]
 > **A configured App that cannot mint fails the job.** A key GitHub refuses, or an App not installed on the repository, stops the run with an error that names the fix. It never falls back to the personal tokens below, so a broken App cannot hide behind them.
 
-> [!NOTE]
-> **🧭 Standards Drift, in `tannergolden/standards` itself, needs the App too.** Its weekly check reads the settings and rulesets of every repository the App is installed on, with a token narrowed to read, so that repository holds the same `BOT_APP_ID` variable and `BOT_APP_PRIVATE_KEY` secret. Without them the check skips with a notice.
-
 ### Without the App: the admin token
 
 Without the App, two of the three 🎯 Apply Standards jobs need a personal access token instead, a credential the built-in `GITHUB_TOKEN` can never have. Making it is yours, once:

@@ -14,12 +14,6 @@
 # is the stable identity, and it is the thing a human reads in the settings
 # UI anyway.
 #
-# A DRY RUN COMPARES. Each ruleset that exists is read and compared with its
-# file, and reported as up to date or by the parts that differ; one that does
-# not exist is reported as missing. With GITHUB_OUTPUT set it also writes
-# `drift`, `drifting` (the differing rulesets' names, as JSON) and
-# `unreadable`, which is what 🧭 Standards Drift reads.
-#
 # ⚠️ THE PREFLIGHT IS THE POINT. A ruleset names required status checks by
 # `<job id> / <job name>`. A required check that nothing in the repository
 # can ever report does not FAIL a pull request - it leaves it PENDING, so
@@ -195,76 +189,11 @@ fi
 # --- Apply -------------------------------------------------------------------
 
 # Snapshot the existing rulesets once. Re-reading per file would race any
-# ruleset created earlier in this same run. A real run treats a listing it
-# could not read as no rulesets, as it always has; a dry run says so instead
-# of claiming every ruleset is missing.
-LISTED=true
-EXISTING="$(gh api "repos/${TARGET_REPO}/rulesets" --paginate --jq '.[] | [.id, .name] | @tsv' 2>/dev/null)" ||
-  { EXISTING=''; LISTED=false; }
-
-# --- Comparing, in a dry run -------------------------------------------------
-#
-# A dry run used to say it "would UPDATE" every ruleset that already existed,
-# whether or not anything in it differed, so a preview could not tell drift
-# from a repository already on the standard. It now reads each live ruleset
-# and compares what the published file states: the target, the enforcement,
-# the conditions, the bypass actors and the rules, each rule matched by its
-# type. Arrays compare in any order. Only the fields the file names are
-# compared, so a field GitHub reports with its default (a newer pull request
-# option, an empty list) is not drift, while a rule the live ruleset adds
-# beyond the file is. A file with no bypass actors means none.
-#
-# GitHub shows a ruleset's bypass actors only to a token allowed to see
-# them. When the live ruleset carries no `bypass_actors` at all, they are
-# reported as not compared rather than as drift.
-#
-# Prints one tab-separated line: what differs (empty when nothing does),
-# and whether the bypass actors were visible.
-# shellcheck disable=SC2016 # a jq program: its $names are jq's, not the shell's
-COMPARE='
-  def norm:
-    if type == "object" then
-      with_entries(.value |= norm)
-      | with_entries(select(.value != null and .value != [] and .value != {}))
-    elif type == "array" then map(norm) | sort_by(tojson)
-    else . end;
-  def project($w):
-    if ($w | type) == "object" and type == "object" then
-      . as $have | reduce ($w | keys_unsorted[]) as $k ({}; .[$k] = ($have[$k] | project($w[$k])))
-    elif ($w | type) == "array" and type == "array" and ($w | length) > 0 and all($w[]; type == "object") then
-      (reduce $w[] as $e ({}; . * $e)) as $shape | map(project($shape))
-    else . end;
-  def blank: if . == {} or . == [] then null else . end;
-  def same($w; $h): ($w | norm | blank) == ($h | project($w) | norm | blank);
-  . as $have
-  | ($want.rules // []) as $wr
-  | ($have.rules // []) as $hr
-  | ([$wr[].type] | unique) as $wt
-  | ([$hr[].type] | unique) as $ht
-  | ([$wt[] as $t
-      | select($ht | index($t))
-      | select(same([$wr[] | select(.type == $t)]; [$hr[] | select(.type == $t)]) | not)
-      | "\($t) changed"]
-     + [($wt - $ht)[] | "\(.) missing"]
-     + [($ht - $wt)[] | "\(.) not in the published set"]) as $rules
-  | ($have | has("bypass_actors")) as $visible
-  | [ (if ($want | has("target")) and $want.target != $have.target then "target" else empty end),
-      (if $want.enforcement != $have.enforcement then "enforcement" else empty end),
-      (if same($want.conditions // {}; $have.conditions // {}) then empty else "conditions" end),
-      (if $visible and (same($want.bypass_actors // []; $have.bypass_actors) | not) then "bypass actors" else empty end),
-      (if ($rules | length) > 0 then "rules (\($rules | join(", ")))" else empty end) ]
-  | [join(", "), ($visible | tostring)]
-  | @tsv
-'
+# ruleset created earlier in this same run.
+EXISTING="$(gh api "repos/${TARGET_REPO}/rulesets" --paginate --jq '.[] | [.id, .name] | @tsv' 2>/dev/null || true)"
 
 applied=0
 failed=0
-current=0
-differing=0
-created=0
-unreadable=0
-DRIFTING=()
-DETAILS=()
 
 for file in "${FILES[@]}"; do
   base="$(basename "$file")"
@@ -296,33 +225,10 @@ for file in "${FILES[@]}"; do
   ID="$(printf '%s\n' "$EXISTING" | awk -F'\t' -v n="$NAME" '$2 == n {print $1; exit}')"
 
   if [ "$DRY_RUN" = "true" ]; then
-    if [ "$LISTED" != "true" ]; then
-      echo "[dry run] could not compare '${NAME}': the rulesets of ${TARGET_REPO} could not be listed."
-      unreadable=$((unreadable + 1))
-    elif [ -z "$ID" ]; then
-      echo "[dry run] would CREATE '${NAME}'"
-      created=$((created + 1))
-      DRIFTING+=("$NAME")
-      DETAILS+=("\`${NAME}\`: missing, would be created")
-    elif ! LIVE="$(gh api "repos/${TARGET_REPO}/rulesets/${ID}" 2>/dev/null)" ||
-      ! RESULT="$(jq -r --argjson want "$BODY" "$COMPARE" <<< "$LIVE" 2>/dev/null)"; then
-      echo "[dry run] would UPDATE '${NAME}' (id ${ID}); it could not be read, so what differs is unknown."
-      unreadable=$((unreadable + 1))
+    if [ -n "$ID" ]; then
+      echo "[dry run] would UPDATE '${NAME}' (id ${ID})"
     else
-      DIFFERS="${RESULT%%$'\t'*}"
-      VISIBLE="${RESULT##*$'\t'}"
-      if [ -z "$DIFFERS" ]; then
-        echo "[dry run] '${NAME}' (id ${ID}) is up to date."
-        current=$((current + 1))
-      else
-        echo "[dry run] would UPDATE '${NAME}' (id ${ID}): differs in ${DIFFERS}."
-        differing=$((differing + 1))
-        DRIFTING+=("$NAME")
-        DETAILS+=("\`${NAME}\`: differs in ${DIFFERS}")
-      fi
-      if [ "$VISIBLE" != "true" ]; then
-        echo "          Its bypass actors are not visible to this token, so they were not compared."
-      fi
+      echo "[dry run] would CREATE '${NAME}'"
     fi
     applied=$((applied + 1))
     continue
@@ -353,12 +259,6 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo ""
     if [ "$DRY_RUN" = "true" ]; then
       echo "Dry run: **${applied}** ruleset(s) would be applied to \`${TARGET_REPO}\`. Nothing was changed."
-      echo ""
-      echo "Compared with the live rulesets: **${current}** up to date, **${differing}** differ, **${created}** missing, **${unreadable}** could not be read."
-      if [ ${#DETAILS[@]} -gt 0 ]; then
-        echo ""
-        printf -- '- %s\n' "${DETAILS[@]}"
-      fi
     else
       echo "Applied **${applied}** ruleset(s) to \`${TARGET_REPO}\`."
     fi
@@ -377,16 +277,6 @@ if [ "$failed" -gt 0 ]; then
 fi
 
 if [ "$DRY_RUN" = "true" ]; then
-  # What a drift check reads: whether anything differs, which rulesets by
-  # their published names, and how many could not be compared at all.
-  if [ -n "${GITHUB_OUTPUT:-}" ]; then
-    {
-      if [ $((differing + created)) -gt 0 ]; then echo "drift=true"; else echo "drift=false"; fi
-      echo "drifting=$(if [ ${#DRIFTING[@]} -gt 0 ]; then printf '%s\n' "${DRIFTING[@]}"; fi | jq -Rsc 'split("\n") | map(select(length > 0))')"
-      echo "unreadable=${unreadable}"
-    } >> "$GITHUB_OUTPUT"
-  fi
-  echo "Compared: ${current} up to date, ${differing} differ, ${created} missing, ${unreadable} could not be read."
   echo "Done: ${applied} ruleset(s) would be applied. Set DRY_RUN=false to apply them."
 else
   echo "Done: ${applied} ruleset(s)."
