@@ -61,6 +61,8 @@ class TestTheReusableWorkflow:
         jobs = self.jobs()
         assert jobs["check"]["permissions"] == {"contents": "read"}
         assert jobs["sync"]["permissions"] == {"contents": "write", "issues": "write", "pull-requests": "write"}
+        assert jobs["redraw"]["permissions"] == {"contents": "read"}
+        assert jobs["deliver"]["permissions"] == {"contents": "write", "pull-requests": "write"}
 
     def test_the_published_stub_declares_exactly_the_union_as_its_ceiling(self):
         header = (ROOT / WORKFLOW).read_text(encoding="utf-8").split("\n---\n", 1)[0]
@@ -125,9 +127,12 @@ class TestTheReusableWorkflow:
         push = next(i for i, s in enumerate(steps) if s.get("uses", "").startswith(
             "tannergolden/standards/.github/actions/open-pr"))
         assert hold < push
-        # Exactly the runs whose own pull request does not ask to merge itself.
+        # Exactly the runs whose own pull request does not ask to merge
+        # itself, among those this job proposes: one with a redraw to run is
+        # held and proposed by `deliver`.
         assert steps[hold]["if"].replace(" ", "") == (
-            "${{steps.sync.outputs.changed=='true'&&!(inputs.automerge&&steps.sync.outputs.clean=='true')}}")
+            "${{steps.sync.outputs.changed=='true'&&steps.sync.outputs.redraw==''"
+            "&&!(inputs.automerge&&steps.sync.outputs.clean=='true')}}")
 
     def test_a_push_never_takes_the_place_of_a_sync_waiting_its_turn(self):
         header = (ROOT / WORKFLOW).read_text(encoding="utf-8").split("\n---\n", 1)[0]
@@ -304,7 +309,7 @@ class TestTheWorkflowFilePolicy:
         base = {"GITHUB_ACTION_PATH": str(ROOT / ".github/actions/template-sync"), "MODE": "run",
                 "TEMPLATE_DIR": str(sync_world.template), "TEMPLATE": "", "REF": "v1", "WORKFLOW_FILES": "auto",
                 "WORKFLOW_TOKEN": "", "OWNER_NAME": "", "REPOSITORY": "a/b", "VERSION": "", "MAP": "",
-                "PATH": curl.path, **SYNC_ENV}
+                "REDRAW": "now", "PATH": curl.path, **SYNC_ENV}
         result = run_shell(shell, cwd=sync_world.repo, env={**base, **env})
         assert result.returncode == 0, result.output
         return result, sync_world.text(self.CHECKS) == self.RELEASED
@@ -348,12 +353,12 @@ class TestTheActionDispatches:
         shell = workflow_step_shell(ACTION, None, "sync")
         base = {"GITHUB_ACTION_PATH": str(ROOT / ".github/actions/template-sync"), "MODE": "run", "TEMPLATE_DIR": "",
                 "TEMPLATE": "", "REF": "v1", "WORKFLOW_FILES": "true", "OWNER_NAME": "", "REPOSITORY": "a/b",
-                "VERSION": "", "MAP": "", **SYNC_ENV}
+                "VERSION": "", "MAP": "", "REDRAW": "now", **SYNC_ENV}
         return run_shell(shell, cwd=cwd, env={**base, **env})
 
     def test_an_unknown_mode_is_refused(self, run_shell, tmp_path):
         result = self.run(run_shell, tmp_path, MODE="sync-everything")
-        assert result.returncode == 1 and "mode must be 'run', 'check' or 'track'" in result.output
+        assert result.returncode == 1 and "mode must be 'run', 'check', 'track', 'redraw' or 'redrawn'" in result.output
 
     def test_run_without_a_template_clone_is_refused(self, run_shell, tmp_path):
         result = self.run(run_shell, tmp_path)

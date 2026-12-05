@@ -69,8 +69,10 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import base64
 import dataclasses
 import difflib
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -2165,13 +2167,30 @@ def redraw_indexes(repo: pathlib.Path, paths: Iterable[str], title: str = "Templ
 # every repository, on every release, whether its owner touched a thing or
 # not. So a template names the command that redraws such files, as
 # `# redraw: COMMAND` in its list, and once a sync has written, it runs:
-# from the repository root, without a shell, and with no token in reach -
-# only the variables a program needs to start. What it changes joins the
-# pull request. One that fails is said in the pull request, which then never
-# merges itself; the sync it follows is still proposed.
+# from the repository root, without a shell, and with only the variables a
+# program needs to start. What it changes joins the pull request. One that
+# fails is said in the pull request, which then never merges itself; the
+# sync it follows is still proposed.
+#
+# ⚠️ IN THE WORKFLOW IT RUNS IN A JOB OF ITS OWN, WITH NO SECRET IN IT. The
+# command runs this repository's own code, and a runner holds every secret
+# its job names, so in the job that syncs, that code could read
+# BOT_ACCESS_TOKEN however bare its environment. So the workflow syncs with
+# `--redraw later`: the report holds a note in place of the outcome, the
+# sync job stages what it wrote, `redraw` runs the command there in a job
+# with a read-only token and hands on only its edit, and `redrawn`, in the
+# job that proposes the pull request, applies that edit without running
+# anything from the repository and puts the outcome where the note was.
 REDRAW_SECONDS = 300
 REDRAW_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "SYSTEMROOT")
 REDRAW_TAIL = 20
+REDRAW_MARK = ("<!-- template-sync:redraw -->", "<!-- /template-sync:redraw -->")
+# Characters of compressed edit one job hands the next: it travels in one
+# environment variable, and Linux holds one to 128 KiB.
+REDRAW_HANDOFF = 120_000
+# What a generator may do to a file. Anything else - a symlink, an
+# executable, a mode changed, a submodule - is no generator's work.
+REDRAW_SUMMARY = re.compile(r"^ (?:create|delete) mode 100644 \S")
 
 
 def _unstaged(root: pathlib.Path) -> dict[str, str | None]:
@@ -2240,7 +2259,7 @@ EXPLAINED = frozenset({"conflict", "deferred", "kept", "unsafe", "restored", "ow
 def render_report(*, template: str, version: str, previous: str, decisions: list[Decision],
                   list_changed: bool, mapping: Mapping | None = None, redrawn: Iterable[str] = (),
                   relocation: Relocation | None = None, command: list[str] | None = None,
-                  remade: Iterable[str] = (), problem: str = "") -> str:
+                  remade: Iterable[str] = (), problem: str = "", later: bool = False) -> str:
     where = relocation.here if relocation else (lambda path: path)
     groups: dict[str, list[Decision]] = {}
     for decision in decisions:
@@ -2267,20 +2286,11 @@ def render_report(*, template: str, version: str, previous: str, decisions: list
     if redrawn:
         lines += ["🗂️ Every machined index this changed was redrawn from the tree, as Machined Indexes "
                   "would: " + ", ".join(f"`{p}`" for p in redrawn) + ".", ""]
-    remade = sorted(remade)
-    said = f"`{shlex.join(command)}`" if command else "The template's redraw command"
-    if remade:
-        lines += [f"🧮 What this repository generates from its own files was redrawn with {said}, as the "
-                  "template's list asks: " + ", ".join(f"`{p}`" for p in remade) + ".", ""]
-    if problem:
-        head, _, rest = problem.partition("\n")
-        lines += ["> [!WARNING]",
-                  f"> {said} {head.rstrip(':')}, so what this repository generates may be out of date. "
-                  "Run it yourself once this merges. This pull request never merges itself while it says so.", ""]
-        if rest:
-            fence = "`" * max(3, 1 + max((len(run) for run in re.findall(r"`+", rest)), default=0))
-            lines += ["<details><summary>What it said</summary>", "", f"{fence}text", rest, fence, "",
-                      "</details>", ""]
+    if later and command:
+        lines += [REDRAW_MARK[0], f"🧮 {redraw_said(command)} runs next, in a job of its own with no "
+                  "token in reach. What it changes joins this pull request.", REDRAW_MARK[1], ""]
+    else:
+        lines += redraw_lines(command, remade, problem)
     for key, title in HEADINGS:
         items = groups.get(key)
         if not items:
@@ -2309,6 +2319,30 @@ def render_report(*, template: str, version: str, previous: str, decisions: list
             "> one to keep it as yours, or add a rule under **Your rules**.",
         ]
     return "\n".join(lines) + "\n"
+
+
+def redraw_said(command: list[str] | None) -> str:
+    return f"`{shlex.join(command)}`" if command else "The template's redraw command"
+
+
+def redraw_lines(command: list[str] | None, remade: Iterable[str], problem: str) -> list[str]:
+    """What the report says of a redraw that ran: the files it drew, and what went wrong."""
+    lines: list[str] = []
+    remade = sorted(remade)
+    said = redraw_said(command)
+    if remade:
+        lines += [f"🧮 What this repository generates from its own files was redrawn with {said}, as the "
+                  "template's list asks: " + ", ".join(f"`{p}`" for p in remade) + ".", ""]
+    if problem:
+        head, _, rest = problem.partition("\n")
+        lines += ["> [!WARNING]",
+                  f"> {said} {head.rstrip(':')}, so what this repository generates may be out of date. "
+                  "Run it yourself once this merges. This pull request never merges itself while it says so.", ""]
+        if rest:
+            fence = "`" * max(3, 1 + max((len(run) for run in re.findall(r"`+", rest)), default=0))
+            lines += ["<details><summary>What it said</summary>", "", f"{fence}text", rest, fence, "",
+                      "</details>", ""]
+    return lines
 
 
 def pr_body(report: str) -> str:
@@ -2482,6 +2516,7 @@ class Result:
     report: str
     remade: list[str] = dataclasses.field(default_factory=list)
     redraw_problem: str = ""
+    redraw_later: list[str] = dataclasses.field(default_factory=list)
 
 
 def text_of(data: bytes, path: str) -> str:
@@ -2502,6 +2537,7 @@ def run(
     name: str = "",
     write: bool = True,
     mapping: Mapping | None = None,
+    redraw_later: bool = False,
 ) -> Result:
     """Sync `repo` from the template repository at `template_dir` (bare or not).
 
@@ -2819,6 +2855,7 @@ def run(
     command = [] if mapping else redraw_command(target_list)
     remade: list[str] = []
     problem = ""
+    later: list[str] = []
     if changed:
         writes[lock_path] = Side(lock_side.mode if lock_side else "100644",
                                  dump_lock(new_lock, mapping.name if mapping else "🔄 Template Sync").encode("utf-8"))
@@ -2828,14 +2865,16 @@ def run(
             redrawn = redraw_indexes(repo, sorted(
                 relocation.here(p) for p in synced & settled
                 if p.endswith(".md") and p not in special and (workflow_files or not p.startswith(WORKFLOW_DIR))))
-            if command:
+            if command and redraw_later:
+                later = command
+            elif command:
                 remade, problem = redraw(repo, command)
 
     report = render_report(template=template, version=version, previous=previous, decisions=decisions,
                            list_changed=list_changed, mapping=mapping, redrawn=redrawn, relocation=relocation,
-                           command=command, remade=remade, problem=problem)
+                           command=command, remade=remade, problem=problem, later=bool(later))
     return Result(decisions, new_lock, list_text or "", list_changed, changed, version, previous, report,
-                  remade, problem)
+                  remade, problem, later)
 
 
 def mapped_lock(repo: pathlib.Path, template_dir: pathlib.Path, *, template: str, ref: str,
@@ -3098,6 +3137,7 @@ def cmd_run(args: argparse.Namespace) -> int:
             name=args.name,
             write=not args.dry_run,
             mapping=mapping,
+            redraw_later=args.redraw == "later",
         )
     except Skip as skip:
         print(f"::notice title=Template sync::{skip}")
@@ -3105,6 +3145,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         write_output("changed", "false")
         write_output("clean", "true")
         write_output("pending", "0")
+        write_output("redraw", "")
         return 0
     conflicts = [d for d in result.decisions if d.outcome == "conflict"]
     deferred = [d for d in result.decisions if d.outcome == "deferred"]
@@ -3128,11 +3169,138 @@ def cmd_run(args: argparse.Namespace) -> int:
     # so the pull request waits for its owner, like a file that waits.
     write_output("clean", "true" if not result.lock.pending and not result.redraw_problem else "false")
     write_output("pending", str(len(result.lock.pending)))
+    # The command the next job runs, when the sync left it for later.
+    write_output("redraw", json.dumps(result.redraw_later) if result.redraw_later else "")
     write_output("version", result.version)
     write_output("pr-title", title if len(title) <= 100 else "chore(template): 🔄 sync with the template")
     write_output("commit-title", commit_title if len(commit_title) <= 100
                  else "chore(template): 🔄 sync with the template")
     write_output("report", pr_body(result.report))
+    return 0
+
+
+def redraw_argv(text: str) -> list[str]:
+    """The command a sync left for later, as `run` gave it."""
+    try:
+        command = json.loads(text)
+    except json.JSONDecodeError:
+        command = None
+    if not isinstance(command, list) or not command or not all(isinstance(a, str) and a for a in command):
+        raise SyncError("The redraw command is not the JSON list of arguments `run` gives.")
+    return command
+
+
+def cmd_redraw(args: argparse.Namespace) -> int:
+    """Run the redraw a sync left for later, in a checkout of what it staged, and hand on the edit.
+
+    This is the job with no secret in it: the command runs the repository's
+    own code. What it changed leaves as one compressed patch, the only thing
+    the job that proposes the pull request takes from here.
+    """
+    repo = pathlib.Path(args.repo_dir).resolve()
+    command = redraw_argv(args.command)
+    if git(repo, "status", "--porcelain").strip():
+        raise SyncError("The working tree already has changes. The redraw runs on a clean checkout of the staged sync.")
+    remade, problem = redraw(repo, command)
+    packed = ""
+    if remade:
+        git(repo, "add", "-A")
+        diff = git(repo, "diff", "--cached", "--binary", "--no-renames")
+        packed = base64.b64encode(gzip.compress(diff, 9)).decode("ascii")
+        if len(packed) > REDRAW_HANDOFF:
+            problem = (f"changed {len(remade)} file(s), more than one run can hand on to the job that "
+                       "proposes them" + (f"\n{problem}" if problem else ""))
+            remade, packed = [], ""
+    if problem:
+        print(f"::warning title=Template sync redraw::The template's redraw command "
+              f"{problem.splitlines()[0].rstrip(':')}. The pull request says what it said.")
+    print(f"{shlex.join(command)}: {len(remade)} file(s) redrawn.")
+    write_output("problem", problem)
+    write_output("patch", packed)
+    return 0
+
+
+# The first line of a problem the redraw job reports goes into the pull
+# request as prose. That job ran code nothing vouches for, so a line that is
+# not one of the plain sentences `redraw` writes is said in the fenced block
+# with the rest, where no markup or mention works.
+PLAIN_PROBLEM = re.compile(r"^[A-Za-z0-9 .,:;()'/_-]{1,200}$")
+
+
+def apply_redraw(repo: pathlib.Path, packed: str) -> tuple[list[str], str]:
+    """Apply the edit `redraw` handed on. The paths it changed, or why none of it was applied."""
+    try:
+        patch = gzip.decompress(base64.b64decode(packed, validate=True))
+    except (ValueError, OSError, EOFError):
+        return [], "handed on an edit that does not decode, so none of it was applied"
+    with tempfile.TemporaryDirectory() as scratch:
+        path = pathlib.Path(scratch) / "redraw.patch"
+        path.write_bytes(patch)
+        try:
+            summary = decode(git(repo, "apply", "--summary", str(path)))
+            listed = decode(git(repo, "apply", "--numstat", "-z", str(path)))
+        except SyncError:
+            return [], "handed on an edit that is not a patch, so none of it was applied"
+        odd = [line.strip() for line in summary.splitlines() if line.strip() and not REDRAW_SUMMARY.match(line)]
+        if odd:
+            return [], ("handed on an edit that does what no generator does, so none of it was applied: "
+                        + "; ".join(odd[:5]))
+        try:
+            git(repo, "apply", "--binary", str(path))
+        except SyncError as exc:
+            return [], f"handed on an edit that does not apply, so none of it was: {exc}"
+    paths = sorted({entry.split("\t", 2)[2] for entry in listed.split("\0") if entry.count("\t") >= 2})
+    return paths, ""
+
+
+def cmd_redrawn(args: argparse.Namespace) -> int:
+    """Apply what `redraw` handed on, and put its outcome in the report where the sync left a note.
+
+    This runs in the job that proposes the pull request, with the token, so
+    it runs nothing from the repository and trusts nothing the redraw job
+    said: the patch must only create, change or delete plain files, the
+    files named are the ones the patch touches, and a first line of its
+    problem that is not plain prose is fenced with the rest.
+    """
+    repo = pathlib.Path(args.repo_dir).resolve()
+    command = redraw_argv(args.command)
+    problem = os.environ.get("PROBLEM", "")
+    packed = os.environ.get("PATCH", "")
+    report = os.environ.get("REPORT", "")
+    remade: list[str] = []
+    if args.finished != "true":
+        problem, packed = "did not finish: the job that runs it failed, and its log says why", ""
+    elif problem:
+        head = problem.partition("\n")[0]
+        if not PLAIN_PROBLEM.match(head):
+            problem = "did not finish cleanly\n" + problem
+    if packed:
+        remade, refused = apply_redraw(repo, packed)
+        if refused:
+            problem = refused + (f"\n{problem}" if problem else "")
+    lines = redraw_lines(command, remade, problem)
+    automation = [p for p in remade if p.startswith(".github/")]
+    if automation:
+        lines += ["> [!NOTE]",
+                  f"> {redraw_said(command)} changed files under `.github/`, where this repository's automation "
+                  "lives: " + ", ".join(f"`{p}`" for p in automation) + ". This pull request waits for you "
+                  "to read them, and never merges itself.", ""]
+    if not lines:
+        lines = [f"🧮 {redraw_said(command)} ran, and changed nothing.", ""]
+    section = "\n".join(lines).rstrip("\n")
+    start, end = REDRAW_MARK
+    at = report.find(start)
+    until = report.find(end, at + len(start)) if at >= 0 else -1
+    if at >= 0 and until >= 0:
+        report = report[:at] + section + report[until + len(end):]
+    else:
+        report = report.rstrip("\n") + "\n\n" + section + "\n"
+    if problem:
+        print(f"::warning title=Template sync redraw::The template's redraw command "
+              f"{problem.splitlines()[0].rstrip(':')}. The pull request says what it said.")
+    write_summary("### 🧮 Redraw\n\n" + section + "\n")
+    write_output("report", pr_body(report))
+    write_output("clean", "true" if args.clean == "true" and not problem and not automation else "false")
     return 0
 
 
@@ -3191,7 +3359,23 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--report", default="")
     p_run.add_argument("--dry-run", action="store_true")
     p_run.add_argument("--map", default="", help="a mapping, for a repository defined as a delta of its template")
+    p_run.add_argument("--redraw", choices=("now", "later"), default="now",
+                       help="run the template's redraw command now, or leave it to `redraw` in a job of its own")
     p_run.set_defaults(func=cmd_run)
+
+    p_redraw = sub.add_parser("redraw", help="run a redraw a sync left for later, and hand on what it changed")
+    p_redraw.add_argument("--repo-dir", default=".")
+    p_redraw.add_argument("--command", required=True, help="the command, as the JSON list `run` gave")
+    p_redraw.set_defaults(func=cmd_redraw)
+
+    p_redrawn = sub.add_parser("redrawn", help="apply what `redraw` handed on, and report its outcome")
+    p_redrawn.add_argument("--repo-dir", default=".")
+    p_redrawn.add_argument("--command", required=True, help="the command, as the JSON list `run` gave")
+    p_redrawn.add_argument("--finished", choices=("true", "false"), default="true",
+                           help="whether the job that ran `redraw` finished")
+    p_redrawn.add_argument("--clean", choices=("true", "false"), default="true",
+                           help="whether the sync itself left nothing waiting")
+    p_redrawn.set_defaults(func=cmd_redrawn)
 
     p_check = sub.add_parser("check", help="check that a template's list names every file it ships")
     p_check.add_argument("--repo-dir", default=".")

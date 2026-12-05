@@ -101,6 +101,7 @@ _Every script, every shell block._
 | [`template-sync-lock.py`](template-sync-lock.py)                                   | The lock is read strictly, and written the same way every time.                               |
 | [`template-sync-mapping.py`](template-sync-mapping.py)                             | Template sync through a mapping, for a repository DEFINED as a delta of its template.         |
 | [`template-sync-properties.py`](template-sync-properties.py)                       | Template sync under random histories, and the broken designs it rejects.                      |
+| [`template-sync-redraw-isolation.py`](template-sync-redraw-isolation.py)           | A template's redraw command never runs where a secret can be read.                            |
 | [`template-sync-run.py`](template-sync-run.py)                                     | Template sync, end to end, on real repositories.                                              |
 | [`template-sync-workflow.py`](template-sync-workflow.py)                           | The workflow, the action and init: the shell around the engine, as shipped.                   |
 | [`toolchain-from-the-environment.py`](toolchain-from-the-environment.py)           | Every checker comes from the environment's toolchain, at the version it pins.                 |

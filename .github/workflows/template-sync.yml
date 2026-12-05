@@ -40,6 +40,16 @@
 # the waiting-files issue - never dropped. The same secret must be able to
 # READ the template when the template is private.
 #
+# ⚠️ A TEMPLATE'S REDRAW COMMAND NEVER RUNS WHERE A SECRET CAN BE READ. A
+# template can name, as `# redraw: COMMAND` in its list, the command that
+# redraws what a repository generates from its own files, and that command
+# runs the repository's own code. A runner holds every secret its job names,
+# so the sync job only stages what it wrote, on `chore/template-sync-staged`;
+# `redraw` runs the command there with a read-only token and no secret; and
+# `deliver` checks its edit, applies it without running anything from the
+# repository, and proposes the sync and the redraw as one pull request. A
+# sync with no redraw to run is proposed by the sync job itself.
+#
 # ⚠️ A CONFLICT TOUCHES NOTHING, AND IS NEVER FORGOTTEN. The owner's file is
 # left exactly as it was, its baseline does not move, and one issue stays
 # open naming it until it is settled. Merging a sync pull request with a
@@ -148,6 +158,13 @@ jobs:
       contents: write # push the sync branch (PR-only flow)
       issues: write # keep the waiting-files issue current
       pull-requests: write # open or update the sync pull request
+    outputs:
+      redraw: ${{ steps.sync.outputs.redraw }}
+      staged: ${{ steps.stage.outputs.sha }}
+      clean: ${{ steps.sync.outputs.clean }}
+      report: ${{ steps.sync.outputs.report }}
+      pr-title: ${{ steps.sync.outputs.pr-title }}
+      commit-title: ${{ steps.sync.outputs.commit-title }}
     steps:
       - name: '🛡️ Harden Runner'
         uses: tannergolden/standards/.github/actions/harden@v1
@@ -286,6 +303,30 @@ jobs:
           workflow-token: ${{ secrets.BOT_ACCESS_TOKEN }}
           name: ${{ steps.resolve.outputs.name }}
           map: ${{ steps.derive.outputs.map }}
+          # Never here: this job names BOT_ACCESS_TOKEN, and the command
+          # runs the repository's own code. See `redraw` below.
+          redraw: later
+
+      # What the sync wrote, committed as it stands and pushed where the
+      # job with no secret can read it. A branch under `chore/`, which no
+      # stub's push trigger matches; `deliver` takes the commit back and
+      # removes the branch once the pull request is proposed.
+      - name: '📦 Stage The Sync For Its Redraw'
+        id: stage
+        if: ${{ steps.sync.outputs.redraw != '' }}
+        env:
+          TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit --quiet -m 'chore(template): 🔄 stage the sync for its redraw'
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic ${auth}" push --quiet --force \
+            "https://github.com/${REPO}.git" 'HEAD:refs/heads/chore/template-sync-staged'
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # ⚠️ AN EARLIER RUN'S AUTO-MERGE COMES OFF BEFORE THIS RUN PUSHES. It is
       # promised only to a run that asked for it with nothing waiting, and
@@ -293,14 +334,14 @@ jobs:
       # would merge whatever this run proposes, waiting files and all.
       - name: '⏸️ Hold Any Earlier Auto-Merge'
         id: hold
-        if: ${{ steps.sync.outputs.changed == 'true' && !(inputs.automerge && steps.sync.outputs.clean == 'true') }}
+        if: ${{ steps.sync.outputs.changed == 'true' && steps.sync.outputs.redraw == '' && !(inputs.automerge && steps.sync.outputs.clean == 'true') }}
         env:
           GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: gh pr merge --disable-auto chore/template-sync --repo "$REPO" >/dev/null 2>&1 || true
 
       - name: '🚀 Propose The Sync As A Pull Request'
-        if: ${{ steps.sync.outputs.changed == 'true' }}
+        if: ${{ steps.sync.outputs.changed == 'true' && steps.sync.outputs.redraw == '' }}
         uses: tannergolden/standards/.github/actions/open-pr@v1
         with:
           token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
@@ -339,4 +380,129 @@ jobs:
             echo "1. **The template could not be fetched:** a private template needs a \`BOT_ACCESS_TOKEN\` that can read it."
             echo "2. **The lock was refused:** \`.github/template-sync.lock\` is written by the sync alone; restore it from history."
             echo "3. **Delivery:** a push or pull-request failure on \`chore/template-sync\`; check the token and branch protection."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # ⚠️ NO SECRET AND NO WRITE IN THIS JOB, EVER. It runs the template's
+  # redraw command, and that runs this repository's own code, which a token
+  # here would be in reach of. It reads the staged sync and hands on only
+  # its edit, which `deliver` checks before it applies any of it.
+  redraw:
+    name: '🧮 Redraw What This Repository Generates'
+    needs: sync
+    if: ${{ needs.sync.outputs.redraw != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # read the staged sync
+    outputs:
+      patch: ${{ steps.redraw.outputs.patch }}
+      problem: ${{ steps.redraw.outputs.problem }}
+    steps:
+      - name: '🛡️ Harden Runner'
+        uses: tannergolden/standards/.github/actions/harden@v1
+        with:
+          egress-policy: audit
+          notice: '🔄 Template Sync: redrawing what this repository generates, with no secret in reach.'
+
+      - name: '📂 Checkout The Staged Sync'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.staged }}
+          persist-credentials: false
+
+      - name: '🧮 Redraw'
+        id: redraw
+        uses: tannergolden/standards/.github/actions/template-sync@v1
+        with:
+          mode: redraw
+          command: ${{ needs.sync.outputs.redraw }}
+
+  # Runs nothing from the repository. It takes the staged commit back, so
+  # the sync stands uncommitted as it would have in the sync job, applies
+  # the redraw's edit once `redrawn` has checked it, and proposes the two as
+  # one pull request. A redraw that failed, or whose job did, is said there,
+  # and the sync is still proposed.
+  deliver:
+    name: '🚀 Propose The Sync'
+    needs: [sync, redraw]
+    if: ${{ !cancelled() && needs.sync.result == 'success' && needs.sync.outputs.redraw != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the sync branch (PR-only flow)
+      pull-requests: write # open or update the sync pull request
+    steps:
+      - name: '🛡️ Harden Runner'
+        uses: tannergolden/standards/.github/actions/harden@v1
+        with:
+          egress-policy: audit
+          notice: '🔄 Template Sync: proposing the sync and its redraw as one pull request.'
+
+      # The staged commit and its parent, the branch the pull request
+      # targets, which is all taking the commit back needs.
+      - name: '📂 Checkout The Staged Sync'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.sync.outputs.staged }}
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: '↩️ Take Back The Staged Commit'
+        run: git reset --quiet --soft HEAD~1
+
+      - name: '🧮 Apply The Redraw'
+        id: redrawn
+        uses: tannergolden/standards/.github/actions/template-sync@v1
+        with:
+          mode: redrawn
+          command: ${{ needs.sync.outputs.redraw }}
+          patch: ${{ needs.redraw.outputs.patch }}
+          problem: ${{ needs.redraw.outputs.problem }}
+          finished: ${{ needs.redraw.result == 'success' }}
+          clean: ${{ needs.sync.outputs.clean }}
+          report: ${{ needs.sync.outputs.report }}
+
+      - name: '⏸️ Hold Any Earlier Auto-Merge'
+        if: ${{ !(inputs.automerge && steps.redrawn.outputs.clean == 'true') }}
+        env:
+          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: gh pr merge --disable-auto chore/template-sync --repo "$REPO" >/dev/null 2>&1 || true
+
+      - name: '🚀 Propose The Sync As A Pull Request'
+        uses: tannergolden/standards/.github/actions/open-pr@v1
+        with:
+          token: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          branch: 'chore/template-sync'
+          base: ${{ inputs.base }}
+          automerge: ${{ inputs.automerge && steps.redrawn.outputs.clean == 'true' }}
+          commit-title: ${{ needs.sync.outputs.commit-title }}
+          commit-body: |
+            Automated pass of Template Sync. Each file the template changed was
+            merged with this repository's own changes, in this repository's
+            identity, and only where .github/template-sync keeps it current -
+            or, in a template derived from another, wherever its derivation
+            does not set it apart. A file that could not merge was left
+            untouched and is named in the pull request; its baseline did not
+            move, so it is offered again.
+          pr-title: ${{ needs.sync.outputs.pr-title }}
+          pr-body: ${{ steps.redrawn.outputs.report }}
+
+      - name: '🧹 Remove The Staging Branch'
+        env:
+          GH_TOKEN: ${{ secrets.BOT_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh api -X DELETE "repos/${REPO}/git/refs/heads/chore/template-sync-staged" --silent ||
+            echo "::notice title=Template sync::Could not remove chore/template-sync-staged; the next sync replaces it."
+
+      - name: '📝 Report Failure'
+        if: ${{ failure() }}
+        run: |
+          echo "::error title=Template sync::The sync and its redraw could not be proposed. The failing step above names the cause."
+          {
+            echo "### 🔄 Template Sync failed"
+            echo ""
+            echo "1. **The staged sync could not be read:** \`chore/template-sync-staged\` was replaced or removed while this run waited; run the sync again."
+            echo "2. **Delivery:** a push or pull-request failure on \`chore/template-sync\`; check the token and branch protection."
           } >> "$GITHUB_STEP_SUMMARY"

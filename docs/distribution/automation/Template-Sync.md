@@ -186,11 +186,21 @@ of every note's title and description, the template's notes among them; it is dr
 so it is yours and never synced, and a sync that rewrites one of the template's notes leaves it
 behind for your own checks to fail on. So a template names the command that redraws such files, as
 `# redraw: python3 .github/scripts/update-vault.py` in its list, above **Your rules**, and once a
-sync has written anything it runs: from the repository root, without a shell, with no token in
-reach, and only in a repository generated from the template, never in one that follows it through a
-mapping. What it changes joins the same pull request, which names each file. A command that fails is
-said in the pull request, with what it printed, and that pull request never merges itself; the sync
-it follows is still proposed.
+sync has written anything it runs: from the repository root, without a shell, and only in a
+repository generated from the template, never in one that follows it through a mapping. What it
+changes joins the same pull request, which names each file. A command that fails is said in the pull
+request, with what it printed, and that pull request never merges itself; the sync it follows is
+still proposed.
+
+**The command never runs where a secret can be read.** It runs your repository's own code, and a
+runner holds every secret its job names, so it never runs in the job that syncs. That job stages
+what it wrote on `chore/template-sync-staged`, a job with a read-only token and no secret runs the
+command there, and a third job, which runs nothing from your repository, applies what it changed
+and proposes the whole of it as the one pull request. That job refuses an edit that makes a symlink
+or an executable or changes a file's mode, since no generator does, and a pull request whose redraw
+changed anything under `.github/`, where your automation lives, waits for you rather than merging
+itself. An edit too large to hand from one job to the next, about half a megabyte of diff, is said
+in the pull request instead, for you to redraw yourself.
 
 **A block your repository draws is never merged either.** A notes vault lists its owner's people,
 projects and summaries in blocks of the template's own READMEs, between `<!-- brain:NAME ... -->`

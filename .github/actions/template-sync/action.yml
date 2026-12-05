@@ -15,6 +15,12 @@
 #          every file the template ships.
 #   track  keeps one issue open while files wait on the owner, and closes
 #          it when none do.
+#   redraw   runs the template's redraw command that a `run` with
+#            `redraw: later` left, in a checkout of what that run staged,
+#            and hands on its edit as `patch`. Meant for a job that holds
+#            no secret: the command runs the repository's own code.
+#   redrawn  applies that edit, refusing anything but plain files, and puts
+#            the outcome in `report`. Runs nothing from the repository.
 #
 # With `map`, run and track serve a repository DEFINED as a delta of its
 # template rather than generated from it: the mapping, written from that
@@ -38,7 +44,10 @@ description: "Syncs a generated repository's scaffold from its template, checks 
 
 inputs:
   mode:
-    description: "`run` syncs this repository, `check` checks a template's list, `track` keeps the waiting-files issue current."
+    description: >-
+      `run` syncs this repository, `check` checks a template's list, `track`
+      keeps the waiting-files issue current, `redraw` and `redrawn` run and
+      apply a redraw that `run` left for later.
     required: false
     default: 'run'
   template-dir:
@@ -86,6 +95,37 @@ inputs:
       rather than generated from it. Empty for a generated repository.
     required: false
     default: ''
+  redraw:
+    description: >-
+      With `run`: `now` runs the template's redraw command in place; `later`
+      leaves it for `redraw` in a job with no secret, and says what to run
+      in the `redraw` output.
+    required: false
+    default: 'now'
+  command:
+    description: 'With `redraw` and `redrawn`: the command, as the `redraw` output gave it.'
+    required: false
+    default: ''
+  patch:
+    description: 'With `redrawn`: the edit `redraw` handed on.'
+    required: false
+    default: ''
+  problem:
+    description: 'With `redrawn`: what `redraw` said went wrong.'
+    required: false
+    default: ''
+  finished:
+    description: 'With `redrawn`: whether the job that ran `redraw` finished.'
+    required: false
+    default: 'true'
+  clean:
+    description: "With `redrawn`: the sync's own `clean`."
+    required: false
+    default: 'true'
+  report:
+    description: "With `redrawn`: the sync's own `report`."
+    required: false
+    default: ''
 
 outputs:
   changed:
@@ -109,6 +149,15 @@ outputs:
   report:
     description: 'The pull request body: what changed, what waits, and why.'
     value: ${{ steps.sync.outputs.report }}
+  redraw:
+    description: 'From `run` with `redraw: later`: the command `redraw` runs, as JSON. Empty when none waits.'
+    value: ${{ steps.sync.outputs.redraw }}
+  patch:
+    description: 'From `redraw`: what the command changed, as a compressed patch for `redrawn`.'
+    value: ${{ steps.sync.outputs.patch }}
+  problem:
+    description: 'From `redraw`: what went wrong, if anything did.'
+    value: ${{ steps.sync.outputs.problem }}
 
 runs:
   using: composite
@@ -127,6 +176,13 @@ runs:
         VERSION: ${{ inputs.version }}
         MAP: ${{ inputs.map }}
         WORKFLOW_TOKEN: ${{ inputs.workflow-token }}
+        REDRAW: ${{ inputs.redraw }}
+        COMMAND: ${{ inputs.command }}
+        PATCH: ${{ inputs.patch }}
+        PROBLEM: ${{ inputs.problem }}
+        FINISHED: ${{ inputs.finished }}
+        CLEAN: ${{ inputs.clean }}
+        REPORT: ${{ inputs.report }}
       run: |
         set -euo pipefail
         script="${GITHUB_ACTION_PATH}/../../scripts/template-sync.py"
@@ -163,7 +219,13 @@ runs:
               fi
             fi
             python3 "$script" run --template-dir "$TEMPLATE_DIR" --template "$TEMPLATE" --ref "$REF" \
-              --workflow-files "$WORKFLOW_FILES" --name "$OWNER_NAME" --map "$MAP"
+              --workflow-files "$WORKFLOW_FILES" --name "$OWNER_NAME" --map "$MAP" --redraw "$REDRAW"
+            ;;
+          redraw)
+            python3 "$script" redraw --command "$COMMAND"
+            ;;
+          redrawn)
+            python3 "$script" redrawn --command "$COMMAND" --finished "$FINISHED" --clean "$CLEAN"
             ;;
           check)
             python3 "$script" check
@@ -172,7 +234,7 @@ runs:
             python3 "$script" track --repository "$REPOSITORY" --version "$VERSION" --map "$MAP"
             ;;
           *)
-            echo "::error title=Template sync::mode must be 'run', 'check' or 'track', not '${MODE}'."
+            echo "::error title=Template sync::mode must be 'run', 'check', 'track', 'redraw' or 'redrawn', not '${MODE}'."
             exit 1
             ;;
         esac
