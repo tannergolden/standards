@@ -568,6 +568,23 @@ class TestATemplatesSectionInAFileTheOwnerWrites:
         assert not sync_world.run_sync().changed
 
 
+    def test_an_edit_inside_the_section_is_offered_keep_mine(self, sync_world):
+        sync_world.release("v1.0.1", {"AGENTS.md": shipped(research()).decode(),
+                                      ".github/template-sync": listed("AGENTS.md")})
+        sync_world.generate()
+        sync_world.owner({"AGENTS.md": sync_world.text("AGENTS.md").replace(
+            "- Reports go in docs/technical/research/.", "- Reports go in research/.")})
+        sync_world.release("v1.1.0", {"AGENTS.md": shipped(research("- Reports go in docs/research/.")).decode()})
+        result = sync_world.run_sync()
+        decision = next(d for d in result.decisions if d.path == "AGENTS.md")
+        assert decision.outcome == "conflict" and "`TEMPLATE-SYNC` markers" in decision.detail
+        assert "`# keep mine: /AGENTS.md`" in decision.detail
+        sync_world.owner({".github/template-sync": sync_world.text(".github/template-sync")
+                          + "# keep mine: /AGENTS.md\n"})
+        kept = sync_world.run_sync()
+        assert sync_world.outcomes(kept)["AGENTS.md"] == "yours-kept"
+        assert "- Reports go in research/." in sync_world.text("AGENTS.md")
+
     def test_a_heading_inside_another_machines_block_is_never_an_anchor(self):
         # The template's section follows the universal rules, whose last heading sits inside the sealed block.
         target = ("# Agents\n\n" + sealed("- SEC-001: Never.", "a") + "\n" + research() + "\n## Commands\n").encode()

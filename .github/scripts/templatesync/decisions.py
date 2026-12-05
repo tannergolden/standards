@@ -260,10 +260,7 @@ def decide_shared(path: str, base: Side | None, target: Side | None, ours: Side,
         name = edited[0]
         diff = udiff(path, b"\n".join(holds[name]), b"\n".join(wants[name]))
         if not keep:
-            return Decision(path, "conflict", diff=diff, detail=(
-                f"You changed the lines between the `{name.decode()}` markers, which the template keeps. "
-                "Your file is untouched; the template's lines are below. Make yours match them on your "
-                "default branch, or switch the file off."))
+            return Decision(path, "conflict", diff=diff, detail=SECTION_EDITED.format(name.decode()))
         write = Side(ours.mode, data) if data != ours.data else None
         return kept_yours(path, target, write, "The template's other sections arrived.", diff)
     if target is None:
@@ -308,16 +305,20 @@ def block_problems(data: bytes) -> list[str]:
     return problems
 
 
-# What a line-by-line conflict says; how the owner may settle it follows, by
-# the kind of sync (see `settle`).
+# What a line-by-line conflict, and an edit inside a template's section, say;
+# how the owner may settle either follows, by the kind of sync (see `settle`).
 SAME_LINES = ("You and the template changed the same lines. Your file is untouched; the template's change "
               "is below. Make those lines match it on your default branch - not on the sync branch, which "
               "each run replaces - and the next sync stops asking.")
+SECTION_EDITED = ("You changed the lines between the `{}` markers, which the template keeps. Your file is "
+                  "untouched; the template's lines are below. Make yours match them on your default branch, "
+                  "and the next sync stops asking.")
+SECTION_EDIT = re.compile(re.escape(SECTION_EDITED).replace(re.escape("{}"), "[^`]+") + "$")
 
 
 def settle(decision: Decision, mapping: Mapping | None) -> Decision:
-    """A same-lines conflict, with the ways out this kind of sync offers."""
-    if decision.outcome != "conflict" or decision.detail != SAME_LINES:
+    """A conflict over lines both sides changed, with the ways out this kind of sync offers."""
+    if decision.outcome != "conflict" or not (decision.detail == SAME_LINES or SECTION_EDIT.match(decision.detail)):
         return decision
     if mapping:
         advice = (f" Or, if it is a difference this repository is meant to have, record it in "
@@ -326,7 +327,7 @@ def settle(decision: Decision, mapping: Mapping | None) -> Decision:
         advice = (f" To keep your lines and still take the template's other changes to it, add "
                   f"`# keep mine: {escape(decision.path)}` under Your rules in .github/template-sync; "
                   "to keep the whole file as it is, switch it off.")
-    return dataclasses.replace(decision, detail=SAME_LINES + advice)
+    return dataclasses.replace(decision, detail=decision.detail + advice)
 
 
 def kept_yours(path: str, target: Side, write: Side | None, why: str, diff: str) -> Decision:
