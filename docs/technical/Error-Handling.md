@@ -222,6 +222,25 @@ An HTTP API reports every error in one documented format, RFC 9457 problem detai
 A call to another process can fail, hang, or succeed without telling you. These rules hold for
 every such call, to a service, a database, a cache or a queue, whatever library makes it.
 
+This flowchart shows what the rules below do with a failed call; a retry needs attempts, time and
+a closed breaker.
+
+```mermaid
+flowchart LR
+    accTitle: What to do when a call fails
+    accDescr: A call fails. A bug ends the unit of work and is reported. A failure that is not transient goes back to the caller. A transient failure of a call that is safe to repeat is retried after a backoff while a retry is allowed. Otherwise, a feature that can work without the dependency serves less, and one that cannot fails with a clear error.
+    fail[A call fails] --> bug{A bug?}
+    bug -->|Yes| stop[End the work<br>and report it]
+    bug -->|No| transient{Transient?}
+    transient -->|No| caller[Return it to<br>the caller]
+    transient -->|Yes| safe{Safe to repeat,<br>retry allowed?}
+    safe -->|Yes| retry[Back off,<br>then retry]
+    retry --> fail
+    safe -->|No| without{Can the feature<br>work without it?}
+    without -->|Yes| less[Serve less]
+    without -->|No| error[Fail with a<br>clear error]
+```
+
 ### A Timeout On Every Call
 
 - **Give every call a timeout to connect and a timeout for the whole request.** Many clients wait
@@ -299,9 +318,8 @@ instead of waiting on it:
 
 ### Degrade Gracefully
 
-**Where a feature can work without a failed dependency, serve less and say so.** Hide the panel
-that needs it, or serve cached data marked as such. Where it cannot, fail with a clear error, never
-a wrong answer.
+**Where a feature can work without a failed dependency, serve less.** Hide the panel that needs
+it, or serve cached data. Where it cannot, fail with a clear error, never a wrong answer.
 
 - **Never fall back to a path that loads the system already struggling**, such as reading straight
   from a database when its cache fails.
@@ -310,8 +328,8 @@ a wrong answer.
 - **Run any fallback you keep regularly, in production**, so you know it works.
 - **Alert when a service enters a degraded mode**, so it does not stay there unseen.
 
-Load shedding, capacity and reliability targets belong to
-[Performance & Reliability](../operations/Performance-&-Reliability.md).
+What users are told about a degraded service, load shedding, capacity and reliability targets
+belong to [Performance & Reliability](../operations/Performance-&-Reliability.md).
 
 ---
 
