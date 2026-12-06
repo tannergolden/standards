@@ -23,9 +23,10 @@ _The diff shows what changed. The message says why._
 
 ## 💡 What It Covers
 
-Every commit in every repository on this account follows this standard, whoever writes it: a
-person, or an AI agent working with one. A repository's own documents may set another rule for
-its own commits, and theirs then wins.
+Every commit in every repository on this account follows this standard, whoever or whatever writes
+it: a person, an AI agent working with one, a bot such as Dependabot, or a GitHub workflow, action
+or script that commits by itself. A repository's own documents may set another rule for its own
+commits, and theirs then wins.
 
 A commit is read long after it is written: in review, in `git log` and `git blame`, and by the
 tools that write a changelog. So every commit:
@@ -39,8 +40,15 @@ to three rules the specification leaves optional. Every title has a scope, every
 and a breaking change is marked in both the title and a footer. The trailers, the sign-off and the
 signature come from Git and GitHub.
 
-A bot's own commits, such as Dependabot's, take the type and scope its configuration sets; the rest
-binds people and agents.
+A tool meets every rule here as a person does: the title's format and type, the body that says
+why, the trailers and the sign-off. Configure each tool to meet them. Dependabot's `commit-message`
+setting, with `prefix: 'build'` and `include: 'scope'`, gives titles such as
+`build(deps): bump <dependency> from <old> to <new>`, as
+[Dependency Management](../operations/Dependency-Management.md) sets out. A workflow that commits
+writes its whole message to this standard. Where a tool has no setting for a rule, its work is
+brought in line before it merges, as
+[Guiding Principles](../introduction/Guiding-Principles.md#a-person-answers-for-every-change) sets
+out.
 
 ---
 
@@ -232,11 +240,12 @@ names none, so there the sign-off certifies the rest: who made the change, and t
 submit it.
 
 - **Only a person can certify it**, so an AI is credited as a co-author and never signs off:
-  [Artificial Intelligence](../introduction/Artificial-Intelligence.md) sets out how.
-- **It matches the author.** The author is the person who answers for the change, and the sign-off
-  carries the same name and address. That address is your ID-based GitHub no-reply address, which
-  keeps a private inbox out of a history copied into every clone. The ID-based form also survives
-  a change of username.
+  [Artificial Intelligence](../introduction/Artificial-Intelligence.md) sets out how. A bot signs
+  off in its own name but certifies nothing: a person's sign-off on the merge does, as below.
+- **It matches the author.** You author the commits you write, and your sign-off carries the same
+  name and address. That address is your ID-based GitHub no-reply address, which keeps a private
+  inbox out of a history copied into every clone. The ID-based form also survives a change of
+  username.
 - **It is made on purpose, every time.** Git has no setting that makes `git commit` add it by
   default, and calls adding one a conscious act. `git commit -s` adds it as the committer, which is
   you when you make the commit. `git revert -s` does the same for a revert.
@@ -244,6 +253,14 @@ submit it.
   web-based commits** signs off each commit made there, a merge included, in the name of whoever
   makes it.
   [Repository Settings](../operations/Repository-Settings.md) turns it on.
+- **A bot or a workflow signs off as itself.** Its commit on its own branch is authored and signed
+  off in its own name, so the sign-off names its author. Dependabot's commits end with
+  `Signed-off-by: dependabot[bot] <support@github.com>`, as its commits show; GitHub's
+  documentation does not describe it. A workflow that commits signs off with the identity it
+  commits as.
+- **A person certifies everything that lands.** A bot's or a workflow's commit reaches a
+  long-lived branch only through its pull request's squash merge, which the web sign-off setting
+  above signs off in the name of the person who merges.
 
 ---
 
