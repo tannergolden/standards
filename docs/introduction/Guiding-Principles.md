@@ -216,7 +216,7 @@ Carried out in [Artificial Intelligence](Artificial-Intelligence.md), and for to
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Glossary](../references/Glossary.md): the terms these principles use.
 
 ---
