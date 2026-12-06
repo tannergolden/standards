@@ -29,8 +29,8 @@ files, and theirs then wins.
 
 Every rule below serves three aims:
 
-- **A clean clone works in two commands.** `make setup` installs everything from the pins, and
-  `make test` passes, on any machine this standard supports.
+- **A clean clone works in two commands.** `make setup` installs it all from the pins, and
+  `make test` passes on any supported machine.
 - **Everyone runs the same command.** A person, an agent and CI run the same targets, so a result
   on one holds on the others.
 - **Nothing drifts.** Every runtime, tool and dependency comes from a committed pin, so every
@@ -77,10 +77,10 @@ Every repository on this account uses SHA-256 object IDs, so every machine that 
   an empty one.
 - **Git cannot push or fetch between a SHA-1 and a SHA-256 repository.** A clone or a fork keeps
   the object format of its source.
-- **Every other Git tool you use on a repository supports SHA-256 too**: an editor's Git
-  integration, a desktop client or a library such as libgit2.
-- **A script that reads object IDs accepts 64 hexadecimal characters**, not only 40. It asks Git
-  for the format, and never guesses it from an ID's length.
+- **Every other Git tool you use supports SHA-256 too**, such as an editor's Git integration or
+  libgit2.
+- **A script that reads object IDs accepts 64 hexadecimal characters, not only 40**, and asks Git
+  for the format rather than guess it.
 
 Check your Git, and the repository's format, from inside a clone:
 
@@ -100,8 +100,8 @@ Every repository runs through `make`, and each target means the same in every on
 
 - **`help`** lists every target with one line on what it does. It is the default goal, so `make`
   alone runs it.
-- **`setup`** installs what the other targets need, from the pins: the runtimes, the locked
-  dependencies and any git hooks the repository uses.
+- **`setup`** installs what the other targets need from the pins: runtimes, locked dependencies
+  and any git hooks.
 - **`lint`** runs every static check: formatters in check mode, linters, type checks and the
   [document checks](../technical/Document-Styling-&-Formatting.md#-checking-a-document). It
   changes no file.
@@ -123,8 +123,8 @@ A repository may add targets of its own, such as `format` to fix what `lint` rep
 - **`setup` is idempotent**: running it again succeeds and changes nothing already in place.
 - **Recipes stay thin.** Each line calls the ecosystem's own tool or one script, so the logic lives
   where those tools expect it.
-- **Recipes are POSIX shell.** Make runs each line with `/bin/sh`, which is not bash on every
-  system, so bash-only code goes in a script that starts with `#!/usr/bin/env bash`.
+- **Recipes are POSIX shell**, since `/bin/sh` runs them and is not always bash: bash-only code
+  goes in a `#!/usr/bin/env bash` script.
 - **Recipes work with the older GNU Make that macOS ships**, so they use nothing a later release
   added, such as `.ONESHELL`, `.SHELLFLAGS`, `!=` or `$(file ...)`.
 
@@ -148,8 +148,8 @@ works in a repository.
 
 ## 📌 Pinned Versions
 
-Every runtime is pinned in one committed file that local tools and CI both read. Every dependency
-is pinned in a committed lockfile, and every install from it is frozen:
+Each runtime is pinned in a committed file that local tools and CI both read, and each dependency
+in a committed lockfile:
 
 | Ecosystem | Runtime pin                      | Lockfile            | Frozen install                          |
 | :-------- | :------------------------------- | :------------------ | :-------------------------------------- |
@@ -158,8 +158,8 @@ is pinned in a committed lockfile, and every install from it is frozen:
 | Go        | The `toolchain` line in `go.mod` | `go.sum`            | `go mod download`, then `go mod verify` |
 | Rust      | `rust-toolchain.toml`            | `Cargo.lock`        | `cargo build --locked`                  |
 
-- **A repository with more than one runtime pins them together in `.tool-versions`.** Version
-  managers such as asdf and mise read it, on a workstation and in CI alike.
+- **A repository with more than one runtime pins them all in `.tool-versions`**, which asdf and
+  mise read on a workstation and in CI.
 - **A frozen install takes the lockfile as it is**, and fails when the lockfile and the manifest
   disagree, rather than rewrite either. Go needs no flag: a build stops with an error rather than
   change `go.mod` (`-mod=readonly`, its default without a vendor folder).
@@ -167,10 +167,9 @@ is pinned in a committed lockfile, and every install from it is frozen:
   dependency, or comes from the pin file or the dev container's image, never a global install.
 - **A runtime comes from its pin**, never from a download by hand or the system's own package,
   whose version moves without you.
-- **Every pin moves only by a reviewed pull request.** An updater proposes each update where one
-  reads the pin, and a monthly check by hand moves the rest.
-  [Dependency Management](../operations/Dependency-Management.md) chooses the dependencies and their
-  updaters, and names the pins no updater reads.
+- **Every pin moves only by a reviewed pull request**, from an updater or a check by hand, as
+  [Dependency Management](../operations/Dependency-Management.md#-keeping-dependencies-current) sets
+  out.
 
 ---
 
@@ -208,15 +207,15 @@ one too. Its `.devcontainer/devcontainer.json` follows this shape:
 
 ## 🔐 Configuration & Secrets
 
-Configuration comes from the environment. The code reads its settings from environment variables,
-so one build runs on a workstation, in CI and in production unchanged.
+Configuration comes from environment variables, so one build runs unchanged on a workstation, in CI
+and in production.
 
 - **`.env.example` is committed.** It lists every variable the code reads, each with a safe
   development value or a placeholder. Copy it to `.env`, and fill in your own values.
 - **`.env` holds your own values for your own machine**, and never a production secret.
-- **Secrets reach a running app from a secret manager at run time**, never from a committed file.
-  CI reaches a cloud by OpenID Connect (OIDC), never with a long-lived key.
-  [Security & Secrets](../operations/Security-&-Secrets.md) owns how secrets are handled.
+- **Every other secret lives where
+  [Where A Secret Lives](../operations/Security-&-Secrets.md#where-a-secret-lives) sets out**, never
+  in a committed file.
 
 The `.gitignore` keeps every `.env` file out of the repository, all but the example:
 
@@ -274,38 +273,6 @@ command prints nothing: the run changed no tracked file, and left no file that `
 - [Testing Strategy](../distribution/Testing-Strategy.md): what `make test` runs.
 - [Artificial Intelligence](Artificial-Intelligence.md): how agents work in a
   repository.
-
-The sources behind it:
-
-- [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html), by Martin
-  Fowler: one command from a clean machine to a running system.
-- [Scripts To Rule Them All](https://github.blog/engineering/scripts-to-rule-them-all/): the same
-  entry points in every project.
-- [POSIX `make`](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html) and the
-  [GNU Make release notes](https://cgit.git.savannah.gnu.org/cgit/make.git/plain/NEWS): phony targets,
-  errors, and what each release added.
-- [Debian Policy on scripts](https://www.debian.org/doc/debian-policy/ch-files.html#scripts): what
-  `/bin/sh` promises, and when a script names bash.
-- [Command Line Interface Guidelines](https://clig.dev/): exit codes, prompts and idempotence.
-- [The Twelve-Factor App: Config](https://12factor.net/config): configuration in the environment.
-- [About Repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories):
-  SHA-256 repositories on GitHub.
-- [`npm ci`](https://docs.npmjs.com/cli/commands/npm-ci),
-  [Locking And Syncing](https://docs.astral.sh/uv/concepts/projects/sync/) in uv, the
-  [Go Modules Reference](https://go.dev/ref/mod), [Go Toolchains](https://go.dev/doc/toolchain),
-  [`cargo build`](https://doc.rust-lang.org/cargo/commands/cargo-build.html) and
-  [rustup Overrides](https://rust-lang.github.io/rustup/overrides.html): pins and frozen installs.
-- The [`devcontainer.json` Reference](https://containers.dev/implementors/json_reference/), the
-  [Dev Container Lockfile](https://github.com/devcontainers/spec/blob/HEAD/docs/specs/devcontainer-lockfile.md),
-  [Pin Base Image Versions](https://docs.docker.com/build/building/best-practices/#pin-base-image-versions)
-  and
-  [Specifying Recommended Secrets](https://docs.github.com/en/codespaces/setting-up-your-project-for-codespaces/configuring-dev-containers/specifying-recommended-secrets-for-a-repository):
-  the dev container.
-- [OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect): how CI
-  reaches a cloud without a long-lived key.
-- [Comparing WSL Versions](https://learn.microsoft.com/en-us/windows/wsl/compare-versions) and
-  [Working Across File Systems](https://learn.microsoft.com/en-us/windows/wsl/filesystems): WSL 2,
-  and where to keep the files.
 
 ---
 
