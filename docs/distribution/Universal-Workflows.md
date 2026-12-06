@@ -134,7 +134,9 @@ there reading it first.
 2. **It needs no setup in the caller.** With no inputs and no configuration files, it runs and
    applies the standards' defaults. Inputs, or a repository's own configuration files for the tool,
    may narrow or extend it, as [What A Repository May Change](#what-a-repository-may-change) sets
-   out.
+   out. The one exception is a fact only the repository can state, such as the license it grants:
+   that input is required and has no default, since any default would be wrong for some
+   repository.
 3. **It uses no secrets.** It works with the caller's `GITHUB_TOKEN` alone, so nothing is stored in,
    or passed from, any repository.
 4. **It asks for the least it needs.** It opens with `permissions: {}`, and each job grants only
