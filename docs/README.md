@@ -1,5 +1,5 @@
 <!--
-title: '📚 STANDARDS INDEX'
+title: '📚 DOCUMENTATION'
 description: 'Every standard and reference in this repository, grouped by the part of the work it covers, with what each one covers and where to start for a task. Read it to find the document you need.'
 type: index
 keywords: [table of contents, documentation map, where to start, engineering practices, best practices]
@@ -9,7 +9,7 @@ keywords: [table of contents, documentation map, where to start, engineering pra
 
 <div align="center">
 
-# 📚 STANDARDS INDEX
+# 📚 DOCUMENTATION
 
 <a name="top"></a>
 
