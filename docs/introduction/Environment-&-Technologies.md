@@ -167,9 +167,10 @@ is pinned in a committed lockfile, and every install from it is frozen:
   dependency, or comes from the pin file or the dev container's image, never a global install.
 - **A runtime comes from its pin**, never from a download by hand or the system's own package,
   whose version moves without you.
-- **Every pin has an updater** that proposes each update as a pull request, so a pin moves only by
-  a reviewed change. [Dependency Management](../operations/Dependency-Management.md) chooses the
-  dependencies and their updaters.
+- **Every pin moves only by a reviewed pull request.** An updater proposes each update where one
+  reads the pin, and a monthly check by hand moves the rest.
+  [Dependency Management](../operations/Dependency-Management.md) chooses the dependencies and their
+  updaters, and names the pins no updater reads.
 
 ---
 
@@ -262,8 +263,8 @@ command prints nothing: the run changed no tracked file, and left no file that `
 
 - [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md): how CI
   runs these targets, and where deploys run.
-- [Dependency Management](../operations/Dependency-Management.md): choosing dependencies, and the
-  updaters that move every pin.
+- [Dependency Management](../operations/Dependency-Management.md): choosing dependencies, and
+  keeping every pin current.
 - [Security & Secrets](../operations/Security-&-Secrets.md): secret managers, OIDC, and what to do
   when a secret leaks.
 - [Git Commands](../references/Git-Commands.md): installing and configuring Git, and SHA-256
