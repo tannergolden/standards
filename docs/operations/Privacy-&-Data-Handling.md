@@ -55,10 +55,10 @@ You cannot protect, minimize or delete data you cannot find.
 ### The Data Inventory
 
 Every repository whose code collects, stores, sends or deletes personal data keeps a data inventory
-in `docs/operations/Data-Inventory.md`, a document of type `reference`. It has a row for each kind
-of personal data its systems hold, and a table of the third parties that receive any, as
-[Third Parties](#-third-parties) sets out. A change that adds, moves, shares or stops using
-personal data updates the inventory in the same pull request.
+in `docs/operations/Data-Inventory.md` (type `reference`). It has a row for each kind of personal
+data it holds, and a table of the third parties that receive any, as
+[Third Parties](#-third-parties) sets out. A change that adds, moves, shares or stops using personal
+data updates the inventory in the same pull request.
 
 Each row records:
 
@@ -85,12 +85,12 @@ Each row records:
 Every piece of data takes the class that matches the harm its disclosure could do. The classes
 above Public follow the impact levels of NIST's FIPS 199: limited, serious and severe.
 
-| Class            | Harm if disclosed | Holds                                                                                                                                                                                                                                                         | Handling                                                                                                                                                                                                      |
-| :--------------- | :---------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Public**       | None              | Published pages, documentation and open source code                                                                                                                                                                                                           | Anyone may read it, and only its owners may change it                                                                                                                                                         |
-| **Internal**     | Limited           | Designs, plans and metrics that hold no personal data                                                                                                                                                                                                         | Open to the people and tools working on the project                                                                                                                                                           |
-| **Confidential** | Serious           | All personal data that is not Restricted, pseudonymized data included                                                                                                                                                                                         | Protected as [Protecting Personal Data](#-protecting-personal-data) sets out                                                                                                                                  |
-| **Restricted**   | Severe            | Health, genetic and biometric data; ethnic origin, religious or political beliefs, union membership, sex life and sexual orientation; criminal records; children's data; government ID numbers; bank and card numbers; precise location; credentials and keys | As Confidential, plus kept apart under keys of its own and open only to named people. Its personal data is assessed before use, as [Assessing High-Risk Processing](#assessing-high-risk-processing) sets out |
+| Class            | Harm if disclosed | Holds                                                                                                                                                                                                                                                                                           | Handling                                                                                                                                                                                                      |
+| :--------------- | :---------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Public**       | None              | Published pages, documentation and open source code                                                                                                                                                                                                                                             | Anyone may read it, and only its owners may change it                                                                                                                                                         |
+| **Internal**     | Limited           | Designs, plans and metrics that hold no personal data                                                                                                                                                                                                                                           | Open to the people and tools working on the project                                                                                                                                                           |
+| **Confidential** | Serious           | All personal data that is not Restricted, pseudonymized data included                                                                                                                                                                                                                           | Protected as [Protecting Personal Data](#-protecting-personal-data) sets out                                                                                                                                  |
+| **Restricted**   | Severe            | Health, genetic and biometric data; racial or ethnic origin, political opinions, religious or philosophical beliefs, union membership, sex life and sexual orientation; criminal records; children's data; government ID numbers; bank and card numbers; precise location; credentials and keys | As Confidential, plus kept apart under keys of its own and open only to named people. Its personal data is assessed before use, as [Assessing High-Risk Processing](#assessing-high-risk-processing) sets out |
 
 - **Personal data is Confidential at the least**, even what a person chose to make public: it is
   still about them, and they can withdraw it.
@@ -113,10 +113,11 @@ above Public follow the impact levels of NIST's FIPS 199: limited, serious and s
   than a precise location.
 - **Offer set choices rather than free text** where you can. They are more accurate, and gather
   nothing you did not ask for.
-- **Keep what is optional optional.** A feature that needs more data, such as location, asks for it
-  when the person turns the feature on, and uses it for nothing else.
+- **Keep what is optional optional.** A feature that needs more data, like location, asks when the
+  person turns it on, and uses it only there.
 - **Separate who from what.** Where a step needs to tell people apart but not know who they are,
-  give it a random identifier, and keep the key that links the two elsewhere.
+  give it a random identifier, and keep the key that links the two in a separate store under its own
+  access control.
 - **Return only the fields a caller needs and may see**, chosen one by one, never a whole record for
   the client to filter. [API Design & Versioning](../technical/API-Design-&-Versioning.md) sets how
   an API is shaped.
@@ -127,8 +128,8 @@ above Public follow the impact levels of NIST's FIPS 199: limited, serious and s
   how the two connect, what people would expect, how sensitive the data is and what could follow.
   If they fit, update the inventory and the privacy notice first. If not, the data is not used for
   it unless the person agrees.
-- **Copying data elsewhere is a use too.** Production data copied into a test, a demo or a
-  spreadsheet serves a purpose it was never collected for.
+- **Copying data is a use too.** Production data copied into a test, a demo or a spreadsheet serves
+  a purpose it was never collected for.
 
 ### Keep It Only As Long As Its Purpose Lasts
 
@@ -144,8 +145,8 @@ above Public follow the impact levels of NIST's FIPS 199: limited, serious and s
 - **Data in a backup stays beyond use until the backup expires** on its fixed schedule. It is never
   read for another purpose, and a restored backup re-applies every deletion made since it was taken
   before anything reads it.
-- **Data kept for a legal duty leaves the live system** for an archive that only the people
-  answering for that duty can open, and is deleted when the duty ends.
+- **Data kept only for a legal duty is archived**, readable only by those who answer for that duty,
+  and deleted when it ends.
 - **Test that deletion works**: deleted data cannot be found or recovered, and anonymized data
   cannot be traced back to anyone.
 
@@ -159,15 +160,15 @@ above Public follow the impact levels of NIST's FIPS 199: limited, serious and s
   flows, who sees it, how long it stays and how it is deleted. The design document answers these,
   as [Design & Architecture Decisions](../technical/Design-&-Architecture-Decisions.md) sets out.
 - **Choosing a service, a library or a vendor is design too**, and answers the same questions.
-- **Prefer designs that need less data**: processing on the person's own device, aggregating before
-  storing, and keeping identifiers apart from what they describe.
+- **Prefer designs that need less data**: on-device processing, storing aggregates, and keeping
+  identifiers apart from what they describe.
 - **Systems already running meet this standard too.** Review each one against it, and close the
   gaps you find, the greatest risk first.
 
 ### Private By Default
 
-- **The default is the most private setting**, so a person who changes nothing shares the least:
-  optional data uncollected, sharing and tracking off, and the shortest retention.
+- **The default is the most private setting**: optional data uncollected, sharing and tracking off,
+  and the shortest retention.
 - **Nothing a person adds is shown to everyone until they choose to show it.**
 
 ### Notice & Consent
@@ -184,17 +185,20 @@ above Public follow the impact levels of NIST's FIPS 199: limited, serious and s
 Before you build processing likely to put people at high risk, assess its impact on them. These
 signs point to high risk:
 
-- Scoring or profiling people, or automated decisions with legal or similarly significant effects
-  on them
+- Scoring or profiling people
+- Automated decisions with legal or similarly significant effects on them
 - Monitoring or tracking people systematically, by place or by behavior
-- Restricted data, or data about many people
+- Restricted data
+- Data about many people
 - Matching or combining data sets
 - Data about children, or about others less able to protect themselves
 - Innovative technology, AI included
 - Processing that can stop someone using a service or exercising a right
 
 Two of these together make an assessment due, and so does one that could seriously harm people.
-When unsure, assess. The assessment covers at least:
+When unsure, assess.
+
+The assessment covers at least:
 
 - What the processing does, and why.
 - Why it needs this data, and why less would not do.
@@ -214,7 +218,7 @@ Personal data adds these rules:
 - **Encrypt it in transit** on every connection, inside your own network as much as outside it.
 - **Encrypt it at rest** in every store, backup and export, with its keys kept apart from the data.
 - **Grant access by least privilege**: each person and service reaches only the records and fields
-  its task needs, for as long as the task lasts.
+  its task needs, for as long as it lasts.
 - **Record every time someone who runs or supports a system reads or changes personal data in
   it**: who, which records, when and why. Keep that record tamper-evident, readable by few,
   reviewed, and deleted on its schedule.
@@ -225,8 +229,8 @@ Personal data adds these rules:
 ## 🚫 Where Personal Data Never Goes
 
 **Personal data never goes into a repository, a log, an error message, analytics, a test fixture or
-an AI prompt**, apart from the one kind of identifier a log may carry, below. Each of these is
-copied, kept and read far from the systems built to protect it, by people with no need to see it.
+an AI prompt**, apart from the log identifiers below. Each of these is copied, kept and read far
+from the systems built to protect it, by people with no need to see it.
 
 - **A repository**: Git keeps every commit, and every clone and fork keeps its own copy. Its
   issues, pull requests, wikis and attachments count too. Treat personal data that lands there as a
@@ -234,12 +238,12 @@ copied, kept and read far from the systems built to protect it, by people with n
   from history: on a long-lived branch the owner does that, as
   [Branch Protection](Branch-Protection.md) sets out. Then ask GitHub Support to help remove the
   copies GitHub still holds, since a rewrite reaches no copy already made.
-- **A log, a trace or a metric**: it records what happened, never the data it happened to, such as
-  a name, a contact detail, a message or a payment detail. Only an identifier that ties an event to
-  a person may appear: an account ID, or the source address of a security event. Such identifiers
-  are still personal data, so every log holding one has restricted access, a retention period, and
-  deletion that reaches it. Keep personal data out of URLs too, since servers log them: send it in
-  the request body or a header. [Observability](Observability.md) sets how logs are written.
+- **A log, a trace or a metric**: it records what happened, never the data it happened to, such as a
+  name, a contact detail, a message or a payment detail. Only an identifier that ties an event to a
+  person may appear: an account ID, or the source address of a security event. These are still
+  personal data, so every log holding one has restricted access, a retention period, and deletion
+  that reaches it. Keep personal data out of URLs too, since servers log them: send it in the
+  request body or a header. [Observability](Observability.md) sets how logs are written.
 - **An error message**: it names the problem, never the data, such as the address that failed or
   the contents of a record. An error report sent to a tracking service is a log sent to a third
   party, so scrub it before it leaves.
@@ -273,11 +277,11 @@ Make synthetic data plainly fake, so no one takes it for a real person's. Use na
 Where a test needs data that behaves like real data, it may use properly anonymized data, never
 pseudonymized data:
 
-- **Properly anonymized** means no one can identify a person from it, alone or combined with other
-  data, by any means reasonably likely to be used. Anonymize inside production, and test the result
-  as a motivated intruder would: try to single out a record, or link it to another source.
+- **Properly anonymized** means no one can identify a person from it, alone or with other data, by
+  any means reasonably likely to be used. Anonymize inside production, then test it as a motivated
+  intruder would: try to single out a record, or link it to another source.
 - **Removing names and IDs is never enough.** Dates, places and rare values identify people in
-  combination, and some data, such as biometrics, cannot readily be anonymized.
+  combination. Some data, such as biometrics, cannot readily be anonymized, and stays personal data.
 
 > [!CAUTION]
 > Pseudonymized data is still personal data. Replacing names with codes, or hashing or encrypting
@@ -288,7 +292,8 @@ pseudonymized data:
 ## 🙋 People's Rights Over Their Data
 
 Build every system so people can see, correct, take and delete their data, and stop a use of it.
-Plan for this in the first design, since each right needs every store to be searchable by person.
+Plan for this in the first design: each right needs every store of personal data, logs and third
+parties included, to be searchable by the person's identifier.
 
 | Right           | What the person can do                                                                               | What you build                                                                                                                         |
 | :-------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
@@ -299,8 +304,6 @@ Plan for this in the first design, since each right needs every store to be sear
 | **Objection**   | Stop one use of their data, such as marketing, and keep the rest                                     | A switch for that use, which every process honors                                                                                      |
 | **Restriction** | Freeze their data while a dispute is settled                                                         | A hold that keeps the data but stops every other use until it is lifted                                                                |
 
-- **Find everything about one person**: every store of personal data can be searched by the
-  person's identifier, logs and third parties included.
 - **Build these into the product where you can**, so a request needs no manual work and leaves no
   extra copies.
 - **Check who is asking** before you act, through their sign-in where they have one, and ask for no
@@ -358,25 +361,25 @@ duties below.
 | **The people affected**                                                              | If the breach is likely to put them at high risk    | Without undue delay, in plain words                                                                       |
 | **The organization you process the data for**, if you do                             | Always                                              | Without undue delay                                                                                       |
 
-- **The clock starts when you become aware**: when you are reasonably certain that personal data was
-  compromised. Record that moment in the incident's timeline.
+- **The clock starts on awareness**: reasonable certainty that personal data was compromised. Record
+  that moment in the timeline.
 - **The owner decides who is told**, from the facts engineering supplies, and the communications
   lead sends each notice.
 - **A notice can go out in parts as facts arrive**, and never waits for all of them.
 - **Encrypted data whose key stayed safe may need no notice at all**, only the record: one more
-  reason to keep keys apart from the data they protect.
+  reason to keep keys apart from the data.
 
 ### What Engineering Supplies
 
-1. **Raise it at once.** Declare an incident the moment personal data may have been exposed, and
-   begin the short investigation that confirms whether it was.
+1. **Raise it at once.** Declare an incident once personal data may have been exposed, and start a
+   short investigation to confirm it.
 2. **Scope it within hours**: which data and which classes, whose data, about how many people and
    records, from when to when, and whether it was encrypted with its key safe. The inventory, the
    access records and the logs exist to answer these.
-3. **Say what it may mean, and what was done**: the likely consequences for people, the measures
-   taken, and what those affected can do to protect themselves.
-4. **Record every breach, notified or not**: its facts, its effects and what was done. The
-   postmortem is that record, and it gives categories and counts, never the people.
+3. **Say what it may mean and what was done**: its likely effects, measures taken, and how those
+   affected can protect themselves.
+4. **Record every breach, notified or not**, in its postmortem: facts, effects and remedy, by
+   category and count, never by person.
 5. **Hold every third party to the same.** Its agreement makes it tell you of a breach without
    undue delay.
 
@@ -415,41 +418,6 @@ A reviewer of a change that touches personal data checks that:
 - [Branch Protection](Branch-Protection.md): rewriting history to remove what must not stay.
 - [Dependency Management](Dependency-Management.md): how a dependency is chosen.
 - [Glossary](../references/Glossary.md): the terms these documents use.
-
-The sources behind it:
-
-- [Regulation (EU) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng), the GDPR:
-  Articles 4 (definitions), 5 (principles), 12 to 21 (people's rights), 25 (by design and by
-  default), 28 (processors), 30 (records), 32 (security), 33 and 34 (breach notice) and 35 (impact
-  assessments).
-- The European Data Protection Board's
-  [Guidelines 4/2019 On Data Protection By Design And By Default](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-42019-article-25-data-protection-design-and_en)
-  and
-  [Guidelines 9/2022 On Personal Data Breach Notification](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-92022-personal-data-breach-notification-under_en).
-- The UK ICO's
-  [Guide To The Data Protection Principles](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/),
-  and its guidance on the
-  [Right To Erasure](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/),
-  [When To Do A DPIA](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/accountability-and-governance/data-protection-impact-assessments-dpias/when-do-we-need-to-do-a-dpia/)
-  and
-  [Effective Anonymization](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-sharing/anonymisation/how-do-we-ensure-anonymisation-is-effective/).
-- NIST's [Privacy Framework](https://www.nist.gov/privacy-framework);
-  [SP 800-122](https://csrc.nist.gov/pubs/sp/800/122/final), on protecting personal data;
-  [SP 800-188](https://csrc.nist.gov/pubs/sp/800/188/final), on de-identification and test data;
-  [FIPS 199](https://csrc.nist.gov/pubs/fips/199/final), on impact levels; and
-  [SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final), on securing every connection.
-- OWASP's [Top 10 Privacy Risks](https://owasp.org/www-project-top-10-privacy-risks/),
-  [Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html),
-  [REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html)
-  and
-  [API3:2023 Broken Object Property Level Authorization](https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/).
-- The CNIL's [GDPR Developer's Guide](https://www.cnil.fr/en/gdpr-developers-guide): privacy
-  practice written for developers.
-- [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606), [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737)
-  and [RFC 3849](https://www.rfc-editor.org/rfc/rfc3849): names and addresses reserved for examples.
-- GitHub's
-  [Removing Sensitive Data From A Repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository):
-  why a rewrite leaves copies behind.
 
 ---
 
