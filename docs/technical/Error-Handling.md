@@ -395,7 +395,7 @@ trap '<cleanup>' EXIT
 ## ✅ Checking Error Handling
 
 - **Let the tools find ignored errors.** Turn on the checks your compiler and linters offer for an
-  ignored error, an empty handler and a catch-all, so `make lint` fails on them. Rust already
+  ignored error, an empty handler and a catch-all, so the `lint` check fails on them. Rust already
   warns on an unused `Result`.
 - **Test every failure path you handle**, driven by a stub that fails, times out or returns bad
   data, as [Testing Strategy](../distribution/Testing-Strategy.md) sets out. Retries, an open
