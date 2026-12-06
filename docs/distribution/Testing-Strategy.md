@@ -225,9 +225,9 @@ tests run in.
 - **Prefer builders to large data files**: when a schema changes, one builder changes instead of
   every file.
 - **A large test makes its own data and removes it when it finishes.**
-- **Never personal data from production.** Tests use made-up data, and
-  [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md) sets how personal data is
-  handled.
+- **Never personal data from production.** Tests use made-up data, or data anonymized as
+  [Test Data](../operations/Privacy-&-Data-Handling.md#test-data) in Privacy & Data Handling sets
+  out.
 - **Never a production credential.** A test that needs a credential uses one that reaches only test
   systems, stored as [Security & Secrets](../operations/Security-&-Secrets.md) sets out.
 
