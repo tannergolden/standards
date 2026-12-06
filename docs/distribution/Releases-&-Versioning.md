@@ -98,14 +98,14 @@ the tag's name; the version is `1.4.0`, which is what manifests and registries c
 - **Annotated and signed.** `git tag -s` signs the tag with the SSH or GPG key that signs your
   commits, and GitHub shows it as Verified. Annotated tags are Git's tags for releases, and
   `git describe` skips lightweight ones by default.
-- **On `Release`, after the merge.** Tag the commit that the merge left on `Release`: a promotion
-  from `Preview`, a hotfix, or a fix once `Release` is the default branch. A pre-release tag goes
-  on the `Preview` commit it was built from.
+- **On `Release`, after the merge.** Tag the commit that the merge left on `Release`: the merge
+  commit of a promotion from `Preview`, a hotfix, or a fix once `Release` is the default branch. A
+  pre-release tag goes on the `Preview` commit it was built from.
 - **Nothing but the version.** No branch name, date or commit hash goes in a tag: the release
   records them.
-- **The version's source of truth.** A manifest that holds the version, such as `package.json`,
-  takes it from the tag when the build runs. Where the version must be committed, a check fails the
-  release when the two differ.
+- **The version is set before the build.** A candidate is built once, before its tag exists, so a
+  pull request sets the version where the build reads it, such as `package.json`, before the
+  promotion into `Preview`. A check fails the release when the tag and that version differ.
 - **Protected.** Release immutability locks the tag of a published release
   ([What A Release Ships](#-what-a-release-ships)), and a tag ruleset on `v*.*.*` blocks updating
   and deleting every version tag ([Branch Protection](../operations/Branch-Protection.md)).
@@ -147,10 +147,10 @@ release. It moves to each release in its line, as GitHub's guide for actions des
 Every release has notes, written for the people who install it: what changed for them, never a dump
 of the commit log.
 
-The notes are drawn from the pull requests merged since the previous release. Each pull request is
-squash-merged, so its title becomes one Conventional Commit, and that title is the line a reader
-sees. Write it for them, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets
-out.
+The notes are drawn from the pull requests merged since the previous release. Each topic pull
+request is squash-merged, so its title becomes one Conventional Commit, and the line a reader sees:
+write it for them, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets out.
+Promotions land by merge commit, so every one of those commits reaches `Release` between two tags.
 
 The notes open with a summary a person writes: what changed for the reader, whether to upgrade, and
 anything they must do. The changes follow, grouped by kind, in this order:
@@ -184,22 +184,46 @@ missed a breaking change, add it.
 Release often, in small batches: the fewer changes a release carries, the cheaper it is to roll
 back.
 
-1. **Promote** `Development` into `Preview` by pull request, and try the candidate there.
-2. **Choose the version** from the changes since the previous tag, by the
+1. **Choose the version** from the changes on `Development` since the previous tag, by the
    [bump table](#-version-numbers). A tool that reads Conventional Commits may propose it, and a
-   person confirms it before tagging.
-3. **Promote** `Preview` into `Release` by pull request, with the checklist below in its
+   person confirms it. A pull request sets it where the build reads it.
+2. **Promote** `Development` into `Preview` by pull request. CI builds the candidate once, attaches
+   its assets, SBOMs and attestations to a draft release of that version, and deploys it.
+3. **Validate** the candidate on `Preview`, as
+   [Validate The Candidate](Continuous-Integration-&-Delivery.md#validate-the-candidate) sets out.
+4. **Promote** `Preview` into `Release` by pull request, with the checklist below in its
    description.
-4. **Tag** the merged commit on `Release` and push the tag, as [Tags](#-tags) shows.
-5. **Build**: CI builds the assets from the tag
-   ([Build Repeatably](Continuous-Integration-&-Delivery.md#build-repeatably)) and attaches them,
-   with SBOMs and attestations, to a draft release whose generated notes list the merged pull
-   requests.
-6. **Publish**: write the summary, check every group and every asset, then publish the draft.
-7. **Watch** the release where it runs, ready to roll it back.
+5. **Tag** the merge commit on `Release` and push the tag, as [Tags](#-tags) shows.
+6. **Check**: CI confirms that the tag's tree matches the commit the candidate was built from, and
+   fails the release if not. The draft's generated notes list the merged pull requests.
+7. **Publish**: write the summary, check every group and every asset, then publish the draft.
+8. **Watch** the release where it runs, ready to roll it back.
 
 A person signs the tag and publishes the release, and CI builds and drafts, so no signing key ever
-lives in CI.
+lives in CI. The release ships the very artifact `Preview` validated, never a second build of it.
+
+The following shows who does what in a release, from the promotion into `Preview` to watching the
+release:
+
+```mermaid
+sequenceDiagram
+    accTitle: Who does what in a release
+    accDescr: The owner promotes Development into Preview. CI builds the candidate once, attaches it to a draft release and deploys it to Preview, where it is validated. The owner then promotes Preview into Release and pushes a signed tag on the merge commit. CI checks that the tag's tree matches the candidate's commit and fills in the draft's notes. The owner writes the summary and publishes the release, and CI deploys the same assets to production.
+    actor Owner
+    participant GitHub
+    participant CI
+    Owner->>GitHub: Promote Development into Preview
+    GitHub->>CI: Merge on Preview
+    CI->>GitHub: Candidate on a draft release
+    CI->>CI: Deploy to Preview and validate
+    Owner->>GitHub: Promote Preview into Release
+    Owner->>GitHub: Push the signed tag
+    GitHub->>CI: Tag on Release
+    CI->>GitHub: Tree checked, notes drafted
+    Owner->>GitHub: Write the summary and publish
+    GitHub->>CI: Release published
+    CI->>CI: Deploy the same assets to production
+```
 
 The checklist, to copy into the promotion pull request:
 
@@ -212,8 +236,9 @@ The checklist, to copy into the promotion pull request:
 ### Hotfixes
 
 A hotfix follows [Hotfixes](Branching-Strategy-&-Workflow.md#-hotfixes) in Branching Strategy &
-Workflow. Once it merges into `Release`, tag the next version, a PATCH under SemVer, and release it
-as the steps above set out.
+Workflow, and its pull request sets the next version, a PATCH under SemVer. Once it merges into
+`Release`, tag it and release it as the steps above set out. With no candidate to promote, CI
+builds its assets once, from the tag.
 
 ---
 
@@ -222,8 +247,8 @@ as the steps above set out.
 A published release carries:
 
 - **The signed tag and the notes**, with the source archives GitHub adds to every release.
-- **The assets**, built by CI from the tagged commit, never on a laptop, and each named with its
-  version.
+- **The assets**, built once by CI and named with their version: the candidate `Preview` validated,
+  or a hotfix's build.
 - **A checksum for each asset.** GitHub computes every asset's SHA-256 digest at upload and shows
   it beside the asset. An asset also offered for download elsewhere ships with a checksums file,
   such as `SHA256SUMS`.
@@ -284,9 +309,8 @@ Every release keeps its way back:
 
 - **The previous release stays deployable.** Never delete a release, a package version or an image
   you may need to go back to.
-- **A data change ships in steps.** First comes a release that works with the data before and
-  after the change, then the change itself, then the release that needs it. Either release can then
-  roll back without undoing the data.
+- **A data change ships in steps**, each of which the release before it can run with, as
+  [Database Changes & Migrations](Database-Changes-&-Migrations.md) sets out.
 - **Rollbacks are rehearsed.** If none has happened for a while, roll back a healthy release on
   purpose, and fix what gets in the way.
 
@@ -315,6 +339,8 @@ leads it, who is told and how it is reviewed.
   notes.
 - [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md): the pipeline that
   builds, attests and deploys a release.
+- [Database Changes & Migrations](Database-Changes-&-Migrations.md): how a data change ships in
+  steps, and how it rolls back.
 - [Incident Response & Postmortems](../operations/Incident-Response-&-Postmortems.md): what happens
   when a release causes an incident.
 - [API Design & Versioning](../technical/API-Design-&-Versioning.md): an API's own versions, and how
