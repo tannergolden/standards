@@ -118,9 +118,8 @@ above Public follow the impact levels of NIST's FIPS 199: limited, serious and s
 - **Separate who from what.** Where a step needs to tell people apart but not know who they are,
   give it a random identifier, and keep the key that links the two in a separate store under its own
   access control.
-- **Return only the fields a caller needs and may see**, chosen one by one, never a whole record for
-  the client to filter. [API Design & Versioning](../technical/API-Design-&-Versioning.md) sets how
-  an API is shaped.
+- **An API returns only the fields a caller needs, and never carries personal data in a URL**, as
+  [API Design & Versioning](../technical/API-Design-&-Versioning.md) sets out.
 
 ### Use It Only For Its Purpose
 
@@ -132,6 +131,26 @@ above Public follow the impact levels of NIST's FIPS 199: limited, serious and s
   a purpose it was never collected for.
 
 ### Keep It Only As Long As Its Purpose Lasts
+
+A record of personal data moves through these states, from the day it is collected to the day it
+is gone:
+
+```mermaid
+stateDiagram-v2
+    accTitle: The life of a record of personal data
+    accDescr: A record is collected for a named purpose and is then in use. A dispute over it puts it on hold, restricted, until the hold is lifted and it returns to use. When its retention period ends, or the person asks, it is deleted or anonymized. A record kept only for a legal duty is archived, and deleted when the duty ends.
+    direction LR
+    state "In use" as InUse
+    [*] --> InUse: Collected
+    InUse --> Restricted: Disputed
+    Restricted --> InUse: Hold lifted
+    InUse --> Archived: Legal duty only
+    Archived --> Deleted: Duty ends
+    InUse --> Deleted: Period ends or asked
+    InUse --> Anonymized: Period ends
+    Deleted --> [*]
+    Anonymized --> [*]
+```
 
 - **Every kind of personal data has a retention period**, set by its purpose and recorded in the
   inventory with the reason for its length.
@@ -242,8 +261,7 @@ from the systems built to protect it, by people with no need to see it.
   name, a contact detail, a message or a payment detail. Only an identifier that ties an event to a
   person may appear: an account ID, or the source address of a security event. These are still
   personal data, so every log holding one has restricted access, a retention period, and deletion
-  that reaches it. Keep personal data out of URLs too, since servers log them: send it in the
-  request body or a header. [Observability](Observability.md) sets how logs are written.
+  that reaches it. [Observability](Observability.md) sets how logs, traces and metrics are written.
 - **An error message**: it names the problem, never the data, such as the address that failed or
   the contents of a record. An error report sent to a tracking service is a log sent to a third
   party, so scrub it before it leaves.
