@@ -166,7 +166,9 @@ them, and fails only on a real finding:
 - **Inputs**, for what differs by design, such as the license a repository expects or the names of
   its release branches. Everything else takes the hub's defaults.
 - **The tool's own configuration file** in the repository, where the tool reads one, such as
-  `.gitleaks.toml` or `_typos.toml`, to narrow or extend a check for that repository.
+  `.gitleaks.toml` or `_typos.toml`, to narrow or extend a check for that repository. It holds
+  settings only: a configuration that loads code, such as a JavaScript file, a plugin or a shared
+  package, would run the caller's code, so a universal workflow refuses it and names the file.
 - **Never a copy.** A repository never copies a universal workflow into its own folder to change
   it. A change every repository needs goes to the hub; one that only this repository needs goes
   through an input or a configuration file, and its own documents say why, as
