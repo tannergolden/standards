@@ -28,8 +28,7 @@ or runs with that you did not write. That covers packages, runtimes, container i
 Actions and copied code, with everything they pull in.
 
 [Guiding Principles](../introduction/Guiding-Principles.md) says why a dependency counts as your
-own code. This standard says how you choose one, add it, keep it current, answer its alerts and
-remove it.
+own code. This one says how to choose, add, update, audit and remove it.
 
 Dependabot, GitHub's dependency tool, does the routine work, and a person decides what merges.
 
@@ -37,18 +36,18 @@ Dependabot, GitHub's dependency tool, does the routine work, and a person decide
 
 ## 🔍 Choosing A Dependency
 
-Prefer the standard library, then a dependency the repository already has. Add one only when
-neither does the job, and only after it passes these checks:
+Prefer the standard library, then a dependency already in use. Add one only when neither will do,
+and it passes these checks:
 
-| Check           | Passes when                                                                                        | Where to look                                                    |
-| :-------------- | :------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
-| **Maintenance** | A release and commits within the last 12 months, and ideally more than one maintainer              | The project's repository and its registry page                   |
-| **Security**    | No known vulnerability in the version you take, past ones fixed promptly, and a way to report one  | [OSV.dev](https://osv.dev/), and the project's OpenSSF Scorecard |
-| **Provenance**  | Signed, or published with an attestation that ties it to its source, where the registry offers one | Its registry page                                                |
-| **License**     | Its SPDX identifier is on the [allowlist](#-license-policy)                                        | Its registry page and its license file                           |
-| **Size**        | Few transitive dependencies, and no install script without a clear reason                          | The lockfile's diff in the pull request                          |
-| **Stability**   | A stable release, not an alpha or a beta, and a stated policy for breaking changes                 | Its version history and changelog                                |
-| **Adoption**    | Wide use, so more people watch its security and answer questions about it                          | Its downloads and dependents on the registry                     |
+| Check           | Passes when                                                                                        | Where to look                                  |
+| :-------------- | :------------------------------------------------------------------------------------------------- | :--------------------------------------------- |
+| **Maintenance** | A release and commits within the last 12 months, and ideally more than one maintainer              | The project's repository and its registry page |
+| **Security**    | No known vulnerability in the version you take, past ones fixed promptly, and a way to report one  | OSV.dev, and the project's OpenSSF Scorecard   |
+| **Provenance**  | Signed, or published with an attestation that ties it to its source, where the registry offers one | Its registry page                              |
+| **License**     | Its SPDX identifier is on the [allowlist](#-license-policy)                                        | Its registry page and its license file         |
+| **Size**        | Few transitive dependencies, and no install script without a clear reason                          | The lockfile's diff in the pull request        |
+| **Stability**   | A stable release, not an alpha or a beta, and a stated policy for breaking changes                 | Its version history and changelog              |
+| **Adoption**    | Wide use, so more people watch its security and answer questions about it                          | Its downloads and dependents on the registry   |
 
 A small library that is finished may go a year without a commit; read its code instead. Say in the
 pull request that adds a dependency what you checked, and why it earns its place.
@@ -60,19 +59,17 @@ pull request that adds a dependency what you checked, and why it earns its place
 - **Install it from the project's registry**, through the package manager: the ecosystem's default
   registry, unless the repository's configuration names another. Never install from a download
   link, an archive someone sent or a personal fork.
-- **Check that it is the package you meant.** Copy its name from the project's own documentation,
-  then check the registry page: the publisher, the linked source repository, its age and its
-  downloads. A name close to a popular package's name is a common attack, called typosquatting.
-- **Check a name an AI tool suggested the same way.** It may not exist, or an attacker may have
-  registered it after seeing tools invent it
-  ([Artificial Intelligence](../introduction/Artificial-Intelligence.md)).
-- **Commit the lockfile, and change it only through the package manager.** It records the exact
-  version of every package, transitive ones included. CI installs from it and fails when it no
-  longer matches the manifest, with the command
+- **Check that it is the package you meant.** Copy its name from the project's documentation, then
+  check its registry page: publisher, linked source repository, age and downloads. A name close to a
+  popular one's is a common attack, called typosquatting.
+- **Check a name an AI tool suggested the same way**: tools invent names, and attackers register
+  them ([Artificial Intelligence](../introduction/Artificial-Intelligence.md)).
+- **Commit the lockfile, and change it only through the package manager.** It records every
+  package's version, transitives included. CI installs from it with the command
   [Environment & Technologies](../introduction/Environment-&-Technologies.md) gives for each
-  ecosystem.
-- **Pin what no lockfile covers by its hash**: a container image by its digest, and an action by
-  its full commit SHA ([GitHub Actions](#github-actions)).
+  ecosystem, and fails if it drifts from the manifest.
+- **Pin what no lockfile covers by its hash**: a container image by its digest, and an action as
+  [GitHub Actions](#github-actions) sets out.
 - **Declare a tool that only builds, tests or checks the code as a development dependency**, so it
   never ships.
 - **Treat copied code as a dependency.** Prefer the package. Where you must copy, keep its license,
@@ -97,8 +94,7 @@ A person reviews and merges each one, as any other change, and none merges itsel
 ### Version Updates
 
 [Environment & Technologies](../introduction/Environment-&-Technologies.md) pins every runtime,
-image and package in a committed file. `.github/dependabot.yml` holds one entry for each kind of pin
-the repository has:
+image and package in a file; `.github/dependabot.yml` has an entry per kind of pin:
 
 | Pin                                           | Entry                                                        | What its pull request moves                            |
 | :-------------------------------------------- | :----------------------------------------------------------- | :----------------------------------------------------- |
@@ -120,11 +116,11 @@ Every entry sets the same five things:
 - **A seven-day cooldown**: a release must be a week old before Dependabot proposes it. Most
   malicious releases are caught and pulled within days, so the wait keeps them out. For an image,
   the wait holds only on a registry whose publication dates Dependabot trusts.
-- **Minor and patch updates in one group**, and each major update alone. A major version may break
-  the code, so its notes get a reading of their own.
+- **Minor and patch updates in one group**, and each major update alone: it may break the code, so
+  its notes get their own reading.
 - **Conventional Commits messages**: `commit-message`, with `prefix: 'build'` and
-  `include: 'scope'`, starts each commit and pull request title with `build(deps):`, or
-  `build(deps-dev):` for a development dependency. The title becomes the squash commit
+  `include: 'scope'`, starts each title with `build(deps):`, or
+  `build(deps-dev):` for a development one, and the title becomes the squash commit
   ([Conventional Commits](../distribution/Conventional-Commits.md)).
 - **Branch names** from `pull-request-branch-name`, such as
   `build/npm-and-yarn/<dependency>-<version>`. They start with `build/`, in lowercase with hyphens,
@@ -186,37 +182,26 @@ itself when it conflicts with its base.
 
 When an update breaks the build, push the fix to its branch, or close it and open a pull request
 that does the work. Dependabot stops rebasing a branch once anyone else pushes to it, so update that
-branch yourself before it merges. To hold a dependency back, add an `ignore` rule to the file, with
-a comment above it that says why. An `@dependabot ignore` comment would keep that choice outside the
+branch yourself before it merges. To hold a dependency back, add an `ignore` rule, with a comment
+above it that says why. An `@dependabot ignore` comment would keep that choice out of the
 repository.
 
 ### GitHub Actions
 
-An action runs inside your workflow with its token and secrets, so a compromised action reaches
-everything the workflow can.
+[Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md#actions-from-other-repositories)
+sets how actions and reusable workflows are pinned. These rules keep the pins moving:
 
-- **Pin every action and reusable workflow to a full commit SHA**, taken from the action's own
-  repository, never a fork. A tag can be moved to other code; a commit cannot.
 - **Pin a commit that a release tag points to**, with the tag in a comment on the same line.
-  Dependabot then moves the SHA and the comment together to the next release. From an untagged
-  commit, it moves to the action's last commit instead, which may not be a release.
+  Dependabot then moves both to the next release. From an untagged commit, it moves to the action's
+  last commit, which may not be a release.
 - **List every folder that holds a composite action** in the `github-actions` entry's
   `directories`. The value `/` covers only the workflows and an action at the root, and a glob
   covers folders added later.
-
-A pinned step reads:
-
-```yaml
-- uses: actions/checkout@<full-commit-sha> # <version>
-```
 
 > [!IMPORTANT]
 > **Dependabot raises no alert for an action pinned to a SHA**: its alerts cover only actions
 > referenced by version. The weekly version updates are what keep those pins current, so the
 > `github-actions` entry is never left out.
-
-[Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md) sets how
-workflows are secured.
 
 ---
 
@@ -246,20 +231,20 @@ it. Close each alert within its time, counted from the day it opens:
 | **Critical** or **high** severity                                            | 14 days      | Severe if used: CISA's next shortest timeline         |
 | **Moderate** or **low** severity                                             | 60 days      | The OpenSSF's limit for medium severity and above     |
 
-Look up each alert's CVE in the KEV catalog when it opens. A vulnerability that joins the catalog
-later gets 3 days from that day, if that ends sooner than its own deadline.
+Look up each alert's CVE in the KEV catalog when it opens; one that joins later gets 3 days from
+then, unless its deadline is sooner.
 
 - **An alert closes when its fix merges**, or when you dismiss it with a comment that proves the
   reason. Only these reasons fit: the vulnerable code is not used, the alert is wrong, or the risk
   is tolerable. Never dismiss one for lack of time.
 - **Work on alerts by severity first**, then by the exploit likelihood (EPSS) and reachability
   GitHub shows, runtime before development. None of these closes an alert by itself.
-- **When no fixed version exists**, replace or remove the dependency. Otherwise, show that the
-  vulnerable code cannot be reached, and dismiss the alert with that evidence.
+- **When no fixed version exists**, replace or remove the dependency, or dismiss the alert with
+  proof its vulnerable code is unreachable.
 - **Scan what the dependency graph cannot see.** It leaves out container images, so CI scans each
   image the repository builds with a scanner that reads OSV.dev, such as OSV-Scanner.
-- **Leave GitHub's preset rule that dismisses malware alerts turned off.** It would also dismiss a
-  package that is malicious in every version.
+- **Leave GitHub's preset rule that dismisses malware alerts off**: it would also dismiss a package
+  malicious in every version.
 
 > [!CAUTION]
 > **Malware can run the moment it is installed.** Remove the package, and treat every machine and
@@ -271,8 +256,8 @@ later gets 3 days from that day, if that ends sooner than its own deadline.
 
 ## 📜 License Policy
 
-Every dependency has a license that permits how you use it. Code with no license stays under its
-author's exclusive copyright, so it is never added.
+Every dependency's license permits how you use it; code with none stays under its author's
+exclusive copyright and is never added.
 
 | Kind                | SPDX identifiers                                                                                   | Rule                                                                            |
 | :------------------ | :------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
@@ -283,10 +268,10 @@ author's exclusive copyright, so it is never added.
 
 - **A permissive license** asks that its copyright and license notices stay with the code, so ship
   them with every build.
-- **A weak copyleft license** asks that changes to its own files be shared under the same license.
-  A larger work that uses it may keep its own terms.
+- **A weak copyleft license** asks that changes to its files be shared under it; a larger work
+  using it may keep its own terms.
 - **A strong copyleft license** extends that to the whole work that includes it, once you
-  distribute it. The AGPL also counts use over a network as distribution.
+  distribute it. The AGPL also requires it when a modified version serves users over a network.
 
 Dependency review enforces the list, read from `.github/dependency-review-config.yml` through the
 action's `config-file` input. Its `allow-licenses` names the permissive identifiers. Each approved
@@ -299,8 +284,8 @@ the lockfile adds.
 
 ## 🧾 Software Bill Of Materials
 
-A software bill of materials (SBOM) lists every component a build contains, so whoever holds it can
-tell whether a vulnerability found later affects them.
+A software bill of materials (SBOM) lists every component in a build, so whoever holds it can tell
+if a later vulnerability affects them.
 
 - **Generated in CI for every release**, from the build that made each asset, never by hand.
   [Releases & Versioning](../distribution/Releases-&-Versioning.md) attaches one to each compiled
@@ -358,37 +343,6 @@ whether it still earns its place.
 - [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md) and
   [Conventional Commits](../distribution/Conventional-Commits.md): the branch names and titles
   Dependabot follows.
-
-The sources behind it:
-
-- [Dependabot Options Reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference):
-  schedules, cooldowns, groups, commit messages and branch names.
-- [Dependabot Alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-alerts),
-  [Dependabot Security Updates](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-security-updates)
-  and [Dependabot Malware Alerts](https://docs.github.com/en/code-security/concepts/supply-chain-security/malware-alerts).
-- [Dependency Review](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review)
-  and the [dependency review action](https://github.com/actions/dependency-review-action).
-- [Secure Use Reference](https://docs.github.com/en/actions/reference/security/secure-use): pinning
-  actions, and keeping them current.
-- [Exporting A Software Bill Of Materials](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/establish-provenance-and-integrity/export-dependencies-as-sbom).
-- The OpenSSF's
-  [Concise Guide For Evaluating Open Source Software](https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software),
-  [Concise Guide For Developing More Secure Software](https://best.openssf.org/Concise-Guide-for-Developing-More-Secure-Software),
-  [Best Practices Criteria](https://www.bestpractices.dev/en/criteria/0) and
-  [Scorecard Checks](https://github.com/ossf/scorecard/blob/main/docs/checks.md).
-- [OSV.dev](https://osv.dev/): the open source vulnerability database.
-- [Dependency Cooldowns](https://cooldowns.dev/): how long malicious releases stay live.
-- [2026 Minimum Elements For A Software Bill Of Materials](https://www.cisa.gov/resources-tools/resources/2026-minimum-elements-software-bill-materials-sbom),
-  from CISA and its partners, and the [SPDX](https://spdx.dev/use/specifications/) and
-  [CycloneDX](https://cyclonedx.org/specification/overview/) specifications.
-- [BOD 26-04](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk)
-  and the [KEV Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), from CISA.
-- [A03:2025 Software Supply Chain Failures](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/),
-  from the OWASP Top 10.
-- [Choose A License](https://choosealicense.com/licenses/) and the
-  [SPDX License List](https://spdx.org/licenses/).
-- [We Have A Package For You!](https://arxiv.org/abs/2406.10279): how often AI models invent
-  package names.
 
 ---
 
