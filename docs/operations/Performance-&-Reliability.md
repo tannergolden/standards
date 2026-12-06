@@ -61,9 +61,9 @@ disaster. Other standards own the rest:
 
 ## 🎯 Service Level Objectives
 
-A **service level indicator (SLI)** measures one thing users feel, as the share of events that went
-well: good events divided by valid events. A **service level objective (SLO)** is an indicator's
-target over a window, such as 99% of requests answered within 300 milliseconds over four weeks.
+A **service level indicator (SLI)** measures one thing users feel, as the share of valid events that
+went well. A **service level objective (SLO)** is an indicator's target over a window, such as 99%
+of requests answered in 300 milliseconds over four weeks.
 
 ### Choose What Users Feel
 
@@ -78,8 +78,8 @@ Give each service that users rely on a few indicators, five or fewer, from those
 | **Correctness**  | A pipeline, or a job that transforms data | A record that comes out with the right value           |
 | **Durability**   | A data store                              | A record written that can still be read back correctly |
 
-- **Measure as close to users as you can**: at the load balancer or in the client. A server's own
-  numbers miss every request that never reached it.
+- **Measure as close to users as you can**: at the load balancer or in the client. A server's
+  numbers miss requests that never reached it.
 - **Leave out traffic you make yourself**, such as load tests and security tests, so it neither
   spends the budget nor pads it.
 - **Start with an indicator that is cheap to measure**, then move the measurement closer to users
@@ -97,15 +97,15 @@ Give each service that users rely on a few indicators, five or fewer, from those
 - **Measure over a rolling four-week window**, which always holds the same number of weekends.
 - **Count planned maintenance against the objective**: users want the service then too.
 - **Depend only on what is reliable enough.** A critical dependency, one whose failure takes your
-  service down, needs an objective at least as strict as yours. Otherwise, design around its
-  failures, such as with a cache or a queue.
+  service down, needs an objective stricter than yours, since its failures add to your own.
+  Otherwise, design around its failures, such as with a cache or a queue.
 - **Where you publish an objective to users, keep a stricter one inside**, so you see trouble
   before they do.
 
 ### Write Each One Down
 
-Each repository that runs a service keeps its objectives in `docs/operations/Reliability.md`, a
-document of type `reference`. For each objective, it records:
+A repository that runs a service records each objective in `docs/operations/Reliability.md`, of type
+`reference`, with:
 
 - the indicator, and exactly how and where it is measured;
 - the target and its window;
@@ -128,9 +128,9 @@ Each nine you add divides the budget by ten.
 - **Spend the budget on change**: releases, experiments and planned work.
 - **Do not overachieve.** A service that runs far above its objective for long teaches users to
   rely on more than it promises.
-- **Roll out progressively**, so a bad change spends little budget before it is caught.
+- **Roll out progressively**, so a bad change spends little budget before it is caught, as
   [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md) sets
-  the strategies and how to roll back.
+  out.
 - **Alert on how fast the budget burns**, not on each error, as [Observability](Observability.md)
   sets out.
 
@@ -139,8 +139,8 @@ Each nine you add divides the budget by ten.
 Every service follows this policy, unless its `docs/operations/Reliability.md` sets one of its own:
 
 - **While budget remains**, changes ship as usual.
-- **When the last four weeks spent the whole budget**, only fixes for reliability, security and
-  urgent bugs ship, until the service meets its objective again.
+- **When the last four weeks spent the whole budget**, only reliability, security and urgent bug
+  fixes ship, until it meets its objective.
 - **When one incident spends more than a fifth of the budget**, it gets a postmortem with at least
   one action on its cause. [Incident Response & Postmortems](Incident-Response-&-Postmortems.md)
   sets how it runs.
@@ -174,14 +174,14 @@ three pass.
 | **Cumulative Layout Shift (CLS)**   | Visual stability: the largest burst of unexpected layout shifts in the page's life                | 0.1 or less              |
 
 > [!NOTE]
-> [Web Vitals](https://web.dev/articles/vitals), on web.dev, defines these metrics and their
+> Web Vitals, on web.dev, defines these metrics and their
 > thresholds. Where it differs from this table, follow web.dev.
 
 - **Measure real users.** Collect the metrics from users' own browsers with real-user monitoring,
   within what [Privacy & Data Handling](Privacy-&-Data-Handling.md) allows. Only field data captures
   their devices, networks and interactions.
-- **Catch regressions in the lab.** Run a lab check, such as Lighthouse, in CI on each change to a
-  page, and fail it when the page exceeds its budget.
+- **Catch regressions in the lab.** Run a lab tool, such as Lighthouse, in CI on each page change,
+  and fail any page over budget.
 - **Stand in for INP with Total Blocking Time** in the lab, where no user interacts with the page.
 - **Never let a lab result replace field data.** A page can pass in the lab and still fail its
   users.
@@ -197,10 +197,10 @@ three pass.
 
 ### Jobs & Tools
 
-- **A pipeline or a scheduled job** has a budget for its run time, set from when its output must be
-  ready. One that publishes data also has a freshness objective.
-- **A command-line tool or a library** has budgets for the time and memory its main commands or
-  calls take. [Benchmark Hot Paths](#benchmark-hot-paths) guards them.
+- **A pipeline or scheduled job** has a run-time budget, set by when its output is due. A data
+  publisher also has a freshness objective.
+- **A command-line tool or library** has time and memory budgets for its main commands or calls.
+  [Benchmark Hot Paths](#benchmark-hot-paths) guards them.
 
 ---
 
@@ -211,8 +211,8 @@ measure again.
 
 ### Find The Cause First
 
-- **Profile before you change code.** A CPU profile drawn as a flame graph shows which code paths
-  run most, so you fix the ones that matter.
+- **Profile before you change code.** A CPU profile drawn as a flame graph shows which paths run
+  most, so you fix those that matter.
 - **Check every resource with the USE method before you blame the code.** For each processor,
   memory, disk and network, check how busy it is, how much work waits for it, and its errors.
 - **Never tune at random, or only where your tools can see.** Changing settings until a number
@@ -234,8 +234,8 @@ A **hot path** is code that runs on most requests, or that a profile shows takes
   noise into a finding.
 - **Fail the check on a significant slowdown.** Accept one only on purpose, with the reason in the
   pull request.
-- **Know what each benchmark measures.** Watch the system while it runs and name what limits the
-  result, or you may be measuring the load generator, not your code.
+- **Know what each benchmark measures**: watch the system as it runs and find what limits it, or you
+  may time the load generator.
 
 ---
 
@@ -257,15 +257,14 @@ standard sets what load tests must prove.
 - **Test the whole system** in an environment built like production: the same configuration,
   scale, quotas and dependencies. Write down each difference that could change the result.
 - **Send a realistic mix of requests**, with made-up data at production's volume and shape. A few
-  thousand uniform records predict nothing about a large, skewed set.
-- **Push far past the breaking point.** Beyond it, goodput (the requests served without error and
-  in time to be useful) should hold steady while the excess is rejected.
-- **Add load shedding where goodput collapses**, as [Capacity & Overload](#-capacity--overload)
-  sets out.
+  thousand uniform records predict nothing about how a large, skewed set behaves.
+- **Push far past the breaking point.** Beyond it, goodput (the requests served without error and in
+  time to be useful) should hold steady while the excess is rejected. Where it collapses, add load
+  shedding, as [Capacity & Overload](#-capacity--overload) sets out.
 - **Watch it recover.** When the load drops back, the service returns to normal by itself.
 - **Measure what clients see**, their latency and errors, beside the server's own numbers.
-- **Ramp the load up, and step it up at once**: caches make a gradual rise behave differently from
-  a sudden one. Test with cold caches too.
+- **Ramp the load up, and step it up at once**: caches make a gradual rise behave unlike a sudden
+  one. Test with cold caches too.
 - **Check answers, not only speed.** Concurrency bugs surface under load, so check a stateful
   service's results while the test runs.
 - **Follow your hosting provider's testing policy** before a high-volume test.
@@ -276,17 +275,18 @@ standard sets what load tests must prove.
 
 ### Plan Capacity
 
-- **Forecast demand further ahead than capacity takes to add**: growth from usage trends, plus
-  launches, campaigns and other planned events.
+- **Forecast demand further ahead than capacity takes to add**: the usage trend, plus launches,
+  campaigns and other planned events.
 - **Plan from the breaking point a load test found**, in resources such as processors and memory.
   Requests per second alone mislead, since what a request costs changes over time.
-- **Serve the peak with a failure domain lost**: one spare (N+1), or two spares (N+2) so one can
-  be down for maintenance while another fails.
+- **Serve the peak with a failure domain lost**: one spare (N+1), or two (N+2) so one can be in
+  maintenance while another fails.
 - **Provision the spare before a failure, not during one**, which is called static stability. A
   service that must add capacity to survive a failure asks the platform for it when the platform is
   busiest.
-- **Bound autoscaling**: a minimum that keeps spare capacity in each location, a maximum within
-  your quotas, and thresholds that scale out before load shedding starts.
+- **Bound autoscaling**: a minimum that keeps spare capacity in each location, a maximum within your
+  quotas, and thresholds that scale out before load shedding starts, since added capacity takes
+  time to start.
 - **Keep a written way to switch autoscaling off** and to scale by hand.
 - **Know every quota and limit your platform sets.** Track usage against each, and keep room for
   the extra resources a failover starts.
@@ -329,13 +329,13 @@ callers from feeding an overload.
 
 - **Run a service users rely on in at least two failure domains**, such as two zones, with its data
   replicated between them.
-- **Count shared fate.** Copies that share a dependency, a failure domain or a control plane fail
-  together, whatever the arithmetic of independent failures says.
+- **Count shared fate**: copies sharing a dependency, failure domain or control plane fail together,
+  whatever independent odds say.
 
 ### Degrade, Never Collapse
 
 - **Decide in advance what each dependency's failure does.** Mark each as critical or not, and
-  write down what the service still serves without it.
+  record what still works without it.
 - **A non-critical dependency never takes down the core.** Test the service with each one down,
   and with each one silent.
 - **Tell users what is degraded**, and what still works.
@@ -344,8 +344,8 @@ callers from feeding an overload.
 
 ### Inject Faults On Purpose
 
-- **Prove the design by breaking it**: stop an instance, cut off a dependency, add latency or
-  exhaust a resource. Then check that the service holds its objectives.
+- **Break the design to prove it**: stop an instance, cut a dependency, add latency or exhaust a
+  resource, and check the objectives hold.
 - **State the expected result first**, and stop the experiment automatically when the service
   leaves it.
 - **Start outside production**, and keep each experiment's reach small. The error budget caps what
@@ -364,22 +364,22 @@ point objective (RPO)** is the most data you accept losing, measured as the time
 recovery point and the failure. Its **recovery time objective (RTO)** is the longest you accept it
 being down before it is restored.
 
-- **Never set either to zero without a design that proves it.** Zero data loss and zero downtime
-  are often unachievable, and always expensive.
+- **Set neither to zero without a design that proves it.** Zero loss and zero downtime are often
+  impossible, and always expensive.
 - **Check both against what the store depends on**: nothing recovers faster than its dependencies.
 - **Record both in `docs/operations/Reliability.md`**, beside the service's objectives.
 
 ### Backups
 
-- **Back up every store you cannot rebuild from another source within its RTO.** A cache or a
-  replica is rebuilt from its source, not restored.
+- **Back up every store you cannot rebuild from another source within its RTO.** A cache or replica
+  is rebuilt, not restored.
 - **Back up automatically**, at least as often as the RPO needs, and alert when a backup fails or
   does not run.
 - **Use point-in-time recovery** where the store offers it.
-- **Encrypt backups at rest and in transit.** Keep their keys apart from production, where the
-  disaster that takes the data cannot take the keys.
+- **Encrypt backups at rest and in transit.** Keep their keys apart from production, where a
+  disaster that takes the data cannot take them.
 - **Give backups their own security boundary.** The credentials that run production can neither
-  delete a backup nor shorten how long it is kept.
+  delete a backup nor shorten its retention.
 - **Keep at least one copy in another location**, protected from deletion until its retention ends.
 - **Keep backups longer than damage can go unseen**, such as slow corruption or a breach not yet
   found.
@@ -387,8 +387,8 @@ being down before it is restored.
   [Incident Response & Postmortems](Incident-Response-&-Postmortems.md) sets out.
 
 > [!CAUTION]
-> Replication is not a backup. A replica copies a deletion or a corruption as faithfully as good
-> data, so only a backup from before the damage can undo it.
+> Replication is not a backup: a replica copies a deletion or corruption faithfully,
+> and only an older backup can undo it.
 
 [Privacy & Data Handling](Privacy-&-Data-Handling.md) sets how long personal data may stay in a
 backup.
@@ -400,7 +400,7 @@ backup.
 - **Restore automatically, at least monthly**, into an isolated environment, by the process you
   would use in a disaster.
 - **Check the data, not only that the restore ran**: compare checksums or record counts, and find
-  the last records written before the backup.
+  the newest records the backup holds.
 - **Time each restore against the RTO**, and measure the data lost against the RPO.
 - **Alert when a restore test fails, misses an objective, or does not run.**
 
@@ -428,14 +428,14 @@ one in `docs/operations/Reliability.md`, which says:
   [Security & Secrets](Security-&-Secrets.md) sets out.
 - **Automate the steps, with a way to stop them.** A person decides to fail over, so a false alarm
   never moves production.
-- **Keep the recovery site in step with production.** The pipeline that changes one changes the
-  other, and a check catches drift, missing capacity and lower quotas.
+- **Keep the recovery site matching production.** One pipeline changes both, and checks catch drift,
+  missing capacity and lower quotas.
 - **Review the plan every six months**, and whenever the architecture changes.
 
 ### Drills
 
-- **A plan is proven only by a drill.** Walk through it as a tabletop exercise, rehearse it outside
-  production, then fail over in production once the rehearsals pass.
+- **Only a drill proves a plan**: walk through it as a tabletop exercise, rehearse it outside
+  production, then fail over live once they pass.
 - **Drill every six months**, after each review, and after any change of strategy.
 - **Measure each drill against the RTO and RPO**, and fix what it finds as you would a
   postmortem's actions.
@@ -480,50 +480,6 @@ change to one:
 - [Security & Secrets](Security-&-Secrets.md): where the credentials recovery needs are stored.
 - [Privacy & Data Handling](Privacy-&-Data-Handling.md): personal data in backups.
 - [Glossary](../references/Glossary.md): the terms these documents use.
-
-The sources behind it:
-
-- Google's Site Reliability Engineering book, on objectives:
-  [Introduction](https://sre.google/sre-book/introduction/),
-  [Embracing Risk](https://sre.google/sre-book/embracing-risk/),
-  [Service Level Objectives](https://sre.google/sre-book/service-level-objectives/) and
-  [Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/).
-- The same book, on capacity, overload and data:
-  [Handling Overload](https://sre.google/sre-book/handling-overload/),
-  [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/),
-  [Data Integrity](https://sre.google/sre-book/data-integrity/) and
-  [Reliable Product Launches At Scale](https://sre.google/sre-book/reliable-product-launches/).
-- Google's Site Reliability Workbook:
-  [Implementing SLOs](https://sre.google/workbook/implementing-slos/),
-  [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/) and
-  [Managing Load](https://sre.google/workbook/managing-load/).
-- web.dev: [Web Vitals](https://web.dev/articles/vitals) and
-  [How The Core Web Vitals Metrics Thresholds Were Defined](https://web.dev/articles/defining-core-web-vitals-thresholds).
-- The AWS Well-Architected Framework:
-  [Reliability](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html),
-  [Availability And Recovery Objectives](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel-availability-and-recovery-objectives.html),
-  [Back Up Data](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09.html),
-  [Plan For Disaster Recovery](https://docs.aws.amazon.com/wellarchitected/latest/framework/rel13.html),
-  [Performance Efficiency](https://docs.aws.amazon.com/wellarchitected/latest/framework/performance-efficiency.html)
-  and [Evaluate Your Workload Performance](https://docs.aws.amazon.com/wellarchitected/latest/framework/perf05-bp02.html).
-- The Azure Well-Architected Framework:
-  [Design Review Checklist For Reliability](https://learn.microsoft.com/en-us/azure/well-architected/reliability/checklist),
-  [Architecture Strategies For Disaster Recovery](https://learn.microsoft.com/en-us/azure/well-architected/reliability/disaster-recovery),
-  [Architecture Strategies For Reliability Testing](https://learn.microsoft.com/en-us/azure/well-architected/reliability/reliability-test)
-  and
-  [Architecture Strategies For Performance Testing](https://learn.microsoft.com/en-us/azure/well-architected/performance-efficiency/performance-test).
-- The Amazon Builders' Library:
-  [Using Load Shedding To Avoid Overload](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/),
-  [Fairness In Multi-Tenant Systems](https://aws.amazon.com/builders-library/fairness-in-multi-tenant-systems/)
-  and
-  [Static Stability Using Availability Zones](https://aws.amazon.com/builders-library/static-stability-using-availability-zones/).
-- Brendan Gregg:
-  [Performance Analysis Methodology](https://www.brendangregg.com/methodology.html),
-  [The USE Method](https://www.brendangregg.com/usemethod.html),
-  [Flame Graphs](https://www.brendangregg.com/flamegraphs.html) and
-  [Active Benchmarking](https://www.brendangregg.com/activebenchmarking.html).
-- [benchstat](https://pkg.go.dev/golang.org/x/perf/cmd/benchstat), from the Go project: comparing
-  benchmark runs with statistics.
 
 ---
 
