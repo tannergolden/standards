@@ -44,24 +44,23 @@ These ideas run through every rule below:
 
 ## 🔐 Keeping Secrets
 
-A secret is anything that grants access or proves identity. Passwords, tokens, API keys, private
-keys and connection strings that hold a password are all secrets.
+A secret is anything that grants access or proves identity: a password, token, API key, private
+key or connection string with a password.
 
 ### Where A Secret Never Goes
 
-- **In code or a commit**, on any branch of any repository, private ones included. Git keeps every
-  commit, and every clone and fork keeps its own copy.
+- **In code or a commit**, on any branch of any repository, private ones too. Git keeps every
+  commit, as does each clone and fork.
 - **In an issue, a pull request, a comment, a discussion or a wiki**, where everyone with read
   access sees it.
 - **In a log, an error message or a test's code.** A test uses a placeholder that works nowhere, or
-  reads a credential that reaches only test systems, stored like any other secret.
+  a test-only credential kept as a secret.
 - **On a command line**, where other processes and your shell's history can read it.
-- **In a message.** A chat, an email, a text or an AI prompt can be stored where you cannot delete
-  it. [Artificial Intelligence](../introduction/Artificial-Intelligence.md) sets out what an AI tool
-  may read.
+- **In a message**: a chat, email, text or AI prompt may stay where you cannot delete it.
+  [Artificial Intelligence](../introduction/Artificial-Intelligence.md) sets what AI tools may read.
 
-A repository that needs settings commits a `.env.example` file of placeholders, and its
-`.gitignore` keeps the real `.env` file out of every commit.
+A repository that needs settings commits a `.env.example` of placeholders, and its `.gitignore`
+keeps the real `.env` out of every commit.
 
 ### Where A Secret Lives
 
@@ -76,16 +75,16 @@ keeps a repository secret instead.
 
 Every secret also follows these rules:
 
-- **One purpose in one environment**, so a leak in one place opens nothing else. A test or preview
-  environment never holds a production secret.
-- **Recorded by name, never by value**: each secret's owner, purpose, scope and location are
-  written down where its maintainers can find them.
+- **One purpose in one environment**, so one leak opens nothing else. A test or preview environment
+  holds no production secret.
+- **Recorded by name, never by value**: each secret's owner, purpose, scope and location are written
+  where maintainers can find them.
 - **Generated, never made up**: issued by its provider, or made by a cryptographically secure
   random generator.
 - **Short-lived wherever the provider allows.** Prefer a credential that expires on its own, or
   serves one use, over a static key.
 - **Rotated on a schedule its risk sets**: the more it reaches and the more places hold it, the
-  shorter the schedule. Automate rotation where the provider allows it.
+  sooner. Automate it where you can.
 - **Revoked once nothing needs it**, and at once on any suspicion that it leaked.
 - **Kept outside what it recovers, where recovery needs it.** The credentials a disaster recovery
   uses live apart from the systems and accounts they restore, with an offline copy only the owner
@@ -96,8 +95,8 @@ Every secret also follows these rules:
 
 - **A workflow reaches a cloud provider through OpenID Connect (OIDC), never a stored key.** The
   provider trusts the job's identity token and issues an access token that lasts one job.
-- **The provider's trust condition names this repository and the environment or branch that may
-  deploy**, so no other repository can obtain a token.
+- **The provider's trust condition names this repository and the deploying environment or branch**,
+  so no other repository gets a token.
 - **Publish a package by trusted publishing wherever its registry offers it.** The registry trusts
   the workflow's OIDC identity and issues a short-lived token for the publish, so no long-lived
   registry token is stored.
@@ -107,8 +106,8 @@ Every secret also follows these rules:
 - **Store one value per secret.** Log masking looks for the exact value, so a structured secret,
   such as JSON, can slip through in parts.
 - **Mask any value derived from a secret** with `::add-mask::` before anything prints it.
-- **Treat masking as a safety net, not a guarantee.** A secret that shows up in a log is deleted
-  from it and handled as a leak, as [When A Secret Leaks](#-when-a-secret-leaks) sets out.
+- **Treat masking as a safety net, not a guarantee.** Delete a secret that reaches a log, and handle
+  it as [When A Secret Leaks](#-when-a-secret-leaks) sets out.
 
 How a workflow is written, pinned and given its permissions belongs to
 [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md).
@@ -129,8 +128,7 @@ Every token, key and account gets the least access, and the shortest life, that 
 | A server that reads one repository      | A read-only deploy key                                            | It reaches one repository, but never expires, so remove it once unused          |
 | Git and the GitHub API on your machine  | GitHub CLI, or a credential helper such as Git Credential Manager | They sign you in and keep the credential, so you never paste a token            |
 
-- **Give every token the fewest permissions and repositories that work, and an expiry.** Revoke it
-  when its task ends.
+- **Give every token the fewest permissions and repositories that work, and an expiry.**
 - **Use a classic personal access token only where no other kind works.** It reaches every
   repository you can.
 
@@ -164,7 +162,7 @@ being given write access.
   request.** Push protection blocks only the patterns GitHub identifies most reliably, and a private
   repository on this account has no GitHub secret scanning at all.
 - **Fix a blocked push; never bypass it for a real secret.** Take the secret out of the commits,
-  then push again. Bypass the block only for a false positive or a test value.
+  then push again. Bypass the block only for a false positive or a test value, and give that reason.
 - **Handle every secret scanning alert as a leak**, as
   [When A Secret Leaks](#-when-a-secret-leaks) sets out, unless it is a false positive or a test
   value. Close those with that reason and a comment that says why.
@@ -178,12 +176,11 @@ being given write access.
 - **A private repository runs a static analysis tool for its languages in CI.** GitHub sells code
   scanning for private repositories only on its Team and Enterprise plans, and CodeQL's license does
   not cover private code without one.
-- **Fix every alert, or dismiss it with its reason and a comment that says why.** A pull request
-  with an open high or critical alert does not merge.
+- **Fix every alert, or dismiss it with its reason and a comment on why.** A pull request with an
+  open high or critical alert never merges.
 
-Vulnerable dependencies are found and updated as [Dependency Management](Dependency-Management.md)
-sets out. The checks a pull request must pass are required by
-[Branch Protection](Branch-Protection.md).
+[Dependency Management](Dependency-Management.md) handles vulnerable dependencies, and
+[Branch Protection](Branch-Protection.md) requires the checks a pull request must pass.
 
 ### Testing For Security
 
@@ -216,45 +213,40 @@ cached views and pull requests keep copies. Act in this order:
 5. **Close the gap it came through**: a `.gitignore` entry, a scanner rule, a masked value or a
    different way of delivering the secret.
 
-> [!CAUTION]
-> A secret is never safe because its commit, comment or log is gone. Until it is revoked, anyone
-> who copied it can use it.
-
 ---
 
 ## 🧱 Designing Secure Software
 
 ### Following OWASP
 
-- **The [OWASP Top 10](https://owasp.org/www-project-top-ten/) is the floor.** Everyone who writes
-  code on this account knows its risks and checks each change against them. It is an awareness
-  document, so checking starts there and does not end there.
-- **The [OWASP Application Security Verification Standard (ASVS)](https://asvs.owasp.org/) sets the
-  requirements**, at the level an application's risk calls for:
+- **The OWASP Top 10 is the floor.** Everyone who writes code on this account knows its risks and
+  checks each change against them. It is an awareness document, so checking starts there and does
+  not end there.
+- **The OWASP Application Security Verification Standard (ASVS) sets the requirements**, at the
+  level an application's risk calls for:
   - **Level 1**, the minimum, for every application.
   - **Level 2**, which ASVS says most applications should aim for, for any application with user
     accounts or other people's data.
   - **Level 3** for an application whose failure would do the most harm, such as one that moves
     money.
-- **Cite an ASVS requirement with its version**, as ASVS asks:
-  `v<version>-<chapter>.<section>.<requirement>`, since a number can change between versions.
+- **Cite an ASVS requirement with its version**, `v<version>-<chapter>.<section>.<requirement>`, as
+  numbers change by version.
 
 ### Threat Modeling
 
 A change gets a threat model before it is built if it adds a component, a trust boundary or an
 outside input. So does a change to sign-in, access control, cryptography, secrets or the flow of
-personal data. Work through the four questions of the
-[Threat Modeling Manifesto](https://www.threatmodelingmanifesto.org/):
+personal data. Work through the four questions of the Threat Modeling Manifesto:
 
-1. **What are we working on?** Draw a data flow diagram: the processes, data stores, data flows and
-   outside entities, and the trust boundaries between them.
+1. **What are we working on?** Draw a data flow diagram: its processes, stores, flows, outside
+   entities and trust boundaries.
 2. **What can go wrong?** Walk each element, and each flow that crosses a boundary, through STRIDE:
    spoofing, tampering, repudiation, information disclosure, denial of service and elevation of
    privilege.
 3. **What are we going to do about it?** Mitigate, eliminate or transfer each threat, or accept it
-   with a reason. Each mitigation becomes a requirement or a test.
-4. **Did we do a good enough job?** Check the model against what was built. Keep it beside the
-   design it covers, and update it when the design changes.
+   with a reason. Make each mitigation a requirement or a test, so it is built and checked.
+4. **Did we do a good enough job?** Check it against what was built. Keep it beside its design, and
+   update it when the design changes.
 
 Personal data, and how it is handled, belongs to
 [Privacy & Data Handling](Privacy-&-Data-Handling.md).
@@ -266,14 +258,14 @@ Personal data, and how it is handled, belongs to
   the rest rather than repair it.
 - **Encode output for where it lands**: HTML, an attribute, JavaScript, a URL or CSS. Prefer a
   framework or template engine that encodes by default, and review every place that turns it off.
-- **Reach a database, a shell or any other interpreter only through a parameterized interface.**
-  Never build a query or a command by joining strings with input.
+- **Reach a database, shell or any interpreter only through a parameterized interface**, never by
+  joining input into a query or command.
 - **Use all three.** Validation never replaces encoding or a parameterized interface.
 
 ### Secure By Default
 
-- **Ship with the safest settings on**, so a user who changes nothing is protected. Ship no default
-  or shared password: each install sets its own.
+- **Ship with the safest settings on**, so a user who changes nothing is safe. Ship no default or
+  shared password: each install sets its own.
 - **Offer multi-factor authentication wherever there are accounts**, at no extra cost.
 - **Prefer a design that removes a whole class of flaw** over fixing its instances one by one.
   Parameterized queries guard against SQL injection, templates that encode by default against
@@ -357,56 +349,6 @@ as the security policy directs, and its maintainers tell everyone with access wh
   signal.
 - [Artificial Intelligence](../introduction/Artificial-Intelligence.md): what an AI tool may read
   and do.
-
-The sources behind it:
-
-- GitHub Docs on secrets:
-  [Secret Scanning](https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning),
-  [Push Protection](https://docs.github.com/en/code-security/concepts/secret-security/push-protection),
-  [Secrets](https://docs.github.com/en/actions/concepts/security/secrets),
-  [Managing Environments For Deployment](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments),
-  [Secure Use Reference](https://docs.github.com/en/actions/reference/security/secure-use),
-  [OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect) and
-  [Removing Sensitive Data From A Repository](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
-- GitHub Docs on access:
-  [The `GITHUB_TOKEN`](https://docs.github.com/en/actions/concepts/security/github_token),
-  [Keeping Your API Credentials Secure](https://docs.github.com/en/rest/authentication/keeping-your-api-credentials-secure),
-  [Managing Your Personal Access Tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens),
-  [Managing Deploy Keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys),
-  [About Two-Factor Authentication](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/about-two-factor-authentication)
-  and [About Passkeys](https://docs.github.com/en/authentication/authenticating-with-a-passkey/about-passkeys).
-- GitHub Docs on scanning:
-  [About GitHub Advanced Security](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security),
-  [Configuring Default Setup For Code Scanning](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configure-code-scanning),
-  [About Setup Types For Code Scanning](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types),
-  [Triaging Code Scanning Alerts In Pull Requests](https://docs.github.com/en/code-security/how-tos/manage-security-alerts/manage-code-scanning-alerts/triage-alerts-in-pull-requests)
-  and the [CodeQL CLI License](https://github.com/github/codeql-cli-binaries/blob/HEAD/LICENSE.md).
-- GitHub Docs on reports:
-  [Configuring Private Vulnerability Reporting For A Repository](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository),
-  [Repository Security Advisories](https://docs.github.com/en/code-security/concepts/vulnerability-reporting-and-management/repository-security-advisories),
-  [Coordinated Disclosure Of Security Vulnerabilities](https://docs.github.com/en/code-security/concepts/vulnerability-reporting-and-management/coordinated-disclosure)
-  and [Creating A Default Community Health File](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file).
-- OWASP: the [OWASP Top 10](https://owasp.org/www-project-top-ten/), the
-  [ASVS](https://asvs.owasp.org/), and the cheat sheets on
-  [Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html),
-  [Threat Modeling](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html),
-  [Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html),
-  [Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html),
-  [Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html),
-  [Cryptographic Storage](https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html)
-  and [Vulnerability Disclosure](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html).
-- The [Threat Modeling Manifesto](https://www.threatmodelingmanifesto.org/).
-- Trusted publishing, from its registries:
-  [PyPI's Trusted Publishers](https://docs.pypi.org/trusted-publishers/) and
-  [npm's Trusted Publishing](https://docs.npmjs.com/trusted-publishers/).
-- [NIST SP 800-218, the Secure Software Development Framework](https://csrc.nist.gov/pubs/sp/800/218/final).
-- [CISA Secure By Design](https://www.cisa.gov/securebydesign) and its
-  [Secure By Design Pledge](https://www.cisa.gov/securebydesign/pledge).
-- OpenSSF: the [Scorecard Checks](https://github.com/ossf/scorecard/blob/HEAD/docs/checks.md) and
-  the [Coordinated Vulnerability Disclosure Guide For Maintainers](https://github.com/ossf/oss-vulnerability-guide/blob/HEAD/maintainer-guide.md).
-- FIRST's [CVSS Specification](https://www.first.org/cvss/v4.0/specification-document) and Google
-  Project Zero's
-  [Vulnerability Disclosure Policy](https://projectzero.google/vulnerability-disclosure-policy.html).
 
 ---
 
