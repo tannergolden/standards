@@ -30,12 +30,12 @@ GitHub enforces on the branches or tags it targets.
 branch is for; this standard sets out what holds it, and why.
 
 - **Every change is recorded and checked.** A long-lived branch takes changes by pull request, and
-  its rulesets check each one before it merges. The only direct pushes are to `Experimental` once it
-  is not the default, the one that creates `Archived`, and the owner's history repairs.
-- **Shared history never moves.** Force pushes and deletions are blocked, so a commit others built
-  on, or a release tag someone pinned, stays where it is.
+  its rulesets check each one before it merges. The only direct pushes go to a non-default
+  `Experimental` or create `Archived`; the owner force-pushes to repair history.
+- **Shared history never moves.** Force pushes and deletions are blocked, so commits others build
+  on and pinned release tags stay put.
 - **GitHub enforces the rules, so nobody has to remember them.** A rule kept by habit fails the day
-  someone forgets it, or works in a hurry.
+  someone forgets it.
 
 The repository's owner sets the rulesets by hand, in its settings, as
 [Setting & Changing The Rulesets](#-setting--changing-the-rulesets) describes.
@@ -49,16 +49,16 @@ delete it: a leftover rule still applies.
 - **Nobody passes a ruleset unless its bypass list names them**, the owner included. A classic rule
   exempts admins unless told not to, and on a repository owned by a personal account it can take no
   bypass list.
-- **Rulesets layer.** Several can hold one branch, and every rule of each applies, the strictest
-  version winning. Only one classic rule applies to a branch at a time.
+- **Rulesets layer.** Every rule of every ruleset on a branch applies, the strictest winning, where
+  only one classic rule can.
 - **Anyone with read access can see them**, on the repository's rules page (`/rules`) and in the
   merge box of a blocked pull request.
 - **A ruleset can be disabled without being deleted**, and rulesets protect tags as well as
   branches.
 
-GitHub offers rulesets on public repositories under every plan, and on a private repository only
-where the owner's plan includes them. A private repository without them follows this standard all
-the same; only the enforcement is missing.
+GitHub offers rulesets on public repositories under every plan, and on private ones under GitHub
+Pro, Team or Enterprise Cloud. A private repository without them follows this standard all the
+same; only the enforcement is missing.
 
 ---
 
@@ -84,8 +84,7 @@ what the branch rulesets hold; the sections after it say why, and describe the t
 The integration ruleset holds the branch that topic branches merge into. It targets `Development` by
 name, and the default branch as such, so it follows the default through each phase.
 
-- **Require a pull request before merging**, with squash as the only allowed merge method: each
-  pull request lands as one commit, as
+- **Require a pull request before merging**, with squash as the only merge method, as
   [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out.
 - **Require status checks to pass before merging**, with **Require branches to be up to date before
   merging**, as [Required Checks](#-required-checks) sets out.
@@ -134,8 +133,8 @@ integration ruleset checks.
 
 ### The Release Tags Ruleset
 
-A tag ruleset targets the pattern `v*.*.*`. The pattern names all three parts of a version, so it
-matches every release, pre-releases included, and no shorter tag such as `v1`. Its rules are
+A tag ruleset targets the pattern `v*.*.*`. It names all three parts of a version, so it matches
+every release, pre-releases included, and no shorter tag such as `v1`. Its rules are
 **Restrict updates**, **Restrict deletions** and **Block force pushes**, with an empty bypass list.
 
 Once a release tag exists, nobody moves or deletes it, the owner included. A version names one
@@ -143,9 +142,9 @@ commit for good, so whoever pins it gets the same code every time. Deletion is b
 a tag deleted and created again could name another commit. Creating one stays open to anyone with
 write access, since each release adds one.
 
-[Releases & Versioning](../distribution/Releases-&-Versioning.md) sets the tag names, and decides
-whether a published release is made immutable. That locks its tag and assets, and keeps the tag
-name from ever being reused.
+[Releases & Versioning](../distribution/Releases-&-Versioning.md) sets the tag names. Release
+immutability, which [Repository Settings](Repository-Settings.md) turns on, also locks a published
+release's tag and assets, and keeps the tag name from ever being reused.
 
 ---
 
@@ -193,16 +192,15 @@ rulesets decide how many approvals a merge needs.
 - **While one maintainer works alone, the rulesets require zero approvals.** GitHub never lets an
   author approve their own pull request, so one required approval would block every merge. The pull
   request still records the change, and the checks still gate it.
-- **Once a second maintainer joins, the rulesets require one or more approvals**, with review from
-  code owners, so a second person agrees to each change.
+- **Once a second maintainer joins, the rulesets require at least one approval**, with code owner
+  review.
 - **An approval covers the version it saw.** A commit that changes the pull request's diff
   dismisses it, even an update from the base branch. Someone other than the last person to push
   must approve.
-- **With two maintainers, a reviewer suggests changes rather than pushing them.** The author cannot
-  approve their own pull request, so nobody could approve the reviewer's push.
-- **Code owner review reads `CODEOWNERS` from the pull request's base branch**, so each branch that
-  takes pull requests carries the file. It lists every maintainer against every path, so each can
-  approve the others' work.
+- **With two maintainers, a reviewer suggests changes instead of pushing them.** After a reviewer's
+  push, neither could approve: the author never approves their own pull request.
+- **Code owner review reads `CODEOWNERS`** ([Repository Hygiene](Repository-Hygiene.md)), where
+  every maintainer owns every path.
 
 **An approval from a workflow or a bot never counts as review.** `CODEOWNERS` lists only people, so
 a bot's approval cannot meet the code owner rule.
@@ -222,8 +220,8 @@ make it hold where nobody can skip it.
 - **GitHub checks every commit the pull request introduces**, the topic branch's own included. A
   squash merge lands one commit that GitHub signs itself, but an unsigned commit on the topic branch
   still blocks it.
-- **A signature GitHub cannot verify counts as none**: the commit shows as **Unverified**, and is
-  blocked. Under vigilant mode, a commit GitHub shows as **Partially verified** passes.
+- **An unverifiable signature counts as none**: an **Unverified** commit is blocked, but under
+  vigilant mode a **Partially verified** one passes.
 - **A bot's commit is Verified only when the bot makes it through GitHub's API as itself**, with no
   custom author or committer. A commit made with `git` on a workflow runner carries no signature
   unless the workflow signs it, so the rule blocks it. Before you turn the rule on, check that every
@@ -254,7 +252,7 @@ integration ruleset moves with it, because it targets the default branch rather 
 
 ## 🔧 Setting & Changing The Rulesets
 
-The owner sets each ruleset by hand, in each repository, under **Settings > Rules > Rulesets**:
+The owner sets each ruleset by hand, in each repository, under **Settings > Rulesets > Rulesets**:
 
 1. Create it as a branch ruleset, or as a tag ruleset for release tags, named for its purpose, with
    its enforcement status **Active**.
@@ -267,12 +265,11 @@ The owner sets each ruleset by hand, in each repository, under **Settings > Rule
 
 A ruleset changes only when what it guards changes, such as a renamed check or a second
 maintainer. When a job behind a required check is renamed, rename the check in the ruleset right
-before the pull request that renames the job merges; otherwise it waits on the old name.
+before the pull request that renames the job merges, or it waits on the old name.
 
 **Never disable or bypass a ruleset to land a pull request a rule blocks**: fix what the rule found.
-A disabled ruleset leaves its branches open for as long as it is off. **Settings > Rules >
-Insights** lists each push and merge the rulesets checked, and whether it passed, failed or was
-bypassed.
+A disabled ruleset leaves its branches open while it is off. The **Rule Insights** page lists each
+push and merge the rulesets checked, and whether it passed, failed or was bypassed.
 
 ---
 
@@ -309,34 +306,6 @@ page (`/rules`) lists every active ruleset.
   leaks.
 - [Releases & Versioning](../distribution/Releases-&-Versioning.md): release tags and immutable
   releases.
-
-The sources behind it:
-
-- [About Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets),
-  [Available Rules For Rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets),
-  [Creating Rulesets For A Repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository)
-  and
-  [Managing Rulesets For A Repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/managing-rulesets-for-a-repository):
-  the rules, the bypass list and the insights.
-- [About Protected Branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches):
-  classic branch protection, and how it differs.
-- [Troubleshooting Required Status Checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)
-  and [Status Checks](https://docs.github.com/en/pull-requests/reference/status-checks): when a
-  required check passes, waits or blocks.
-- [About Commit Signature Verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification):
-  what Verified means, for people and for bots.
-- [About Code Owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)
-  and
-  [Managing A Merge Queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue):
-  code owner review, and who can have a merge queue.
-- [Immutable Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases):
-  what locks a published release's tag.
-- [OpenSSF Scorecard: Branch-Protection](https://github.com/ossf/scorecard/blob/HEAD/docs/checks.md#branch-protection):
-  how branch protection is scored, tier by tier.
-- [SLSA Source Track Requirements](https://slsa.dev/spec/v1.2/source-requirements): protected
-  branches, continuous controls, and tags that never move.
-- [Source Code Management Platform Configuration Best Practices](https://best.openssf.org/SCM-BestPractices/):
-  the OpenSSF's settings for a default branch.
 
 ---
 
