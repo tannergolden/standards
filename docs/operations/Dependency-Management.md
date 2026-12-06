@@ -134,7 +134,8 @@ Every entry sets the same five things:
   malicious releases are caught and pulled within days, so the wait keeps them out. For an image,
   the wait holds only on a registry whose publication dates Dependabot trusts.
 - **Minor and patch updates in one group**, and each major update alone: it may break the code, so
-  its notes get their own reading.
+  its notes get their own reading. Name the group with one short word, such as `npm` or `actions`,
+  since Dependabot builds the grouped update's title from it.
 - **Conventional Commits messages**: `commit-message`, with `prefix: 'build'` and
   `include: 'scope'`, starts each title with `build(deps):`, or
   `build(deps-dev):` for a development one, and the title becomes the squash commit
@@ -195,16 +196,19 @@ updates:
       word-separator: '-'
       branch-name-case: 'lowercase'
     groups:
-      github-actions:
+      actions:
         patterns: ['*']
         update-types: ['minor', 'patch']
 ```
 
 Merge an update once its checks pass and you have read what changed, starting with the release notes
-Dependabot adds to the pull request. A branch must be up to date with its base before it merges
-([Branch Protection](Branch-Protection.md)). So merge Dependabot's pull requests one
-at a time, and after each merge, comment `@dependabot rebase` on the next. Dependabot rebases one by
-itself when it conflicts with its base.
+Dependabot adds to the pull request. Where its title still runs past the 65 characters
+[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md#-the-title--body)
+allows, shorten the title before you merge, since no one can fix the squash commit afterwards.
+Commit Lint checks the title again when it is edited. A branch must be up to date with its base
+before it merges ([Branch Protection](Branch-Protection.md)). So merge Dependabot's pull requests
+one at a time, and after each merge, comment `@dependabot rebase` on the next. Dependabot rebases
+one by itself when it conflicts with its base.
 
 When an update breaks the build, push the fix to its branch, or close it and open a pull request
 that does the work. Dependabot stops rebasing a branch once anyone else pushes to it, so update that
