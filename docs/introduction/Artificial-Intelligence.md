@@ -124,9 +124,9 @@ and works the way a person does.
 - **It starts from the repository's `AGENTS.md`, or its README where there is none.** Before it
   changes something a document covers, it reads that document
   ([Agent Instruction Files](#-agent-instruction-files)).
-- **It runs the same
-  [`make` targets](Environment-&-Technologies.md#the-same-targets-everywhere) as people and
-  continuous integration (CI)**, in the repository's dev container where there is one.
+- **It runs the commands the README and `AGENTS.md` list**, the same ones people run and
+  continuous integration (CI) calls, in the repository's dev container where there is one
+  ([Environment & Technologies](Environment-&-Technologies.md)).
 - **It works on a topic branch**, like every change
   ([Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md)).
 - **It runs the checks before it calls work done**, and reports each result: what failed, what it
@@ -155,9 +155,9 @@ keep a person in front of every step that cannot be undone.
   pull request that a person reviews and merges.
   [Branch Protection](../operations/Branch-Protection.md) sets the rules that enforce it.
 - **It asks before it acts, unless it runs in isolation.** On your own machine, keep its approval
-  prompts on, and allow without asking only commands you trust, such as the `make` targets. Turn
-  the prompts off only in a container or virtual machine that holds only what the task needs. Its
-  network there reaches only the hosts the task needs.
+  prompts on, and allow without asking only commands you trust, such as the repository's lint
+  and test commands. Turn the prompts off only in a container or virtual machine that holds only
+  what the task needs. Its network there reaches only the hosts the task needs.
 - **Secrets and personal data stay out of its prompts and context.** Treat whatever an AI tool
   reads as text its provider may keep. Never paste a secret into a prompt or an instruction file,
   and keep files that hold one, such as `.env`, out of its reach.
@@ -323,7 +323,7 @@ Each section holds only what is particular to the repository:
   reliably, and may be cut off.
 - **Link to the README, the standards and the docs rather than copy them**: a copy goes stale, while
   a link leads to the current text.
-- **Make each rule concrete enough to check**: "Run `make test` before every push", never "Test
+- **Make each rule concrete enough to check**: "Run `npm test` before every push", never "Test
   your changes".
 - **Run every command it gives**, and keep only those that work.
 - **Treat it as guidance, not enforcement**: an agent can miss a line, so a rule that must hold is a
@@ -409,8 +409,8 @@ and the feature gets a threat model as
 - [Branch Protection](../operations/Branch-Protection.md): the rules that keep every change, an
   agent's included, behind a pull request.
 - [Testing Strategy](../distribution/Testing-Strategy.md): why no one weakens a test.
-- [Environment & Technologies](Environment-&-Technologies.md): the `make` targets and dev containers
-  that people, agents and CI share.
+- [Environment & Technologies](Environment-&-Technologies.md): the commands and dev containers that
+  people, agents and CI share.
 - [Security & Secrets](../operations/Security-&-Secrets.md) and
   [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md): secrets and personal data.
 - [Dependency Management](../operations/Dependency-Management.md): adding a dependency.
