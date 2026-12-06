@@ -332,6 +332,21 @@ callers from feeding an overload.
 - **Count shared fate**: copies sharing a dependency, failure domain or control plane fail together,
   whatever independent odds say.
 
+### Stateless Processes & Clean Shutdown
+
+A platform stops, moves and replaces a service's processes at any time: for a deploy, a scale-in or
+a failed machine.
+
+- **Keep state that must outlive a request in a backing service**, such as a database or a cache,
+  never in process memory or on local disk. The next request may reach another copy, and a restart
+  wipes both.
+- **Start fast**, so the copies that autoscaling or a failover adds serve in time.
+- **On a stop signal, such as SIGTERM, stop accepting work.** Finish each request in flight,
+  return each unfinished job to its queue, and exit before the platform's grace period ends and it
+  kills the process.
+- **Survive sudden death**: a crash or a lost machine sends no signal, so make every job safe to run
+  again, as [Make Retries Safe](../technical/Error-Handling.md#make-retries-safe) sets out.
+
 ### Degrade, Never Collapse
 
 - **Decide in advance what each dependency's failure does.** Mark each as critical or not, and
