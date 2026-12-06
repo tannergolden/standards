@@ -324,7 +324,7 @@ page (`/rules`) lists every active ruleset.
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md): the branches
   these rulesets hold, and the phases that move the default.
 - [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md): how a pull
