@@ -40,11 +40,9 @@ These belong to other documents:
   [Dependency Management](Dependency-Management.md).
 
 Community health files, such as the contributing guide and the security policy, come from the
-account's [`.github` repository](https://github.com/tannergolden/.github). GitHub shows them in
-every repository without its own, whatever its visibility. It serves them only from a public
-`.github` repository, so that one stays public. A repository carries its own copy only where it must
-differ, and that copy replaces the account's. A license is the exception: GitHub has no default
-one, so each repository carries its own or has none.
+account's [`.github` repository](https://github.com/tannergolden/.github), as
+[Repository Hygiene](Repository-Hygiene.md) sets out. GitHub serves them only from a public `.github`
+repository, so that one stays public.
 
 Everything else on the settings pages, such as Pages, webhooks, environments and deploy keys, is
 wiring a project sets for itself.
@@ -58,11 +56,11 @@ Three choices on GitHub's form are costly or impossible to change later, so make
 - **The name**: short and lowercase, with words joined by hyphens, since every URL and clone
   command repeats it. GitHub allows only ASCII letters, digits, `.`, `-` and `_`.
 - **The visibility**: public for work meant for others that holds nothing private, and private for
-  everything else. Making a repository public later publishes its whole history and every past
-  workflow log, so decide before the first push.
-- **The hash algorithm**: SHA-256, as every repository on this account uses
-  ([Environment & Technologies](../introduction/Environment-&-Technologies.md)). It can never
-  change once the repository exists.
+  everything else. Settle it before the first push, since going public later publishes everything
+  [Going Public](#going-public) warns of.
+- **The hash algorithm**: SHA-256, which
+  [Environment & Technologies](../introduction/Environment-&-Technologies.md) sets for every
+  repository, and which can never change later.
 
 Then set everything else below before the first pull request, so the first change lands under the
 same rules as every later one.
@@ -104,18 +102,18 @@ Turn on only the tabs the repository uses, so every tab a visitor opens has some
 
 ## 🌿 Merging & Commits
 
-These make the merge button do what
-[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) describes. The
-rulesets in [Branch Protection](Branch-Protection.md) allow no other merge method.
+These make merging work as
+[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) describes, and
+[Branch Protection](Branch-Protection.md) allows no other method.
 
-| Setting                                                   | Value                                                                             | Why                                                                                                                                                                                    |
-| :-------------------------------------------------------- | :-------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Allow squash merging**                                  | On, and the only method: **Allow merge commits** and **Allow rebase merging** off | Each pull request lands as one commit on its base branch                                                                                                                               |
-| The default message for a squash merge                    | **Pull request title and description**                                            | The title, written as a [Conventional Commit](../distribution/Conventional-Commits.md), becomes the commit's subject, and the description its body, so what was reviewed is what lands |
-| **Always suggest updating pull request branches**         | On                                                                                | Offers **Update branch** on any pull request behind its base, so its checks run against what it will merge into. The squash merge drops the merge commit that update adds              |
-| **Allow auto-merge**                                      | On                                                                                | Anyone with write access can set a pull request to merge itself once every requirement is met. A push from someone without write access turns it off                                   |
-| **Automatically delete head branches**                    | On                                                                                | A topic branch goes once it merges, and its pull request can restore it. The rulesets that block deleting a long-lived branch keep a promotion's head, such as `Development`, in place |
-| **Require contributors to sign off on web-based commits** | On                                                                                | A commit made in the browser, such as an edit or a merge, carries a sign-off like one made with `git commit -s`. GitHub signs it too, so it shows as Verified                          |
+| Setting                                                   | Value                                                                             | Why                                                                                                                                                                                        |
+| :-------------------------------------------------------- | :-------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Allow squash merging**                                  | On, and the only method: **Allow merge commits** and **Allow rebase merging** off | Each pull request lands as one commit on its base branch                                                                                                                                   |
+| The default message for a squash merge                    | **Pull request title and description**                                            | The title, written as a [Conventional Commit](../distribution/Conventional-Commits.md), becomes the commit's subject, and the description its body, so what was reviewed is what lands     |
+| **Always suggest updating pull request branches**         | On                                                                                | Offers **Update branch** on any pull request behind its base, so its checks run against what it will merge into. The squash merge drops the merge commit that update adds                  |
+| **Allow auto-merge**                                      | On                                                                                | Anyone with write access can set a pull request to merge itself once every requirement is met, as [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out |
+| **Automatically delete head branches**                    | On                                                                                | A topic branch goes once it merges, and its pull request can restore it. [Branch Protection](Branch-Protection.md) sets which long-lived branches it may not delete                        |
+| **Require contributors to sign off on web-based commits** | On                                                                                | A commit made in the browser, such as a file edit, carries a sign-off like one made with `git commit -s`. GitHub signs it too, so it shows as Verified                                     |
 
 ---
 
@@ -139,8 +137,8 @@ repository you create starts with them.
 
 ### Every Public Repository
 
-On a personal account, GitHub offers these to public repositories only, so a private repository
-relies on the scans [Security & Secrets](Security-&-Secrets.md) sets out.
+On a personal account, GitHub offers these on public repositories only. A private one relies on
+the scans in [Security & Secrets](Security-&-Secrets.md).
 
 | Setting                             | Value         | Why                                                                                                                                                                                         |
 | :---------------------------------- | :------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -180,11 +178,11 @@ The default branch follows the repository's phase, and you move it by hand, as
 ### Going Public
 
 > [!CAUTION]
-> Going public publishes every commit and every past workflow log at once, and anything copied
-> before you notice a mistake stays copied.
+> Going public publishes every commit and every past workflow log at once, and nothing someone
+> copies before you notice a mistake can be taken back.
 
-1. Scan the whole history for secrets, and rotate any you find, since deleting the commit does not
-   take a secret back ([Security & Secrets](Security-&-Secrets.md)).
+1. Scan the whole history for secrets, and rotate any you find: deleting a commit takes no secret
+   back ([Security & Secrets](Security-&-Secrets.md)).
 2. Delete the workflow runs and artifacts whose logs you would not publish.
 3. Check that the license, the README and the description say what you mean to publish.
 4. Change the visibility, then turn on the settings for every public repository above.
@@ -219,48 +217,6 @@ rather than delete.
 - [Repository Labels](../references/Repository-Labels.md): the labels every repository carries.
 - [Repository Hygiene](Repository-Hygiene.md): what keeps a repository clean over
   time, archiving included.
-
-The sources behind it:
-
-- [Managing Security And Analysis Settings For Your Repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository)
-  and
-  [Managing Security And Analysis Features](https://docs.github.com/en/account-and-profile/how-tos/account-settings/managing-security-and-analysis-features):
-  the security settings, for a repository and for an account.
-- [Managing GitHub Actions Settings For A Repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository):
-  allowed actions, pinning, the token, fork approval and retention.
-- [Configuring Commit Squashing](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/configuring-commit-squashing-for-pull-requests),
-  [Managing Auto-Merge](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-auto-merge-for-pull-requests-in-your-repository),
-  [Managing The Automatic Deletion Of Branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches)
-  and
-  [Managing The Commit Signoff Policy](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-the-commit-signoff-policy-for-your-repository):
-  the merge settings.
-- [Classifying Your Repository With Topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics)
-  and
-  [Customizing Your Repository's Social Media Preview](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview):
-  the About box.
-- [Disabling Pull Requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/disabling-pull-requests),
-  [About Wikis](https://docs.github.com/en/communities/documenting-your-project-with-wikis/about-wikis)
-  and the
-  [GitHub Terms Of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service),
-  section D.6: the features, and contributions under a repository's license.
-- [Creating A Default Community Health File](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file):
-  the files the `.github` repository serves.
-- [Setup Types For Code Scanning](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types)
-  and
-  [Immutable Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases):
-  default setup, and locked releases.
-- [Secure Use Reference](https://docs.github.com/en/actions/reference/security/secure-use) and
-  [Securely Using pull_request_target](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target):
-  the risks behind the Actions settings.
-- [Setting Repository Visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility),
-  [About Repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories)
-  and
-  [Archiving Repositories](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories):
-  a repository's life, from its hash algorithm to its archive.
-- [Source Code Management Platform Configuration Best Practices](https://best.openssf.org/SCM-BestPractices/):
-  the OpenSSF's checks for a repository's token, alerts, scanning and allowed actions.
-- [Control Your Snippets In Search Results](https://developers.google.com/search/docs/appearance/snippet):
-  how search engines show a page's summary.
 
 ---
 
