@@ -275,9 +275,9 @@ and the pipeline acts.
   change the code to keep what changed.
 - **A schema change runs in the deploy**, from the artifact being deployed, as
   [Database Changes & Migrations](Database-Changes-&-Migrations.md) sets out.
-- **A person deploys by promoting, publishing or dispatching.** To deploy an earlier release, run
-  the deploy workflow by hand (`workflow_dispatch`) on that release's tag. The environment's rules
-  still apply.
+- **A person deploys by promoting or publishing**, never by starting a deploy workflow by hand, as
+  [Every Run Has A Cause](#every-run-has-a-cause) sets out. To deploy an earlier release again,
+  re-run the deploy from that release's own workflow run. The environment's rules still apply.
 - **Deploy only verified assets.** The deploy to `Release` checks each asset against its release, as
   [What A Release Ships](Releases-&-Versioning.md#-what-a-release-ships) shows, and stops at the
   first asset that does not match.
@@ -367,8 +367,10 @@ Know how you will undo a change before it ships, and keep that way back fast and
 [Releases & Versioning](Releases-&-Versioning.md#-rolling-back) sets when to roll back and what
 follows. The pipeline carries it out:
 
-- **Roll back through the pipeline.** Turn the flag off, move blue-green traffic back, or run the
-  deploy workflow on the previous release's tag, which deploys that release's own assets again.
+- **Roll back through the pipeline.** Turn the flag off, move blue-green traffic back, or re-run
+  the deploy from the previous release's own workflow run, which deploys that release's assets
+  again. GitHub re-runs a workflow run for 30 days after it first ran; past that, revert the change
+  and release the next version.
 - **Never patch a running system by hand.** A fix reaches production the way every change does.
   During an incident, a change made by hand to stop the harm is recorded, then undone or made
   permanent through the pipeline, as
@@ -385,6 +387,18 @@ follows. The pipeline carries it out:
 A workflow that deploys can change production, so whoever controls a workflow controls what ships.
 These rules cover how a workflow is written, pinned and given its permissions.
 [Security & Secrets](../operations/Security-&-Secrets.md) covers the secrets it uses.
+
+### Every Run Has A Cause
+
+Every workflow runs on an event or a schedule, and none takes a manual trigger
+(`workflow_dispatch`). An event records why each run happened, a schedule runs whether or not
+anyone remembers, and a deploy happens because a release was promoted or published, not because
+someone pressed a button.
+
+The one exception is the account's
+[Repository Settings Workflow](https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md),
+in its `.github` repository. It changes the settings of every repository at once, so a person
+starts it, after reading what it would change.
 
 ### Tokens & Permissions
 
