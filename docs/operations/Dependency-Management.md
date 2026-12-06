@@ -91,6 +91,23 @@ pull request:
 
 A person reviews and merges each one, as any other change, and none merges itself.
 
+An update moves from its release to a merge along one of the two paths:
+
+```mermaid
+flowchart LR
+    accTitle: How a dependency update reaches a merge
+    accDescr: A dependency publishes a release. If it fixes an open Dependabot alert, a security update opens at once. Otherwise the release waits out the seven-day cooldown and arrives in the weekly version update. Either pull request runs its checks, dependency review included, and a person reads what changed. If it passes, the person merges it. If not, the person fixes it on its branch or closes it, and the checks run again on the fix.
+    A[Release] --> B{Fixes an alert?}
+    B -->|Yes| C[Security update]
+    B -->|No| E[Weekly update, after the cooldown]
+    C --> F[Checks and review]
+    E --> F
+    F --> G{Passes?}
+    G -->|Yes| H[Merge]
+    G -->|No| I[Fix or close]
+    I --> F
+```
+
 ### Version Updates
 
 [Environment & Technologies](../introduction/Environment-&-Technologies.md) pins every runtime,
@@ -227,12 +244,18 @@ it. Close each alert within its time, counted from the day it opens:
 | Alert                                                                        | Close within | Why                                                   |
 | :--------------------------------------------------------------------------- | :----------- | :---------------------------------------------------- |
 | **Malware**                                                                  | 1 day        | It may already have run, so it is an incident at once |
-| **Known exploited**: in CISA's Known Exploited Vulnerabilities (KEV) catalog | 3 days       | Attackers already use it: CISA's shortest timeline    |
-| **Critical** or **high** severity                                            | 14 days      | Severe if used: CISA's next shortest timeline         |
+| **Known exploited**: in CISA's Known Exploited Vulnerabilities (KEV) catalog | 3 days       | Attackers already use it                              |
+| **Critical** or **high** severity                                            | 14 days      | It does severe harm once attackers use it             |
 | **Moderate** or **low** severity                                             | 60 days      | The OpenSSF's limit for medium severity and above     |
 
 Look up each alert's CVE in the KEV catalog when it opens; one that joins later gets 3 days from
 then, unless its deadline is sooner.
+
+These deadlines are this account's own choice. CISA's Binding Operational Directive 26-04, for
+United States federal agencies, does not set deadlines by severity. It sets each by
+Stakeholder-Specific Vulnerability Categorization (SSVC): whether the flaw is in KEV, whether the
+system is reachable from a public network, whether attacks can be automated, and how much control an
+attack gains.
 
 - **An alert closes when its fix merges**, or when you dismiss it with a comment that proves the
   reason. Only these reasons fit: the vulnerable code is not used, the alert is wrong, or the risk
