@@ -182,7 +182,7 @@ them, and fails only on a real finding:
 - **Never a copy.** A repository never copies a universal workflow into its own folder to change
   it. A change every repository needs goes to the hub; one that only this repository needs goes
   through an input or a configuration file, and its own documents say why, as
-  [Standards Index](../README.md#-how-to-read-these) allows.
+  [Documentation](../README.md#-how-to-read-these) allows.
 - **Never the same check twice.** A repository-specific workflow never repeats a check a universal
   workflow makes. Two copies of one check drift apart, and then disagree.
 
@@ -282,7 +282,7 @@ when its pin does.
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md): how every workflow is
   written, pinned and secured, and the checks a merge needs.
 - [Branch Protection](../operations/Branch-Protection.md): the rulesets that require the checks
