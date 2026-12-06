@@ -349,6 +349,8 @@ as the security policy directs, and its maintainers tell everyone with access wh
 - [Incident Response & Postmortems](Incident-Response-&-Postmortems.md): when a leak or a flaw is
   used against you.
 - [Privacy & Data Handling](Privacy-&-Data-Handling.md): personal data.
+- [Observability](Observability.md): which security events to log, and keeping secrets out of every
+  signal.
 - [Artificial Intelligence](../introduction/Artificial-Intelligence.md): what an AI tool may read
   and do.
 
