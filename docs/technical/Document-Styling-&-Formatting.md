@@ -197,6 +197,9 @@ inside it is the same.
   "template" in its name: `Implementation-Plan.md`.
 - **The title and Heading 1 are in capitals**: `🔒 BRANCH PROTECTION`. An agent instruction file uses
   mixed case: `🤖 Agent Instructions`.
+- **Every repository's `docs/README.md`, the index of its documentation, is titled
+  `📚 DOCUMENTATION`** in its frontmatter and its Heading 1. The same title in every repository
+  lets a reader find the index wherever they are, and keeps documents uniform across repositories.
 - **Capitals stop at the title**: no sentence is written in them, and they never mark emphasis.
 - **Every other heading capitalizes each word**: `## 🚀 Quick Start`, `### Writing That Stays True`.
 - **A rename updates every link to it in the same change**, in every form: as written,
@@ -460,7 +463,7 @@ that every claim still holds.
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Artificial Intelligence](../introduction/Artificial-Intelligence.md): how an agent instruction
   file is laid out.
 - [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md): how a change to
