@@ -60,11 +60,11 @@ Each standard sets how every repository on this account works, and gives the rea
 
 Why the standards are as they are, and what every repository assumes.
 
-| Document                                                                 | Covers                                                                                                                       |
-| :----------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
-| [Guiding Principles](introduction/Guiding-Principles.md)                 | The principles behind every standard, why each holds, and the standards that carry it out                                    |
-| [Environment & Technologies](introduction/Environment-&-Technologies.md) | The local commands, pinned runtimes, frozen installs, dev containers, configuration and Git version every repository needs   |
-| [Artificial Intelligence](introduction/Artificial-Intelligence.md)       | Who answers for an AI's work, how it is credited, how agents work safely, agent instruction files, and products built on one |
+| Document                                                                 | Covers                                                                                                                                     |
+| :----------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| [Guiding Principles](introduction/Guiding-Principles.md)                 | The principles behind every standard, why each holds, and the standards that carry it out                                                  |
+| [Environment & Technologies](introduction/Environment-&-Technologies.md) | The commands each repository lists, pinned runtimes, frozen installs, dev containers, configuration and Git version every repository needs |
+| [Artificial Intelligence](introduction/Artificial-Intelligence.md)       | Who answers for an AI's work, how it is credited, how agents work safely, agent instruction files, and products built on one               |
 
 ---
 
