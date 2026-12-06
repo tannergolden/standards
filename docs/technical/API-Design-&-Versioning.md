@@ -35,8 +35,8 @@ rule below serves three aims:
   once.
 - **Stable**: code that works against a version keeps working until that version is retired, and
   its callers hear of the date long before.
-- **Safe**: every request is checked against the API's description, and each one that is not
-  public is authenticated and authorized for every object it touches.
+- **Safe**: each request is checked against the description, and unless public, authenticated and
+  authorized for every object it touches.
 
 This standard owns how an API is designed, described, changed and retired. Other standards own the
 rest:
@@ -59,7 +59,7 @@ rest:
 ## 📐 Design First
 
 **Describe the API in a machine-readable description before you write its code.** For an HTTP API,
-the description is an [OpenAPI](https://spec.openapis.org/oas/latest.html) document. The
+the description is an OpenAPI document. The
 reference documentation, the contract tests and any generated client are built from it, so none of
 them can disagree with the others.
 
@@ -73,8 +73,8 @@ them can disagree with the others.
   [Design & Architecture Decisions](Design-&-Architecture-Decisions.md) sets out. Any other change
   to an API changes the description in the pull request's first commit, so review reads the
   contract first.
-- **Describe every operation in full**: parameters, request and response bodies, every status code
-  and problem type, limits, and an example of each.
+- **Describe every operation in full**: parameters, bodies, every status code and problem type,
+  limits, and an example of each.
 - **Publish the reference documentation and the description to everyone allowed to call the API**,
   built from the description in CI.
 
@@ -99,18 +99,18 @@ Choose the method by what the operation does:
 A safe method changes nothing, so crawlers, caches and browsers may call it freely. An
 idempotent method has the same effect however many times it runs, so a client may retry it.
 
-- **Name each collection with a plural noun**, in lowercase with hyphens between words, after the
+- **Name each collection with a plural noun**, lowercase and hyphenated, after the
   major version: `/v1/purchase-orders/{orderId}`.
 - **A `GET` never changes anything**, whatever its parameters.
-- **Update with `PATCH` and a [JSON Merge Patch](https://www.rfc-editor.org/rfc/rfc7396) body**,
+- **Update with `PATCH` and a JSON Merge Patch (RFC 7396) body**,
   which changes only the fields it names. Under `PUT`, a caller that sends a resource without a
   field you added later erases that field, so adding any field breaks callers.
 - **An action that is not a create, read, update or delete is a `POST` to a custom method**, such
-  as `POST /v1/orders/{orderId}:cancel`. Use a standard method wherever one fits.
+  as `POST /v1/orders/{orderId}:cancel`, used only where no standard method fits.
 - **Work that outlasts a request answers `202 Accepted`**, with a link to an operation resource the
   caller polls for the status and the result.
-- **Send an `ETag` with each resource, and honor `If-Match` on every write.** A stale tag gets
-  `412 Precondition Failed`, so two callers never overwrite each other's changes.
+- **Send an `ETag` per resource, and honor `If-Match` on writes**: a stale tag gets `412`, so no
+  caller overwrites another's change.
 - **Keep secrets and personal data out of URLs.** Servers, proxies and browsers log and display
   them.
 - **Serve HTTPS only**, never plain HTTP.
@@ -147,26 +147,25 @@ type in the body carries the detail.
 
 ## 🔤 Fields & Formats
 
-Requests and responses are JSON, sent as `application/json` in UTF-8. A response body is always an
-object, never a bare array or value, so it can gain fields later.
+Bodies are JSON, as `application/json` in UTF-8. A response body is always an object, never a bare
+array or value, so it can gain fields.
 
 - **Choose one casing for field and query parameter names in each API**, such as `camelCase`, and
-  let the linter enforce it. Never mix two in one API.
+  let the linter enforce it.
 - **Put the unit in the name of any number that has one**: `timeoutSeconds`, `sizeBytes`.
-- **IDs are strings, opaque to callers.** The documentation tells callers never to parse an ID or
-  rely on its length or format, so both can change.
+- **IDs are opaque strings.** The documentation tells callers never to parse an ID or rely on its
+  length or format, so both can change.
 - **A timestamp is an [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) string in UTC, with an
   uppercase `Z`**: `2026-12-06T15:30:00Z`. A date without a time is `2026-12-06`. The description
   marks them `format: date-time` and `format: date`.
-- **An integer whose size can exceed `2^53 - 1` is sent as a string.** JSON parsers disagree on
-  larger numbers, so callers could read a different value.
+- **An integer that can exceed `2^53 - 1` is sent as a string.** JSON parsers disagree on larger
+  numbers, so callers could misread it.
 - **An enum is a string, and the description marks each enum in a response as open or closed.**
   Callers handle values they do not know in an open enum. A closed enum never gains a value within
   a version.
 - **A request may send only the enum values the description lists**, even for an open enum.
-- **Return only the fields a caller needs and may see.** Never return a secret in a `GET`, and
-  return personal data only as
-  [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md) allows.
+- **Return only the fields a caller needs and may see**: no secret in a `GET`, and personal data
+  only as [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md) allows.
 
 ---
 
@@ -196,20 +195,20 @@ error from every API on this account the same way.
 - **`title` is the same for every error of its type**, and **`detail` explains this one**, written
   to help the caller fix it.
 - **`status` matches the response's status code.**
-- **A validation error lists each failed field in an `errors` array.** Each item has a `detail`,
-  and a `pointer` to the field: a JSON Pointer into the request.
+- **A validation error lists each failed field in `errors`**, each with a `detail` and a `pointer`:
+  a JSON Pointer to the field.
 - **Problem types are part of the contract.** The same failure keeps its `type` and status code for
   the life of a version.
 - **Callers ignore members they do not know**, so a problem type can gain members.
-- **An error never shows the service's insides**: no stack trace, query, internal host name or
-  secret. Those go to the service's own logs, as [Error Handling](Error-Handling.md) sets out.
+- **An error never shows the service's insides**: no stack trace, query, host name or secret.
+  [Error Handling](Error-Handling.md) logs those instead.
 
 ---
 
 ## 📃 Lists & Pagination
 
-**Paginate every operation that returns a collection, from its first release.** Adding pagination
-later breaks every caller that expects the whole list in one response.
+**Paginate every list from its first release.** Adding pagination later breaks every caller that
+expects the whole list in one response.
 
 - **Use opaque page tokens.** The request takes a page size and a page token, such as `pageSize`
   and `pageToken`, and the response returns `nextPageToken`. Callers pass a token back unchanged
@@ -218,10 +217,8 @@ later breaks every caller that expects the whole list in one response.
   none, before the end.
 - **Document a default and a maximum page size.** A request for more than the maximum gets the
   maximum, not an error.
-- **Return the items in an array inside an object**, never as a bare array, so the response can
-  gain fields such as `nextPageToken`.
-- **Filter and sort only on the fields the description lists**, with one syntax across the API.
-  Reject any other field, parameter or operator with `400`.
+- **Filter and sort only on fields the description lists**, with one syntax per API; reject any
+  other field, parameter or operator with `400`.
 - **Add a filter or a sort field only when a caller needs it.** Adding one later is compatible,
   but removing one breaks callers.
 
@@ -229,21 +226,20 @@ later breaks every caller that expects the whole list in one response.
 
 ## 🔁 Retries & Rate Limits
 
-A network can fail after a request arrives and before its response does, so the caller cannot tell
-whether it took effect. Every operation must be safe to retry.
+A response can be lost after its request took effect, so the caller cannot tell whether it did.
+Every operation must be safe to retry.
 
 - **`GET`, `PUT` and `DELETE` must stay idempotent**, as HTTP defines them: a repeat changes
   nothing further.
 - **Every `POST` and `PATCH` accepts an `Idempotency-Key` header**: a random value, such as a
   UUID, that the client repeats on each retry.
-- **The server stores each key, scoped to its caller, with a fingerprint of the request and the
-  response it sent.** The documentation states how long it keeps them.
+- **The server stores each key per caller, with a fingerprint of the request and its response**,
+  and documents how long it keeps them.
 - **A repeat with the same key and request gets the stored response**, and nothing runs twice. The
   same key with a different request gets `422 Unprocessable Content`. A repeat while the first is
   still running gets `409 Conflict`.
-- **Clients retry only an idempotent request, or one with an idempotency key**, with exponential
-  backoff and random jitter. They cap the attempts, and never retry sooner than a `Retry-After`
-  header allows.
+- **Clients retry only an idempotent request, or one with an idempotency key**, and wait between
+  attempts as [Error Handling](Error-Handling.md) sets out.
 
 Rate limits keep one caller from taking the capacity that every caller shares:
 
@@ -257,14 +253,13 @@ Rate limits keep one caller from taking the capacity that every caller shares:
 
 ## 🔐 Security
 
-Check every API against the [OWASP API Security Top 10](https://owasp.org/API-Security/), the most
-common risks to APIs. [Security & Secrets](../operations/Security-&-Secrets.md) sets the rest:
-credentials, threat models, scanning and secure design.
+Check every API against the OWASP API Security Top 10.
+[Security & Secrets](../operations/Security-&-Secrets.md) sets credentials, threat models, scanning
+and secure design.
 
-- **Authenticate every request that is not public by design**, with a standard scheme, never one of
-  your own. An API key identifies a calling application, never a person.
-- **Send credentials in a header, such as `Authorization`, never in the URL.** A missing or invalid
-  credential gets `401`, with a `WWW-Authenticate` header.
+- **Authenticate every non-public request with a standard scheme**, never your own. An API key
+  identifies an application, never a person.
+- **Send credentials in a header, such as `Authorization`, never in the URL.**
 - **Authorize every object a request touches.** Each operation that takes an ID checks that the
   caller may act on that object; being signed in is not enough. OWASP ranks this flaw first.
 - **Authorize each field and each operation as well.** Return and accept only the fields the caller
@@ -276,7 +271,7 @@ credentials, threat models, scanning and secure design.
   ignore it.
 - **Bound every request**: a maximum body size, string length, array length and page size.
 - **Keep an inventory of every host and version the API runs, and retire each on schedule.** An
-  old version left running unpatched is a way in.
+  old, unpatched version is a way in.
 - **Treat data from other APIs as untrusted input**: validate it, and never follow their redirects
   blindly.
 
@@ -309,10 +304,9 @@ These break callers, and wait for the next major version:
 - Adding pagination to a list, or lowering a rate limit, page size or other limit callers rely on.
 - Changing who may call an operation, or how they authenticate.
 
-**Write callers to accept compatible changes**, and tell every caller to do the same in the
-reference documentation. A caller ignores fields it does not know, and handles unknown values of an
-open enum. It treats an unknown status code as the `x00` code of its class, such as `400` for an
-unknown `4xx`.
+**Write callers to accept compatible changes**, and say so in the reference documentation. A caller
+ignores unknown fields, and handles unknown values in an open enum. It treats an unknown status
+code as the `x00` of its class, such as `400` for an unknown `4xx`.
 
 ### Where The Version Goes
 
@@ -320,11 +314,11 @@ unknown `4xx`.
   Every request names its version, and every log, link and route shows it.
 - **Callers see only the major version**: `v1`, never `v1.2`. Compatible changes reach every caller
   of `v1` in place, with no move to make.
-- **The description's own version, `info.version`, follows Semantic Versioning**, as
+- **The description's `info.version` follows Semantic Versioning**, as
   [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets out, and its MAJOR matches
   the path.
-- **A preview of a major version runs under a name of its own**, such as `v2beta`. It promises no
-  compatibility, and its documentation says when it ends.
+- **A preview of a major version runs under its own name**, such as `v2beta`, promises no
+  compatibility, and documents when it ends.
 - **The next major version is a design decision**, and the version before it keeps running until
   its sunset. Prefer a compatible change to a major version: every caller pays for the move.
 - **A security fix or a legal duty may break a published version without the usual notice.** Tell
@@ -342,13 +336,13 @@ what its release notes say. An API tells its callers in this order:
 
 1. **Ship the replacement**: the next major version, or the operation or field that takes over,
    with a migration guide that shows how to move.
-2. **Mark the old part deprecated**: `deprecated: true` in the description, and a note in the
-   reference documentation that names its replacement.
-3. **Send a `Deprecation` header on every response from a deprecated version or operation**, with
-   a `Link` to the migration guide, as [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745) sets out.
-4. **Set the version's sunset date, and send it in a `Sunset` header on every response from that
-   version**, as [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594) sets out. The changelog
-   announces it too.
+2. **Mark the old part deprecated**: `deprecated: true` in the description, and a reference note
+   that names its replacement.
+3. **Send an [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745) `Deprecation` header on responses
+   of a deprecated version or operation**, with a `Link` to the migration guide.
+4. **Set the version's sunset date, send it in an
+   [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594) `Sunset` header on all its responses**, and
+   announce it in the changelog.
 5. **Track who still calls deprecated parts**, by caller, and tell each one directly before the
    sunset.
 6. **Retire the version on its sunset date.** Every request to it then gets `410 Gone`, with
@@ -361,7 +355,7 @@ Sunset: Thu, 01 Jun 2028 00:00:00 GMT
 ```
 
 - **`Deprecation` holds `@` and a time in Unix seconds**, here 1 June 2027. **`Sunset` holds an
-  HTTP date, which always ends in `GMT`.** The two formats differ, so check each.
+  HTTP date, which always ends in `GMT`.**
 - **The sunset is never earlier than the deprecation.**
 - **A stable version gets at least 12 months between the announcement of its sunset and the
   sunset**, and longer while callers remain. When every caller is code on this account, it may
@@ -372,19 +366,18 @@ Sunset: Thu, 01 Jun 2028 00:00:00 GMT
 ## 🪝 Webhooks
 
 A webhook is the part of an API that calls its callers. When an event happens, the service sends
-an HTTP request to a URL the caller registered. Webhooks follow the
-[Standard Webhooks](https://www.standardwebhooks.com/) specification, and every rule above that
-fits.
+an HTTP request to a URL the caller registered. Webhooks follow the Standard Webhooks specification,
+and every rule above that fits.
 
 - **Describe each event under the description's `webhooks`**, with one schema to each event type,
   such as `order.shipped`. An event's payload follows the same compatibility rules as a response.
-- **Sign every delivery over its ID, timestamp and body, as Standard Webhooks sets out.** Prefer
+- **Sign every delivery as Standard Webhooks sets out**, covering its ID, timestamp and body. Prefer
   its asymmetric scheme, so a receiver verifies with a public key and holds no secret. An
   HMAC-SHA256 secret, where one is used, is unique to the endpoint.
 - **Send the ID, the timestamp and the signature in the `webhook-id`, `webhook-timestamp` and
   `webhook-signature` headers.**
-- **Accept only HTTPS endpoints, and send from workers that cannot reach internal networks**, so a
-  registered URL cannot turn the service against your other systems.
+- **Accept only HTTPS endpoints, and send from workers cut off from internal networks**, so no
+  registered URL reaches your systems.
 - **Retry a failed delivery with exponential backoff and jitter, over several days.** Stop when the
   endpoint answers `410 Gone`. When failures persist, disable the endpoint and tell its owner
   another way.
@@ -421,31 +414,30 @@ version, deprecate in the open, and test the contract. Each kind adds rules of i
 
 - **The schema is the description, and it evolves without versions**: you add types and fields,
   and never change one in place.
-- **Deprecate a field with `@deprecated(reason: "...")`**, naming its replacement. Track who still
-  uses it, and remove it only after the migration window, once no caller does.
+- **Deprecate a field with `@deprecated(reason: "...")`**, naming its replacement, and remove it
+  after the migration window, once unused.
 - **Paginate lists with cursor connections.**
 - **Limit each operation's depth, breadth and cost**, and charge the cost of each operation against
   its caller's rate limit.
 
 ### Libraries
 
-A library follows Semantic Versioning, and deprecates as
-[Releases & Versioning](../distribution/Releases-&-Versioning.md) sets out: a breaking change to its
-public API waits for a MAJOR release.
+A library follows [Releases & Versioning](../distribution/Releases-&-Versioning.md): Semantic
+Versioning, its deprecation steps, and a MAJOR release for any break in its public API.
 
 ---
 
 ## ✅ Contract Tests & Checks
 
-A contract test checks one side of an API against what the other side relies on. These checks keep
-the code, the description and the callers from drifting apart:
+A contract test checks one side of an API against what the other relies on. These checks keep the
+code, description and callers in step:
 
 - **`make lint` lints the description against this standard**, with a linter such as Spectral:
   casing, names, documented errors and limits.
 - **`make lint` compares the description with the last release, and fails on a breaking change**,
   with a checker such as oasdiff. A breaking change passes only as the next major version.
-- **`make test` runs the provider contract tests**: it calls the running service and checks each
-  response, errors included, against the description.
+- **`make test` runs the provider contract tests**, which check every response and error from the
+  running service against the description.
 - **Where this account owns both sides, each caller's contract runs in the provider's CI.** The
   caller records the requests it sends and the response fields it reads, with a tool such as Pact.
   A provider change that would break a caller fails before it merges.
@@ -463,56 +455,6 @@ the code, the description and the callers from drifting apart:
 - [Environment & Technologies](../introduction/Environment-&-Technologies.md): the `make` targets
   that run the checks.
 - [Glossary](../references/Glossary.md): the terms these documents use.
-
-The sources behind it:
-
-- [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110): methods, status codes,
-  conditional requests and `Retry-After`. [RFC 5789](https://www.rfc-editor.org/rfc/rfc5789)
-  defines `PATCH`, [RFC 7396](https://www.rfc-editor.org/rfc/rfc7396) JSON Merge Patch and
-  [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585) the `429` status code.
-- [RFC 9205: Building Protocols With HTTP](https://www.rfc-editor.org/rfc/rfc9205): status codes,
-  and how an HTTP API evolves.
-- [RFC 9457: Problem Details For HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457).
-- [RFC 9745: The Deprecation HTTP Response Header Field](https://www.rfc-editor.org/rfc/rfc9745)
-  and [RFC 8594: The Sunset HTTP Header Field](https://www.rfc-editor.org/rfc/rfc8594).
-- [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) and its update
-  [RFC 9557](https://www.rfc-editor.org/rfc/rfc9557): timestamps in UTC.
-- [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259): JSON, and the numbers every parser reads
-  alike. [RFC 6648](https://www.rfc-editor.org/rfc/rfc6648): why a header takes no `X-` prefix.
-- [The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/),
-  from the IETF's HTTP APIs working group.
-- The [OpenAPI Specification](https://spec.openapis.org/oas/latest.html) and the OpenAPI
-  Initiative's [Best Practices](https://learn.openapis.org/best-practices.html): design first, and
-  one source of truth.
-- Google's API Improvement Proposals: [AIP-121](https://google.aip.dev/121) resources,
-  [AIP-134](https://google.aip.dev/134) updates, [AIP-136](https://google.aip.dev/136) custom
-  methods, [AIP-158](https://google.aip.dev/158) pagination, [AIP-180](https://google.aip.dev/180)
-  compatibility, [AIP-181](https://google.aip.dev/181) stability and
-  [AIP-185](https://google.aip.dev/185) versioning.
-- Microsoft's [Azure REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/HEAD/azure/Guidelines.md)
-  and [Microsoft Graph REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/HEAD/graph/GuidelinesGraph.md):
-  breaking changes, unknown fields and paging.
-- GitHub's [API Versions](https://docs.github.com/en/rest/about-the-rest-api/api-versions) and
-  [Breaking Changes](https://docs.github.com/en/rest/about-the-rest-api/breaking-changes): what
-  breaks an integration, and how a version is retired.
-- The [OWASP API Security Top 10](https://owasp.org/API-Security/) and OWASP's
-  [REST Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html).
-- [Standard Webhooks](https://www.standardwebhooks.com/), and GitHub's
-  [Best Practices For Using Webhooks](https://docs.github.com/en/webhooks/using-webhooks/best-practices-for-using-webhooks)
-  and [Validating Webhook Deliveries](https://docs.github.com/en/webhooks/using-webhooks/validating-webhook-deliveries).
-- GraphQL's [Schema Change Management](https://graphql.org/learn/governance-versioning/),
-  [Pagination](https://graphql.org/learn/pagination/) and
-  [Security](https://graphql.org/learn/security/) guides.
-- Protocol Buffers' [Proto Best Practices](https://protobuf.dev/best-practices/dos-donts/),
-  [AIP-191](https://google.aip.dev/191) on packages, and [AIP-193](https://google.aip.dev/193) on
-  errors.
-- [Contract Test](https://martinfowler.com/bliki/ContractTest.html) and
-  [Tolerant Reader](https://martinfowler.com/bliki/TolerantReader.html), by Martin Fowler, and
-  [Consumer-Driven Contracts](https://martinfowler.com/articles/consumerDrivenContracts.html), by
-  Ian Robinson. [Pact's introduction](https://docs.pact.io/) separates provider and consumer
-  contract tests.
-- [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/), from
-  Google's Site Reliability Engineering book: retries with randomized exponential backoff.
 
 ---
 
