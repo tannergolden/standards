@@ -76,8 +76,8 @@ make test
 ## 🚫 Never Weaken A Test
 
 > [!IMPORTANT]
-> Never weaken a test to make a change pass. When a test fails, find out why, and fix the code, or
-> the test if the test is wrong.
+> Never weaken a test to make a change pass. When a test fails, learn why, and fix the code, or the
+> test if it is wrong.
 
 Weakening is any edit that lets a test pass without the behavior it checks:
 
@@ -89,10 +89,10 @@ Weakening is any edit that lets a test pass without the behavior it checks:
 
 A test still changes when it should:
 
-- **A test changes when the behavior it checks changes on purpose**, and the pull request says so.
-  A refactoring or a bug fix leaves existing tests as they are.
-- **A test that breaks under a refactoring checks how the code works, not what it does.** Rewrite
-  it to check the same behavior through the public interface.
+- **A test changes when its behavior changes on purpose**, and the pull request says so; a
+  refactoring or bug fix leaves tests as they are.
+- **A test a refactoring breaks checks how the code works, not what it does.** Rewrite it to check
+  the behavior via the public interface.
 - **A test is deleted only with the behavior it checks, or when another test checks the same
   thing**, and the pull request says which.
 - **A wrong test is fixed in a commit of its own**, with the reason in its body. Review then sees
@@ -117,7 +117,7 @@ people.
 | **Large**  | Anything, including other machines and a deployed environment  | End-to-end or system test | The journeys that matter most, and configuration            |
 
 - **Write the smallest test that can catch the bug.** Most tests are small, fewer are medium and a
-  few are large, so the suite stays fast and its failures point at the cause.
+  few are large, so the suite stays fast and each failure points at the code that caused it.
 - **Avoid the ice-cream cone**, many large tests over few small ones, **and the hourglass**, many
   small and large tests with few medium ones between. Both are slow, and their failures are hard
   to trace.
@@ -131,8 +131,8 @@ people.
 
 ## 🎯 What To Test
 
-- **Every behavior you want to keep has a test.** If it matters that the code does something,
-  including how it handles bad input and failure, a test checks it.
+- **Every behavior you want to keep has a test.** If it matters what the code does, bad input and
+  failure included, a test checks it.
 - **A change and its tests land in the same pull request**, written by whoever writes the change.
 - **Every bug fix lands with a test that fails without the fix.** Write the test first, at the
   smallest size that reproduces the bug, and watch it fail for the bug's reason; then fix the
@@ -142,8 +142,8 @@ people.
 - **Test behaviors, not functions.** One function often holds several behaviors, and each gets its
   own test.
 - **Leave trivial code untested.** An accessor with no logic gains nothing from a test.
-- **What exploring finds becomes a test.** A person exploring the software finds what no one
-  thought to check, and each problem they find gets an automated test.
+- **What exploring finds becomes a test.** A person exploring finds what no one thought to check,
+  and each problem gets a test.
 
 ---
 
@@ -165,7 +165,8 @@ glance what it checks, and why it failed.
 - **A test that restates the code checks nothing.** A copy of the code's structure breaks on every
   change and catches no bug.
 - **A recorded snapshot is a test.** It is committed and reviewed like code, and recorded again only
-  after you read the difference and agree with it. CI never records one.
+  after you read the difference and agree with it. CI never records one, since a first recording
+  always passes.
 - **Test code meets the same standard as the code it tests**: reviewed, linted and kept clean.
 
 ---
@@ -189,9 +190,9 @@ Prefer them in this order:
   [API Design & Versioning](../technical/API-Design-&-Versioning.md).
 - **When a third-party API has no fake, wrap it in an interface of your own**, and fake that.
 - **Never double what the test checks.** An access rule, for example, is tested against the engine
-  that enforces it, run on the same machine.
-- **More than one or two mocks in a test is a warning**: the test likely restates the code instead
-  of checking a result.
+  that enforces it, run locally.
+- **Many mocks in one test are a warning**: the test likely restates the code instead of checking a
+  result.
 
 ---
 
@@ -204,13 +205,13 @@ tests run in.
 - **Hermetic**: a test brings everything it needs, and reaches nothing its size does not allow.
 - **Independent**: each test builds the state it needs from scratch, so it passes alone, with
   others, in any order and in parallel.
-- **Run in a random order, with the seed reported**, so an order dependence shows up and can be
-  replayed. Go's `go test -shuffle=on` is one runner that does this.
+- **Run in a random order, with the seed reported**, so order dependence shows and can be replayed,
+  as with Go's `go test -shuffle=on`.
 - **Time comes from a clock the test controls.** Code reads the time through something a test can
   set and freeze. No test depends on the date, time zone or locale it runs in.
 - **Random values come from a seed the test sets or reports**, so any failure can be replayed.
-- **Wait for the condition, never for a fixed time.** Poll for the state you need, or take a
-  callback, with a timeout; a fixed sleep is both slow and flaky.
+- **Wait for the condition, never for a fixed time.** Poll for the state, or take a callback, with a
+  timeout; a fixed sleep is slow and flaky.
 - **A medium test runs its real dependencies on the same machine**, such as a database in a
   container, never a shared or cloud instance.
 
@@ -228,8 +229,8 @@ tests run in.
 - **Never personal data from production.** Tests use made-up data, or data anonymized as
   [Test Data](../operations/Privacy-&-Data-Handling.md#test-data) in Privacy & Data Handling sets
   out.
-- **Never a production credential.** A test that needs a credential uses one that reaches only test
-  systems, stored as [Security & Secrets](../operations/Security-&-Secrets.md) sets out.
+- **Never a production credential.** A test's credential reaches only test systems, and is stored as
+  [Security & Secrets](../operations/Security-&-Secrets.md) sets out.
 
 ---
 
@@ -248,8 +249,8 @@ When a test fails and you suspect it is flaky:
    time.
 3. **Run it on the base branch too.** If it never fails there, your change made it flaky: fix your
    change.
-4. **Open an issue** with the failure output, the commit and how often it fails. Its owner is, by
-   default, whoever last changed the test or the code it covers.
+4. **Open an issue** with the failure output, the commit and its failure rate. By default its owner
+   is whoever last changed the test or its code.
 5. **Its owner fixes the cause first**, in the test or in the code, and keeps the test's full
    strength ([Never Weaken A Test](#-never-weaken-a-test)). When the change that brought the
    flakiness is known and cannot be fixed promptly, revert it.
@@ -257,8 +258,8 @@ When a test fails and you suspect it is flaky:
 
 Whatever the cause:
 
-- **A flaky test keeps running in `make test` until it is fixed.** It is never skipped,
-  quarantined, retried until green or deleted, because flaky tests find real bugs.
+- **A flaky test stays in `make test` until fixed.** It is never skipped, quarantined, retried to
+  green or deleted: flaky tests find real bugs.
 - **A change may merge on a passing re-run only when the flakiness is shown to predate it and its
   issue is open.**
 - **Run every added or changed test many times before it merges.** Most flaky tests are flaky from
@@ -268,15 +269,15 @@ Whatever the cause:
 
 ## 📏 Coverage & Mutation Testing
 
-Coverage shows which lines your tests run. It cannot show whether a test checks what those lines
-do: a test with no assertions can cover everything.
+Coverage shows which lines your tests run, not whether a test checks what they do: a test with no
+assertions can cover everything.
 
 - **Read coverage per change, in review.** Look at the lines the change adds that no test runs, and
-  decide for each whether the gap is a risk.
-- **Coverage is never a target.** No percentage is required, and no test is written to raise the
-  number: a target turns into a ceiling, and invites tests that check nothing.
-- **Low coverage is a warning, and high coverage proves little.** Code no test runs is untested,
-  but code a test runs is only as tested as its assertions.
+  judge whether each gap is a risk.
+- **Coverage is never a target.** No percentage is required, and no test exists to raise one:
+  targets become ceilings, and invite empty tests.
+- **Low coverage warns; high coverage proves little**: code a test runs is only as tested as its
+  assertions.
 - **Mutation testing may show whether the tests check**, run on the changed lines or on critical
   code. It makes small changes to the code, such as turning `>=` into `>`, and runs the tests
   again. A change no test notices shows a missing assertion or test.
@@ -299,9 +300,8 @@ edge cases included.
 - **Generated tests replay.** Each reports its seed or its failing input, so no failure in
   `make test` is lost.
 - **A long generated run happens outside `make test`**, and what it finds joins the fixed examples.
-- **Fuzzing runs code on a stream of generated inputs to find crashes**, and suits code that reads
-  untrusted input. [Security & Secrets](../operations/Security-&-Secrets.md) covers its use for
-  security.
+- **Fuzzing runs code on generated inputs to find crashes**, and suits code that reads untrusted
+  input ([Security & Secrets](../operations/Security-&-Secrets.md)).
 
 ---
 
@@ -327,36 +327,6 @@ A change is tested when:
   reviewed.
 - [Environment & Technologies](../introduction/Environment-&-Technologies.md): the `make` targets.
 - [Glossary](../references/Glossary.md): the terms these documents use.
-
-The sources behind it:
-
-- Martin Fowler's site:
-  [The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html),
-  [On the Diverse And Fantastical Shapes of Testing](https://martinfowler.com/articles/2021-test-shapes.html),
-  [Mocks Aren't Stubs](https://martinfowler.com/articles/mocksArentStubs.html),
-  [Eradicating Non-Determinism in Tests](https://martinfowler.com/articles/nonDeterminism.html) and
-  [Test Coverage](https://martinfowler.com/bliki/TestCoverage.html).
-- [Software Engineering at Google](https://abseil.io/resources/swe-book):
-  [Testing Overview](https://abseil.io/resources/swe-book/html/ch11.html),
-  [Unit Testing](https://abseil.io/resources/swe-book/html/ch12.html),
-  [Test Doubles](https://abseil.io/resources/swe-book/html/ch13.html) and
-  [Larger Testing](https://abseil.io/resources/swe-book/html/ch14.html).
-- The Google Testing Blog on flaky tests:
-  [Flaky Tests at Google and How We Mitigate Them](https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html)
-  and [Test Flakiness, Part II](https://testing.googleblog.com/2021/03/test-flakiness-one-of-main-challenges.html).
-- The Google Testing Blog on what tests are worth:
-  [What Makes a Good End-to-End Test?](https://testing.googleblog.com/2016/09/testing-on-toilet-what-makes-good-end.html),
-  [Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html)
-  and [Mutation Testing](https://testing.googleblog.com/2021/04/mutation-testing.html).
-- [An Empirical Analysis of Flaky Tests](https://mir.cs.illinois.edu/marinov/publications/LuoETAL14FlakyTestsAnalysis.pdf)
-  and GitHub's [Reducing Flaky Builds by 18x](https://github.blog/engineering/reducing-flaky-builds-by-18x/):
-  where flaky tests come from, and how to find them.
-- DORA's [Test Automation](https://dora.dev/capabilities/test-automation/) and
-  [Test Data Management](https://dora.dev/capabilities/test-data-management/) capabilities.
-- [State of Mutation Testing at Google](https://research.google/pubs/state-of-mutation-testing-at-google/).
-- The [Hypothesis](https://hypothesis.readthedocs.io/en/latest/) documentation and
-  [Go Fuzzing](https://go.dev/doc/security/fuzz/): tests over generated inputs.
-- [Snapshot Testing](https://jestjs.io/docs/snapshot-testing): recorded output as part of a test.
 
 ---
 
