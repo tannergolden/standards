@@ -37,7 +37,7 @@ branch is for; this standard sets out what holds it, and why.
 - **GitHub enforces the rules, so nobody has to remember them.** A rule kept by habit fails the day
   someone forgets it.
 
-The repository's owner sets the rulesets by hand, in its settings, as
+The account's settings workflow sets the rulesets in every repository, as
 [Setting & Changing The Rulesets](#-setting--changing-the-rulesets) describes.
 
 ### Rulesets, Not Classic Branch Protection
@@ -283,20 +283,21 @@ integration ruleset moves with it, because it targets the default branch rather 
 
 ## 🔧 Setting & Changing The Rulesets
 
-The owner sets each ruleset by hand, in each repository, under **Settings > Rulesets > Rulesets**:
+The account's [Repository Settings Workflow][settings-workflow], in its `.github` repository,
+creates each ruleset this standard sets in every repository the account owns, and corrects one that
+differs. It names each repository's required checks as the workflows on its default branch report
+them, and sets the approvals by how many maintainers it has. It keeps what a repository adds, such
+as another rule or required check, and reports a required check no workflow reports.
 
-1. Create it as a branch ruleset, or as a tag ruleset for release tags, named for its purpose, with
-   its enforcement status **Active**.
-2. On the integration ruleset alone, add the repository admin role to the bypass list, set to
-   **Always allow**.
-3. Add its targets, and select the rules [The Rulesets](#-the-rulesets) lists, with the settings
-   this standard gives them, **Allowed merge methods** included.
-4. Create it, then open the repository's rules page (`/rules`) and confirm that each branch and tag
-   shows the rulesets it should.
+1. Change this standard first, in a pull request.
+2. Run the settings workflow without applying it, and read what it would change.
+3. Run it again, applying it, then open a repository's rules page (`/rules`) and confirm that each
+   branch and tag shows the rulesets it should.
 
 A ruleset changes only when what it guards changes, such as a renamed check or a second
-maintainer. When a job behind a required check is renamed, rename the check in the ruleset right
-before the pull request that renames the job merges, or it waits on the old name.
+maintainer. When a job behind a required check is renamed, add the new name to the ruleset right
+before the pull request that renames the job merges, or that pull request waits on the old name.
+The next run of the settings workflow reports the old name, which you then remove.
 
 **Never disable or bypass a ruleset to land a pull request a rule blocks**: fix what the rule found.
 A disabled ruleset leaves its branches open while it is off. The **Rule Insights** page lists each
@@ -338,6 +339,8 @@ page (`/rules`) lists every active ruleset.
   leaks.
 - [Releases & Versioning](../distribution/Releases-&-Versioning.md): release tags and immutable
   releases.
+
+[settings-workflow]: https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md
 
 ---
 
