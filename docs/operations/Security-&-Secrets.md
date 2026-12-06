@@ -175,11 +175,17 @@ being given write access.
 - **A public repository uses GitHub code scanning**, set up as
   [Repository Settings](Repository-Settings.md) sets out. Default setup skips pull requests from
   forks, so a repository that accepts them needs advanced setup.
-- **A private repository runs a static analysis tool for its languages in CI.** GitHub sells code
-  scanning for private repositories only on its Team and Enterprise plans, and CodeQL's license does
-  not cover private code without one.
+- **A private repository relies on review, and on a static analysis tool whose license allows use
+  on private code.** GitHub offers code scanning for private repositories only with a paid GitHub
+  Code Security license, on its Team and Enterprise plans.
+- **Run the CodeQL command-line tool yourself only on open source code**: its license covers only
+  code under a license the Open Source Initiative approves. Private and all-rights-reserved code
+  meets CodeQL only through GitHub's own code scanning.
 - **Fix every alert, or dismiss it with its reason and a comment on why.** A pull request with an
   open high or critical alert never merges.
+- **A public repository's ruleset enforces that** with the rule that requires code scanning results,
+  as [Branch Protection](Branch-Protection.md) sets out. It blocks a merge while a security alert of
+  high severity or higher is open, or while the analysis is missing or still running.
 
 [Dependency Management](Dependency-Management.md) handles vulnerable dependencies, and
 [Branch Protection](Branch-Protection.md) requires the checks a pull request must pass.
@@ -283,7 +289,24 @@ Personal data, and how it is handled, belongs to
 ## 📬 Handling Vulnerability Reports
 
 A vulnerability is reported in private, fixed in private, and disclosed once users can protect
-themselves.
+themselves. The diagram follows one report from its arrival to the published advisory:
+
+```mermaid
+sequenceDiagram
+    accTitle: A vulnerability report, from arrival to disclosure
+    accDescr: The reporter sends a private report to the maintainer. The maintainer acknowledges it within 2 days, then confirms or declines it and sets its severity within 7 days. The maintainer fixes it in the advisory's private fork and keeps the reporter informed at each step. Once the fix is released to users, the maintainer publishes the advisory with its CVE identifier, crediting the reporter unless they decline.
+    participant R as Reporter
+    participant M as Maintainer
+    participant U as Users
+    R->>M: Private report
+    M->>R: Acknowledged, within 2 days
+    M->>R: Confirmed and rated, within 7 days
+    Note over M: Fix in the private fork
+    M->>R: Progress at each step
+    M->>U: Release the fix
+    M->>U: Publish the advisory and its CVE
+    Note over R,M: Reporter credited unless they decline
+```
 
 ### Taking Reports
 
