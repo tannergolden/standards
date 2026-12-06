@@ -54,8 +54,9 @@ rules cover every file that follows:
 
 Other standards add root files of their own.
 [Environment & Technologies](../introduction/Environment-&-Technologies.md) adds the `Makefile`,
-[Artificial Intelligence](../introduction/Artificial-Intelligence.md) the agent instruction file, and
-[Dependency Management](Dependency-Management.md) each manifest and lockfile.
+[Dependency Management](Dependency-Management.md) each manifest and lockfile, and
+[Artificial Intelligence](../introduction/Artificial-Intelligence.md) an `AGENTS.md` where a
+repository gives agents instructions.
 
 ### The README
 
@@ -63,8 +64,10 @@ Other standards add root files of their own.
   get help, and who maintains it.
 - **It holds only what a reader needs to start**, and links to everything longer, which lives
   under `docs/`.
-- **It is written as [Document Styling & Formatting](../technical/Document-Styling-&-Formatting.md)
-  sets out.** No README sits in `.github/`, where GitHub would show it in place of the root one.
+- **Where the layout is not obvious, it maps each top-level folder** and what it holds; added code
+  goes beside code of its kind.
+- **It follows [Document Styling & Formatting](../technical/Document-Styling-&-Formatting.md).** No
+  README sits in `.github/`, where GitHub would show it in place of the root one.
 
 ### The License
 
@@ -73,12 +76,12 @@ Other standards add root files of their own.
   so it holds one license as published, and the README explains anything more.
 - **The copyright line keeps the year the work was first published**, and is never moved forward
   each year.
-- **A repository without a license says `All rights reserved.` in its README**, as
-  [Document Styling's footer](../technical/Document-Styling-&-Formatting.md#-footer-composition)
-  sets out. Without a license, copyright law keeps every right with the owner, and no one may copy,
-  share or build on the work. GitHub's terms still let others view and fork a public repository.
-- **The license never comes from the account's `.github` repository.** GitHub leaves default files
-  out of clones and downloads, so each repository holds its own.
+- **A repository without a license says `All rights reserved.` in its README footer**, as
+  [Document Styling](../technical/Document-Styling-&-Formatting.md#-footer-composition) sets out.
+  The owner keeps every right by law: no one may copy, share or build on the work, but GitHub's
+  terms let others view and fork a public repository.
+- **The license never comes from the account's `.github` repository**: GitHub leaves default files
+  out of clones and downloads.
 
 ### Line Endings & File Types
 
@@ -102,17 +105,17 @@ the repository holds:
 <generated-folder>/** linguist-generated
 ```
 
-- **`* text=auto eol=lf` comes first.** Git decides which files are text, then stores them and
-  checks them out with LF on every system, whatever each person's `core.autocrlf` says.
-- **Every binary type is marked `binary`**, so Git never guesses wrong: it turns off line-ending
-  conversion, text diffs and text merges for those files.
+- **`* text=auto eol=lf` comes first**: Git stores and checks out every file it finds is text with
+  LF, whatever `core.autocrlf` says.
+- **Every binary type is marked `binary`**: Git then never converts its line endings, or diffs or
+  merges it as text.
 - **Every generated file Git tracks is marked `linguist-generated`**, so GitHub hides its diff by
   default and leaves it out of the language statistics. GitHub already detects many, such as
   `package-lock.json` and minified files, so mark the rest.
-- **A pattern for a folder ends in a double star**, as in `<folder>/**`. In this file, a pattern for
-  the folder alone does not reach the files inside it.
-- **A later line overrides an earlier one**, so an exception follows the rule. A file that must keep
-  CRLF line endings takes `text eol=crlf` on a later line.
+- **A folder's pattern ends in a double star**, `<folder>/**`, since here the folder alone does not
+  reach the files inside it.
+- **A later line overrides an earlier one**, so an exception follows the rule: a file that must keep
+  CRLF takes `text eol=crlf` below.
 - **A change to these rules lands with the files it changes**: run `git add --renormalize .`, and
   commit the result in the same pull request.
 
@@ -145,8 +148,8 @@ indent_style = tab
   every text file.
 - **Each language's indentation gets a section of its own**, as
   [Code Style & Naming](../technical/Code-Style-&-Naming.md) sets out.
-- **It agrees with `.gitattributes`**: a file checked out with CRLF takes `end_of_line = crlf` here
-  too, or every save rewrites its line endings.
+- **It agrees with `.gitattributes`**: a file kept in CRLF takes `end_of_line = crlf` too, or every
+  save rewrites its line endings.
 - **A comment takes a line of its own**: the specification reads a `#` after a value as part of the
   value.
 - **Every editor you use reads it**, through a plugin where the editor needs one.
@@ -160,15 +163,14 @@ it holds one line:
 * @tannergolden
 ```
 
-- **One file, at the root.** GitHub reads `.github/`, then the root, then `docs/`, and uses the
-  first `CODEOWNERS` it finds, so a copy in `.github/` would replace it.
+- **One file, at the root.** GitHub uses the first `CODEOWNERS` in `.github/`, the root or
+  `docs/`, in that order, so `.github/` holds none.
 - **GitHub reads it from each pull request's base branch**, so every long-lived branch carries it.
-  The owners of each path a pull request changes are asked to review it.
 - **The last matching line wins**, so every owner of a path goes on that one line.
 - **Every owner it names has write access.** GitHub skips a line it cannot read, and marks the
   error when you open the file on GitHub.
-- **The account's owner keeps the file itself**: once a line names someone else, the last lines
-  give `/CODEOWNERS` and `/.github/` to the account's owner.
+- **The account's owner keeps the file itself**: once it names anyone else, its last lines give
+  `/CODEOWNERS` and `/.github/` to that owner.
 - **Whether a code owner must approve** is set in
   [Branch Protection](Branch-Protection.md).
 
@@ -179,8 +181,8 @@ it holds one line:
   on the account that lacks its own.
 - **A repository holds its own only where it needs something different**, and its file then
   replaces the account's file of that type.
-- **Issue templates come all or none**: a repository with any issue template, or a `config.yml`,
-  in its own `.github/ISSUE_TEMPLATE/` gets none of the account's.
+- **Issue templates come all or none**: a repository's own issue template or `config.yml` drops all
+  of the account's.
 
 ### Names
 
@@ -209,8 +211,8 @@ sets out. Code, and the files and folders that hold it, follow its language's co
 ### Ignoring Files
 
 - **`.gitignore` lists the project's output, dependency folders and local files**, and is committed
-  so every clone shares it. Start it from GitHub's template for the language, in
-  [github/gitignore](https://github.com/github/gitignore).
+  so every clone shares it. Start it from the `gitignore` template GitHub publishes for the
+  project's language.
 - **Each person's own files go in their global ignore file**, `~/.config/git/ignore` by default: an
   editor's backups, or an operating system's `.DS_Store`. A repository may list the common ones as
   well.
@@ -230,8 +232,8 @@ file over 100 MiB.
 - **A binary over 1 MB that the source needs goes in Git LFS**, such as a video, a recording or a
   design file. Track its type with `git lfs track "<pattern>"` before its first commit: tracking
   does not move a file already in history.
-- **Data sets, database dumps and backups stay out of Git**, in storage made for them. Git is not
-  made to share large databases or to keep backups.
+- **Data sets, database dumps and backups stay out of Git**, which is not made to share databases
+  or keep backups.
 - **Git LFS is the exception, not the default.** Every download of an LFS file, by a clone, a fork
   or a workflow, counts against the owner's bandwidth. GitHub Pages cannot serve LFS files, and a
   template repository cannot use them.
@@ -241,24 +243,19 @@ file over 100 MiB.
 ## 🌿 Keeping Branches Clean
 
 [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md) names the
-long-lived branches. Every other branch is a topic branch, which lives only until its pull request
-closes.
+long-lived branches; every other branch is a topic branch, living until its pull request closes.
 
 - **The default branch always works**: it builds and passes its checks. A change reaches it only
-  through a pull request whose required checks pass, as
-  [Branch Protection](Branch-Protection.md) sets out.
-- **A break on it comes first.** Fix it before other work, and revert the change that broke it when
-  that is the fastest fix
+  through a pull request whose required checks pass ([Branch Protection](Branch-Protection.md)), and
+  a break on it comes first
   ([Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md)).
-- **A merged topic branch is deleted.** GitHub deletes a pull request's head branch when it merges
-  ([Repository Settings](Repository-Settings.md) holds the setting). The rulesets that
-  block deleting a long-lived branch keep a promotion's head, such as `Development`, in place.
+- **A merged topic branch is deleted**, as [Repository Settings](Repository-Settings.md) sets out.
 - **A branch whose pull request closed unmerged is deleted too.** GitHub can restore it from the
   pull request if the work returns.
-- **A topic branch with no commit for three months is finished or deleted.** GitHub lists such
-  branches under **Stale** on the repository's branches page.
-- **Your clone follows**: `git fetch --prune` drops the references to branches GitHub deleted, and
-  you delete your own copy once its pull request closes.
+- **A topic branch idle for three months is finished or deleted**, and GitHub lists it under
+  **Stale** on the branches page.
+- **Your clone follows**: `git fetch --prune` drops branches GitHub deleted, and your own copy goes
+  once its pull request closes.
 
 ---
 
@@ -271,10 +268,9 @@ closes.
   without an answer.
 - **Every close says why, in a comment.** An issue closes as completed, as not planned, or as a
   duplicate of the issue it links.
-- **A scheduled workflow may do the warning and the closing**, as in GitHub's
-  [Closing Inactive Issues](https://docs.github.com/en/actions/tutorials/manage-your-work/close-inactive-issues).
-  Its `actions/stale` example covers issues only, closing them as not planned; the same action's
-  pull request settings cover the rest.
+- **A scheduled workflow may do the warning and the closing**, with the `actions/stale` action.
+  GitHub's example of it covers issues only, closing them as not planned; the same action's pull
+  request settings cover the rest.
 
 ---
 
@@ -285,11 +281,10 @@ A repository no one maintains any longer is archived, in this order:
 1. Close every open issue, with a comment that says the repository is being archived.
 2. Say at the top of the README, and in the repository's description, that it is no longer
    maintained, and what replaces it, if anything.
-3. Follow the branch steps in
-   [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md). They settle
-   every open pull request, and leave `Archived` as the default and only branch.
-4. Archive the repository in its settings, under **Danger Zone**. Its code, branches, issues and
-   pull requests become read-only for everyone, so this step comes last.
+3. Settle every open pull request and leave `Archived` as the default and only branch, by the steps
+   in [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md).
+4. Archive it last, under **Danger Zone** in its settings: its code, branches, issues and pull
+   requests become read-only for everyone.
 
 ---
 
@@ -312,8 +307,8 @@ git check-attr --all <path>
 ```
 
 On GitHub, a public repository's community profile checks it for the recommended community health
-files, under **Insights > Community Standards**. GitHub's
-[git-sizer](https://github.com/github/git-sizer) shows what makes a repository large.
+files, under **Insights > Community Standards**. GitHub's `git-sizer` tool shows what makes a
+repository large.
 
 ---
 
@@ -321,13 +316,11 @@ files, under **Insights > Community Standards**. GitHub's
 
 - **A file in `.gitignore` is still tracked**: an ignore rule never untracks a file Git already
   tracks. Run `git rm --cached <path>`, then commit, and the rule keeps it out from then on.
-- **A `!` rule fails to bring a file back** when its folder is ignored. Ignore the folder's contents
-  with `<folder>/*` instead, then re-include the file with `!<folder>/<file>`.
+- **A `!` rule cannot bring back a file in an ignored folder.** Ignore `<folder>/*` instead, then
+  re-include it with `!<folder>/<file>`.
 - **GitHub refuses a push for a file over its limit.** If the last commit added it, run
-  `git rm --cached <path>` and `git commit --amend --no-edit`. For an earlier commit, follow
-  GitHub's
-  [Removing Files From A Repository's History](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github#removing-files-from-a-repositorys-history).
-  Then ignore the file, or track it with Git LFS.
+  `git rm --cached <path>` and `git commit --amend --no-edit`. For an earlier commit, rewrite
+  history with `git filter-repo`. Then ignore the file, or track it with Git LFS.
 - **Build output or a large file reached a topic branch**: delete it in another commit before the
   pull request merges. A squash merge brings the branch's end state to the base branch, not its
   intermediate commits.
@@ -359,45 +352,6 @@ files, under **Insights > Community Standards**. GitHub's
 - [Document Styling & Formatting](../technical/Document-Styling-&-Formatting.md): how the README and
   every other document are written and named.
 - [Code Style & Naming](../technical/Code-Style-&-Naming.md): names and indentation for code.
-
-The sources behind it:
-
-- [About The Repository README File](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes),
-  [Licensing A Repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
-  and
-  [Creating A Default Community Health File](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file):
-  what a repository holds, and what the `.github` repository serves.
-- [About Code Owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners):
-  where `CODEOWNERS` lives and how GitHub reads it.
-- [Ignoring Files](https://docs.github.com/en/get-started/git-basics/ignoring-files), Git's
-  [gitignore](https://git-scm.com/docs/gitignore) and the
-  [github/gitignore](https://github.com/github/gitignore) templates: what to ignore, and where.
-- Git's [gitattributes](https://git-scm.com/docs/gitattributes),
-  [Configuring Git To Handle Line Endings](https://docs.github.com/en/get-started/git-basics/configuring-git-to-handle-line-endings)
-  and Linguist's
-  [Overrides](https://github.com/github-linguist/linguist/blob/HEAD/docs/overrides.md): line
-  endings, binary files and generated files.
-- The [EditorConfig Specification](https://spec.editorconfig.org/), and
-  [POSIX make](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/make.html) for the tab
-  before each recipe line.
-- [About Large Files On GitHub](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github),
-  [Repository Limits](https://docs.github.com/en/repositories/creating-and-managing-repositories/repository-limits)
-  and [About Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases):
-  the size limits, and where large files go.
-- [About Git Large File Storage](https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-git-large-file-storage)
-  and
-  [Git Large File Storage Billing](https://docs.github.com/en/billing/concepts/product-billing/git-lfs):
-  what Git LFS costs, and where it cannot go.
-- [Viewing Branches In Your Repository](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/viewing-branches-in-your-repository),
-  [Pull Request Merges](https://docs.github.com/en/pull-requests/reference/pull-request-merges),
-  [Closing An Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/administering-issues/closing-an-issue)
-  and
-  [Archiving Repositories](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories):
-  cleaning up branches, issues and whole repositories.
-- Martin Fowler's [Continuous Integration](https://martinfowler.com/articles/continuousIntegration.html):
-  fixing a broken build first.
-- The U.S. Copyright Office's [Copyright Notice](https://www.copyright.gov/circs/circ03.pdf): the
-  year a notice carries.
 
 ---
 
