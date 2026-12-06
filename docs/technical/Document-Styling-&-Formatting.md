@@ -52,14 +52,14 @@ binds. Where a rule needs a word for how strongly it binds, it uses one of these
 Some files are read by a tool before a person, so they keep the tool's format. They depart from the
 frontmatter, header and footer below as this table says, and follow every other rule here.
 
-| File                                                                                                                                                                       | Frontmatter                       | Header and footer                                                                    |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- | :----------------------------------------------------------------------------------- |
-| The pull request template                                                                                                                                                  | None                              | None: GitHub pastes it into every new pull request                                   |
-| An issue template written in Markdown                                                                                                                                      | The `---` block GitHub reads      | None                                                                                 |
-| A file an AI tool loads, such as a skill's `SKILL.md` and the rest of its folder, anything under `.claude/`, and `*.agent.md`, `*.instructions.md` and `*.prompt.md` files | The `---` block its loader reads  | None: every line of it costs the agent context                                       |
-| An agent instruction file: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` or `.github/copilot-instructions.md`                                                                      | None needed                       | As [Artificial Intelligence](../../introduction/Artificial-Intelligence.md) sets out |
-| A note in a notes repository                                                                                                                                               | Hidden, as below                  | None, and a Heading 1 in the note's own case                                         |
-| Data: a test fixture, or a file `.gitattributes` marks `-text` or `linguist-generated`                                                                                     | Left exactly as its tool needs it | Left exactly as its tool needs it                                                    |
+| File                                                                                                                                                                       | Frontmatter                       | Header and footer                                                                 |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------- | :-------------------------------------------------------------------------------- |
+| The pull request template                                                                                                                                                  | None                              | None: GitHub pastes it into every new pull request                                |
+| An issue template written in Markdown                                                                                                                                      | The `---` block GitHub reads      | None                                                                              |
+| A file an AI tool loads, such as a skill's `SKILL.md` and the rest of its folder, anything under `.claude/`, and `*.agent.md`, `*.instructions.md` and `*.prompt.md` files | The `---` block its loader reads  | None: every line of it costs the agent context                                    |
+| An agent instruction file: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` or `.github/copilot-instructions.md`                                                                      | None needed                       | As [Artificial Intelligence](../introduction/Artificial-Intelligence.md) sets out |
+| A note in a notes repository                                                                                                                                               | Hidden, as below                  | None, and a Heading 1 in the note's own case                                      |
+| Data: a test fixture, or a file `.gitattributes` marks `-text` or `linguist-generated`                                                                                     | Left exactly as its tool needs it | Left exactly as its tool needs it                                                 |
 
 A notes repository's `README.md` pages, its root `AGENTS.md` and its community health files follow
 this standard in full, and the repository may add rules of its own for its notes, such as the
@@ -84,7 +84,7 @@ fields and types they carry.
   sentences.
 - **Be specific**: name the file, the command, the setting and the number.
 - **Define a term where it first appears**, or link it to the
-  [Glossary](../../references/Glossary.md). Spell out an abbreviation the first time, unless every
+  [Glossary](../references/Glossary.md). Spell out an abbreviation the first time, unless every
   reader knows it, such as API or URL.
 - **Use "they"** for a person whose pronouns you do not know.
 
@@ -314,9 +314,9 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
 ### Links
 
 - **Link text says where the link goes**, read on its own:
-  [Branch Protection](../../operations/Branch-Protection.md), never "click here", "this page" or a
+  [Branch Protection](../operations/Branch-Protection.md), never "click here", "this page" or a
   bare address. Two links with the same text go to the same place.
-- **Inside a repository, link relatively**: `../../operations/Branch-Protection.md`. A relative link
+- **Inside a repository, link relatively**: `../operations/Branch-Protection.md`. A relative link
   works on every branch, in a fork and after a rename.
 - **Into another repository, link with `blob/HEAD/`**, which follows that repository's default
   branch: `https://github.com/tannergolden/.github/blob/HEAD/README.md`. Pin a tag or a commit only
@@ -438,12 +438,12 @@ the closing line belongs to it alone, and that every claim still holds.
 
 ## 🔗 See Also
 
-- [Standards Index](../../README.md): every standard on this account.
-- [Artificial Intelligence](../../introduction/Artificial-Intelligence.md): how an agent instruction
+- [Standards Index](../README.md): every standard on this account.
+- [Artificial Intelligence](../introduction/Artificial-Intelligence.md): how an agent instruction
   file is laid out.
-- [Pull Requests & Code Reviews](../../distribution/Pull-Requests-&-Code-Reviews.md): how a change to
+- [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md): how a change to
   a document is reviewed.
-- [Glossary](../../references/Glossary.md): the terms these documents use.
+- [Glossary](../references/Glossary.md): the terms these documents use.
 
 The sources behind it:
 
