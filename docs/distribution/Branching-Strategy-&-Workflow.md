@@ -39,7 +39,6 @@ Five rules hold the model together:
   The one merge down is the back-merge of `Release` into `Development` after a hotfix.
 - **In development, `Preview` takes only promotions, and `Release` only those and hotfixes**:
   users run what `Preview` validated, or a hotfix too urgent to wait for the next promotion.
-
 - **`Development` stays releasable**, because everything on it moves up together.
 
 The head of each tier shows what has reached that stage of a release, such as what users run on
@@ -106,31 +105,52 @@ cut from `Development`, never from `Experimental`, whose history can be rewritte
 
 ## 🔀 How Work Moves
 
-Work moves between branches only along these paths, and only by pull request:
+Work moves between branches only along these paths, and only by pull request. A topic branch lands
+as one squashed commit; a long-lived branch lands by a merge commit, which keeps its commits:
 
-| From             | Into               | When                                                          | Phase                    |
-| :--------------- | :----------------- | :------------------------------------------------------------ | :----------------------- |
-| A topic branch   | The default branch | Every change                                                  | Every phase but Archived |
-| `Experimental`   | `Development`      | A promotion, once, as development starts                      | Into development         |
-| `Development`    | `Preview`          | A promotion: `Development` holds changes worth releasing      | In development           |
-| `Preview`        | `Release`          | A promotion: the candidate passed validation                  | In development           |
-| `hotfix/<topic>` | `Release`          | A defect in `Release` that cannot wait for the next promotion | In development           |
-| `Release`        | `Development`      | The back-merge, at once after a hotfix                        | In development           |
+| From             | Into               | When                                                          | Lands as     |
+| :--------------- | :----------------- | :------------------------------------------------------------ | :----------- |
+| A topic branch   | The default branch | Every change, in every phase but Archived                     | A squash     |
+| `Experimental`   | `Development`      | A promotion, once, as development starts                      | Merge commit |
+| `Development`    | `Preview`          | A promotion: `Development` holds changes worth releasing      | Merge commit |
+| `Preview`        | `Release`          | A promotion: the candidate passed validation                  | Merge commit |
+| `hotfix/<topic>` | `Release`          | A defect in `Release` that cannot wait for the next promotion | A squash     |
+| `Release`        | `Development`      | The back-merge, at once after a hotfix                        | Merge commit |
 
 Nothing else merges between the long-lived branches, and the one other move is the push that
 creates `Archived`. No promotion skips a tier, and no merge goes down a tier except the back-merge.
-While the repository is in development, the paths form one loop:
+
+A long-lived branch never squashes, because it keeps working after the merge. Squashed, its next
+pull request would carry commits already merged, and resolve the same conflicts again, as GitHub's
+own guidance warns. A merge commit also keeps each topic's commit in the history of `Release`, so
+release notes and the version read every change since the last tag.
+
+This history shows one release and one hotfix while the repository is in development:
 
 ```mermaid
-flowchart LR
-    accTitle: How work moves between branches in development
-    accDescr: Topic branches merge into Development, and Experimental merges into it once. Development is promoted into Preview, and Preview into Release. A hotfix branch merges into Release, and Release is merged back into Development.
-    topic[Topic branch] -->|pull request| dev[Development]
-    exp[Experimental] -->|once| dev
-    dev -->|promotion| prev[Preview]
-    prev -->|promotion| rel[Release]
-    hotfix[Hotfix branch] -->|pull request| rel
-    rel -->|back-merge| dev
+%%{init: {'gitGraph': {'mainBranchName': 'Release', 'mainBranchOrder': 0}}}%%
+gitGraph
+    accTitle: Topic branches squash; promotions and the back-merge make merge commits
+    accDescr: One release and one hotfix. Release, Preview and Development start from the same commit. A topic branch with two commits lands on Development as one squashed commit, and the branch itself is left behind. Development is promoted into Preview, and Preview into Release, each by a merge commit, and Release is tagged v1.4.0. A hotfix branch cut from Release lands on it as one squashed commit, tagged v1.4.1. Release is then merged back into Development by a merge commit.
+    commit id: "start"
+    branch Preview order: 2
+    branch Development order: 3
+    commit id: "earlier work"
+    branch feat/search order: 4
+    commit id: "task 1"
+    commit id: "task 2"
+    checkout Development
+    commit id: "squash"
+    checkout Preview
+    merge Development id: "promotion"
+    checkout Release
+    merge Preview id: "promotion " tag: "v1.4.0"
+    branch hotfix/token order: 1
+    commit id: "fix"
+    checkout Release
+    commit id: "squash " tag: "v1.4.1"
+    checkout Development
+    merge Release id: "back-merge"
 ```
 
 ---
@@ -144,7 +164,6 @@ hotfix. Every change starts on one, whoever makes it, a person or an agent.
 
 - **Name it `<type>/<topic>`**: a [Conventional Commits](Conventional-Commits.md) type, then
   lowercase words joined by hyphens, such as `feat/sign-in-page`.
-
 - **`hotfix/<topic>` is the one other prefix**, for a fix cut from `Release` while the repository is
   in development.
 - **The name says what the work is**, never who or which tool made it.
@@ -222,7 +241,9 @@ goes through `Development`.
 2. **Make the smallest change that fixes the defect**, with a test that fails without it. Each
    hotfix branch holds one defect.
 3. **Merge it into `Release` by pull request**, and tag the release.
-4. **Merge `Release` back into `Development`** by pull request, at once.
+4. **Merge `Release` back into `Development`** at once. Merge `Release` into a branch cut from
+   `Development`, such as `chore/back-merge-<version>`, so it is up to date, resolve any conflict
+   there, and land it on `Development` by pull request, with a merge commit.
 5. **Clean up anything rushed later**, on a topic branch from the default branch.
 
 > [!IMPORTANT]
