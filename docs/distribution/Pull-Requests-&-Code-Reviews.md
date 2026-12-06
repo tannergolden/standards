@@ -25,7 +25,8 @@ _Each merge leaves the code better than before._
 
 A pull request proposes merging one branch into another, so people can review the change before it
 lands. This standard covers every pull request in every repository on this account: its size, its
-title and body, its review and its merge. It binds authors and reviewers alike.
+title and body, its review and its merge. It binds authors and reviewers alike, and a bot's pull
+request, such as Dependabot's, is held to it and reviewed and merged like any other.
 [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md) sets which branches take pull
 requests, and from where.
 
@@ -107,7 +108,10 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
 
 The account's pull request template, served by its
 [`.github` repository](https://github.com/tannergolden/.github), lays out these parts in every
-repository without its own template.
+repository without its own template. Every pull request follows its repository's template, a bot's
+included. Where a bot cannot fill it in, as Dependabot cannot, the Bot Pull Requests workflow from
+that `.github` repository lays the bot's description out in it, and the reviewer checks the result
+as they would anyone's.
 
 ---
 
