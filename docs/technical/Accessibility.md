@@ -307,20 +307,20 @@ rest, so every interface gets each check below that applies to it.
 > A passing automated check shows only that the tool found nothing. It never proves an interface
 > meets the bar.
 
-| Check                      | When                                                     | What it finds                                                                                  |
-| :------------------------- | :------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
-| **Automated checks**       | In `make lint` and `make test`, so on every pull request | What code alone shows: missing names, labels and alternatives, low text contrast, invalid ARIA |
-| **Keyboard pass**          | Every change to how something is used                    | Controls out of reach, traps, and focus that is lost, hidden or out of order                   |
-| **Zoom and settings pass** | Every change to layout, text or motion                   | Content lost at 200% text or 320 pixels wide, ignored settings, low contrast in a theme        |
-| **Screen reader pass**     | Every component or flow you add, and every major change  | Names, roles, states and announcements that are missing, wrong or confusing                    |
-| **User research**          | While each main flow is designed and built               | Whether people with disabilities can finish the task, and what slows them down                 |
+| Check                      | When                                                      | What it finds                                                                                  |
+| :------------------------- | :-------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| **Automated checks**       | In the `lint` and `test` checks, so on every pull request | What code alone shows: missing names, labels and alternatives, low text contrast, invalid ARIA |
+| **Keyboard pass**          | Every change to how something is used                     | Controls out of reach, traps, and focus that is lost, hidden or out of order                   |
+| **Zoom and settings pass** | Every change to layout, text or motion                    | Content lost at 200% text or 320 pixels wide, ignored settings, low contrast in a theme        |
+| **Screen reader pass**     | Every component or flow you add, and every major change   | Names, roles, states and announcements that are missing, wrong or confusing                    |
+| **User research**          | While each main flow is designed and built                | Whether people with disabilities can finish the task, and what slows them down                 |
 
 ### Automated Checks
 
 - **Run an accessibility engine, such as axe-core, over every page and state in the browser
   tests**, and turn on the accessibility rules of the project's linter where it has them.
-- **They run in `make test` and `make lint`**, so you and continuous integration (CI) run the same
-  checks, and a failure fails the build.
+- **They run in the repository's lint and test commands**, which the `lint` and `test` checks in
+  continuous integration (CI) run too, so you and CI run the same checks, and a failure fails CI.
 - **Tools miss what needs judgment**: whether alt text is right, whether the focus order makes
   sense, whether a widget works by keyboard, whether captions are accurate. They can also be wrong.
 - **Never turn off an accessibility rule to make a change pass**: Testing Strategy forbids
