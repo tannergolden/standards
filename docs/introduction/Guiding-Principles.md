@@ -71,10 +71,12 @@ commands, and [Branch Protection](../operations/Branch-Protection.md) makes the 
 
 ### Make Every Build Repeatable
 
-**Build every release from version control, with every tool and dependency pinned, so the same
-source always builds the same artifact.** A build that depends on whatever a machine had installed
-that day cannot be repeated or audited. A repeatable build lets anyone check a release against its
-source, and makes what you tested what ships.
+**Build each artifact once, from version control with every tool and dependency pinned, and ship
+the artifact you tested.** A build that depends on whatever a machine had installed that day
+cannot be repeated or audited, and a pinned build lets anyone check a release against its source.
+Promote the one tested artifact through every environment rather than build it again, so what you
+tested is what ships. DORA and Continuous Delivery agree: build packages only once, and use the same
+packages in every environment.
 
 Carried out in
 [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md),
