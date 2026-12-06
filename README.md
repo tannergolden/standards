@@ -1,6 +1,6 @@
 <!--
 title: '📐 ENGINEERING STANDARDS'
-description: 'The engineering standards every repository on this account follows: what they cover, how to follow them, where to ask about them, and the rights reserved. Read it first, then the Standards Index.'
+description: 'The engineering standards every repository on this account follows: what they cover, how to follow them, where to ask about them, and the rights reserved. Read it first, then the Documentation index.'
 type: index
 keywords: [engineering practices, best practices, style guide, conventions, handbook, playbook]
 -->
@@ -42,7 +42,7 @@ links to the standards beside it.
 
 ## 🚀 Getting Started
 
-1. **Open the [Standards Index](docs/README.md)**, which lists every document and where to start for
+1. **Open [Documentation](docs/README.md)**, which lists every document and where to start for
    a task.
 2. **Read [Guiding Principles](docs/introduction/Guiding-Principles.md) first.** Every other rule
    rests on it.
@@ -88,7 +88,7 @@ still view and fork this public repository, as GitHub's guide to licensing a rep
 
 ## 🔗 See Also
 
-- [Standards Index](docs/README.md): every standard and reference, and where to start for a task.
+- [Documentation](docs/README.md): every standard and reference, and where to start for a task.
 - [Document Styling & Formatting](docs/technical/Document-Styling-&-Formatting.md): how every
   document here, this one included, is written.
 
