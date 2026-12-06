@@ -73,7 +73,7 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
    Open it as a draft while it is not ready: a draft cannot be merged, and GitHub asks no code
    owner to review it.
 3. **Review it yourself before anyone else does.** Read the whole diff as a reviewer would, take out
-   accidental changes, and run `make lint` and `make test`, the commands CI runs.
+   accidental changes, and run the repository's lint and test commands, the ones CI runs.
 4. **Ask for review.** Select **Ready for review**, which requests the code owners' review, and
    request any other reviewer the change needs.
 
