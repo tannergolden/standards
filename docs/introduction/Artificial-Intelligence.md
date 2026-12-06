@@ -126,7 +126,7 @@ and works the way a person does.
   ([Agent Instruction Files](#-agent-instruction-files)).
 - **It runs the commands the README and `AGENTS.md` list**, the same ones people run and
   continuous integration (CI) calls, in the repository's dev container where there is one
-  ([Environment & Technologies](Environment-&-Technologies.md)).
+  ([The Same Commands Everywhere](Environment-&-Technologies.md#the-same-commands-everywhere)).
 - **It works on a topic branch**, like every change
   ([Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md)).
 - **It runs the checks before it calls work done**, and reports each result: what failed, what it
