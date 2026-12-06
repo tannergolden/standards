@@ -55,17 +55,22 @@ deploys to `Release` once a person publishes it, as
 
 ### What Every Change Runs
 
-Every push to any branch, and every pull request, runs `make setup`, then `make lint`, `make test`
-and `make build`. [Environment & Technologies](../introduction/Environment-&-Technologies.md)
-defines these targets, so a person, an agent and the pipeline run the same commands. A workflow
-calls them, and never repeats their work in steps of its own.
+Every push to any branch, and every pull request, runs the repository's lint, test and build, each
+as a job of its own: the setup steps, then the command the README lists for it. The setup steps
+install the runtime from its pin file, and the dependencies with a frozen install of the lockfile.
+[Environment & Technologies](../introduction/Environment-&-Technologies.md#-the-commands-every-repository-lists)
+defines these commands, so a person, an agent and the pipeline run the same ones. A workflow calls
+them, and never repeats their work in steps of its own.
 
 - **Run them before you push.** The pipeline's run is the one that counts: a fresh runner, with
-  dependencies installed from the lockfile, gives every change the same reference environment.
+  dependencies installed from the lockfile, gives every change the same reference environment. When
+  your run and the pipeline's disagree, the pipeline's result stands.
 - **A pull request is checked as merged.** Its checks run on the result of merging it into its base
   branch, not on its branch alone.
-- **Other standards add checks**, such as a secret scan, to the same pipeline.
-  [Required Checks](#required-checks) lists the ones a merge needs.
+- **The hub adds the checks every repository shares**, such as the secret scan and the document
+  checks, through the repository's callers, as [Universal Workflows](Universal-Workflows.md) sets
+  out. A repository's own workflows never repeat one. [Required Checks](#required-checks) lists the
+  ones a merge needs.
 - **The workflows are code.** They live in the repository and change by pull request, reviewed like
   any other change.
 
@@ -90,12 +95,12 @@ mind.
 [Testing Strategy](Testing-Strategy.md) sizes each test by what it may use. Each size runs at the
 first stage that can give it what it needs:
 
-| Stage                       | Where it runs                         | What it runs                                                                                   |
-| :-------------------------- | :------------------------------------ | :--------------------------------------------------------------------------------------------- |
-| Every push and pull request | A fresh runner                        | `make test`: the small and medium tests, and the large tests that need no deployed environment |
-| Each deploy to `Preview`    | Against the deployed `Preview`        | The smoke test, then the large tests that need a deployed environment, given its address       |
-| Each deploy to `Release`    | Against production                    | The smoke test, then a watch on the service level objectives                                   |
-| On a schedule               | The default branch, on a fresh runner | What takes too long for `make test`, such as a long generated run                              |
+| Stage                       | Where it runs                         | What it runs                                                                                      |
+| :-------------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------ |
+| Every push and pull request | A fresh runner                        | The `test` job: the small and medium tests, and the large tests that need no deployed environment |
+| Each deploy to `Preview`    | Against the deployed `Preview`        | The smoke test, then the large tests that need a deployed environment, given its address          |
+| Each deploy to `Release`    | Against production                    | The smoke test, then a watch on the service level objectives                                      |
+| On a schedule               | The default branch, on a fresh runner | What takes too long for the `test` job, such as a long generated run                              |
 
 ### When A Check Fails
 
@@ -113,15 +118,18 @@ checks pass, a hotfix's included.
 [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires each by the name
 its job reports, so rename a job only as it sets out:
 
-| Check                | Job                        | What the job runs                                                                                           |
-| :------------------- | :------------------------- | :---------------------------------------------------------------------------------------------------------- |
-| Lint, test and build | `lint`, `test` and `build` | `make setup`, then its own target                                                                           |
-| Dependency review    | `dependency-review`        | GitHub's dependency review action, which fails when the change adds a dependency with a known vulnerability |
-| Secret scanning      | `secret-scan`              | A secret scanner, such as gitleaks, over every commit the pull request adds                                 |
-| Sign-off             | `sign-off`                 | A check that every commit the pull request adds ends with its author's `Signed-off-by:`                     |
+| Check                | Job                        | What the job runs                                                                                     |
+| :------------------- | :------------------------- | :---------------------------------------------------------------------------------------------------- |
+| Lint, test and build | `lint`, `test` and `build` | The setup steps, then the repository's own lint, test or build command                                |
+| Dependency review    | `dependency-review`        | The hub's dependency review, which fails when the change adds a dependency with a known vulnerability |
+| Secret scanning      | `secret-scan`              | The hub's secret scan, with a scanner such as gitleaks, over every commit the pull request adds       |
+| Sign-off             | `sign-off`                 | The hub's check that every commit the pull request adds ends with its author's `Signed-off-by:`       |
 
-GitHub offers dependency review only to a personal account's public repositories, so a private
-repository has no `dependency-review` job.
+The repository's own workflow runs `lint`, `test` and `build`. The other three are calling jobs in
+its `checks.yml` caller, which runs each from the hub, as
+[Calling The Hub](Universal-Workflows.md#-calling-the-hub) sets out; a repository never writes its
+own copy. GitHub offers dependency review only to a personal account's public repositories, so a
+private repository's caller has no `dependency-review` job.
 
 - **Each check is a job of its own**, so GitHub Actions reports it. A check the workflow's token
   creates through the API can stay Expected after it passes, and block the merge.
@@ -130,11 +138,12 @@ repository has no `dependency-review` job.
 - **A required job that needs another job runs with `if: always()`**, and fails unless each job it
   needs succeeded. Otherwise a failure upstream skips it, and a skipped job may not block the merge.
 
-One workflow that reports the lint, test, build and dependency review checks, under the security
-rules below:
+A repository's own workflow reports the lint, test and build checks, under the security rules
+below. This example is for a Node.js repository; another ecosystem swaps in its own setup action,
+pin file and commands:
 
 <details>
-<summary>A continuous integration workflow</summary>
+<summary>A continuous integration workflow, for a Node.js repository</summary>
 
 ```yaml
 name: Integration
@@ -160,7 +169,7 @@ defaults:
 jobs:
   check:
     # Each job reports under the name of the check it runs: lint, test or build.
-    name: ${{ matrix.target }}
+    name: ${{ matrix.command }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -169,30 +178,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [lint, test, build]
+        # The package.json scripts behind the commands the README lists.
+        command: [lint, test, build]
     steps:
       # A full commit SHA, with the version it carries in the comment.
       - uses: actions/checkout@<full-commit-sha> # <version>
         with:
           persist-credentials: false
-      - run: make setup
-      - env:
-          TARGET: ${{ matrix.target }}
-        run: make "$TARGET"
-
-  dependency-review:
-    # It compares a pull request with its base, so it runs on pull requests alone.
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      # Read the code, and nothing else.
-      contents: read
-    steps:
-      - uses: actions/checkout@<full-commit-sha> # <version>
+      # Install the runtime from its pin file.
+      - uses: actions/setup-node@<full-commit-sha> # <version>
         with:
-          persist-credentials: false
-      - uses: actions/dependency-review-action@<full-commit-sha> # <version>
+          node-version-file: .nvmrc
+      # Install the dependencies exactly as the lockfile records them.
+      - run: npm ci
+      - env:
+          COMMAND: ${{ matrix.command }}
+        run: npm run "$COMMAND"
 ```
 
 </details>
@@ -229,8 +230,8 @@ package in every environment, so what users run is exactly what `Preview` valida
   promoted, and the release then fails.
 - **A hotfix skips `Preview`**, as does every fix once `Release` is the default: its pull request's
   checks validate it, and CI builds its release once, from the tag it gets on `Release`.
-- **A build that ships nothing is a check.** Every other `make build` proves the tree builds, and
-  its output is thrown away.
+- **A build that ships nothing is a check.** Every other run of the `build` job proves the tree
+  builds, and its output is thrown away.
 - **Configuration comes from the environment.** What differs between `Preview` and `Release` is set
   on each environment and read at deploy or run time, never built in.
 - **Deploy from a release or a registry, never from a workflow artifact.** GitHub deletes those
@@ -257,8 +258,8 @@ flowchart LR
 ### Deploy Only From The Pipeline
 
 Every deploy runs in the pipeline, from a workflow in the repository. Nothing deploys from a laptop,
-a cloud console or a script run by hand, and no `make` target deploys. A person decides, and the
-pipeline acts.
+a cloud console or a script run by hand, and no command a README lists deploys. A person decides,
+and the pipeline acts.
 
 - **One set of deploy steps.** `Preview` and `Release` deploy through the same steps; only the
   environment's configuration differs.
@@ -423,7 +424,8 @@ These rules cover how a workflow is written, pinned and given its permissions.
   read-only token and no secrets.
 - **Never check out, build or run a pull request's code in a run that holds secrets or a write
   token.** Runs on `pull_request_target`, `workflow_run` and comment events can hold both. That
-  includes running a `make` target, since the pull request controls the `Makefile`.
+  includes running any of the repository's commands, since the pull request controls its scripts,
+  build files and dependencies.
 - **Never set `allow-unsafe-pr-checkout`.** `actions/checkout` refuses to check out a fork's pull
   request on `pull_request_target` and `workflow_run`, and that input lifts the refusal.
 - **Avoid `pull_request_target`.**
@@ -479,8 +481,9 @@ DORA warns that integrations for precise data might not be worth that first inve
 - [Standards Index](../README.md): every standard on this account.
 - [Guiding Principles](../introduction/Guiding-Principles.md): why every build is repeatable, every
   change has a way back, and delivery is measured.
-- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the `make` targets
-  every pipeline runs.
+- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the commands every
+  pipeline runs.
+- [Universal Workflows](Universal-Workflows.md): the checks every repository calls from the hub.
 - [Testing Strategy](Testing-Strategy.md): the sizes of test, and what to do with a flaky one.
 - [Branch Protection](../operations/Branch-Protection.md): the rulesets that require the checks.
 - [Repository Settings](../operations/Repository-Settings.md): the Actions settings behind these
