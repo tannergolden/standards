@@ -82,15 +82,15 @@ it meets every rule, so that any repository can call it without setup.
 
 ### Kept Out Of The Hub
 
-| Workflow                                         | Why it is not universal                                                                                       | Where it lives instead                                                           |
-| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------- |
-| Lint, test and build                             | Runs the repository's code, with its toolchain                                                                | The repository, as [Lint, Test & Build](#lint-test--build) sets out              |
-| Deploy                                           | Needs the repository's artifact, secrets and environments                                                     | The repository, as Continuous Integration & Delivery sets out                    |
-| CodeQL and other code analysis                   | Needs each repository's languages and build steps                                                             | Default setup, or the repository's own workflow, as Repository Settings sets out |
-| Formatting that commits its fixes                | Writes to the repository's branches, with its own formatter set-up                                            | Nowhere: the repository's `lint` job reports it, and the author fixes it         |
-| Applying labels, settings and rulesets           | Changes repository settings, which `GITHUB_TOKEN` cannot, so it would need an administrator token as a secret | Nowhere: set by hand, as Repository Settings and Branch Protection set out       |
-| Merging Dependabot's pull requests automatically | Merges into protected branches, which these standards leave to a person                                       | Nowhere: a person merges each update                                             |
-| OpenSSF Scorecard                                | Accepts results only from a workflow in the scored repository itself                                          | The repository, if it runs one                                                   |
+| Workflow                                         | Why it is not universal                                                                                  | Where it lives instead                                                                                         |
+| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| Lint, test and build                             | Runs the repository's code, with its toolchain                                                           | The repository, as [Lint, Test & Build](#lint-test--build) sets out                                            |
+| Deploy                                           | Needs the repository's artifact, secrets and environments                                                | The repository, as Continuous Integration & Delivery sets out                                                  |
+| CodeQL and other code analysis                   | Needs each repository's languages and build steps                                                        | Default setup, or the repository's own workflow, as Repository Settings sets out                               |
+| Formatting that commits its fixes                | Writes to the repository's branches, with its own formatter set-up                                       | Nowhere: the repository's `lint` job reports it, and the author fixes it                                       |
+| Applying labels, settings and rulesets           | Changes repository settings, which `GITHUB_TOKEN` cannot, so it needs an administrator token as a secret | The hub, in its one workflow of its own started by hand, the [Repository Settings Workflow][settings-workflow] |
+| Merging Dependabot's pull requests automatically | Merges into protected branches, which these standards leave to a person                                  | Nowhere: a person merges each update                                                                           |
+| OpenSSF Scorecard                                | Accepts results only from a workflow in the scored repository itself                                     | The repository, if it runs one                                                                                 |
 
 ### Lint, Test & Build
 
@@ -211,6 +211,8 @@ job grants. A universal workflow added to the hub joins the group whose triggers
 - **`permissions: {}` at the top**, and on each calling job exactly the permissions its called
   workflow lists, each with a comment saying why.
 - **No secrets.** A caller passes none, and never `secrets: inherit`.
+- **No manual trigger.** A caller runs on events and schedules alone, never `workflow_dispatch`, as
+  [Every Run Has A Cause](Continuous-Integration-&-Delivery.md#every-run-has-a-cause) sets out.
 - **Job IDs and names that match the check names.** A called job reports as
   `<calling job> / <called job>`, so the calling job's name is the first half of the check that
   [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires.
@@ -298,6 +300,8 @@ when its pin does.
 - [Guiding Principles](../introduction/Guiding-Principles.md): why tools check every change, and
   why every build is repeatable.
 - [Glossary](../references/Glossary.md): the terms these documents use.
+
+[settings-workflow]: https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md
 
 ---
 
