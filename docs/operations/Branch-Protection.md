@@ -157,7 +157,9 @@ here by what they do;
 each one and the job that reports it.
 
 - **Lint, test and build**: the project's own lint, test and build pass.
-- **Dependency review**: no added dependency carries a known vulnerability.
+- **Dependency review**: no added dependency carries a known vulnerability, or a license outside the
+  allowlist [Dependency Management](Dependency-Management.md) sets. A personal account's private
+  repository cannot run it, so that repository's ruleset leaves this check out.
 - **Secret scanning**: no credential is added, as [Security & Secrets](Security-&-Secrets.md) sets
   out.
 - **The sign-off check**: every commit carries its author's `Signed-off-by:` trailer, as
