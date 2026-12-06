@@ -260,7 +260,7 @@ Where others do read the tables directly, such as another service, a report or a
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Releases & Versioning](Releases-&-Versioning.md): rolling back a release, and data changes in
   steps.
 - [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md): the pipeline and the
