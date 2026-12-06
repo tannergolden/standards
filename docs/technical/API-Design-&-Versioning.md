@@ -49,8 +49,8 @@ rest:
   design beyond the API rules here.
 - [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md): which personal data an API
   may collect, return and keep.
-- [Testing Strategy](../distribution/Testing-Strategy.md): test sizes, test doubles and
-  `make test`. This standard adds the contract tests.
+- [Testing Strategy](../distribution/Testing-Strategy.md): test sizes, test doubles and the
+  `test` check. This standard adds the contract tests.
 - [Design & Architecture Decisions](Design-&-Architecture-Decisions.md): the design document an
   API, or its next major version, starts from.
 
@@ -468,12 +468,13 @@ Versioning, its deprecation steps, and a MAJOR release for any break in its publ
 A contract test checks one side of an API against what the other relies on. These checks keep the
 code, description and callers in step:
 
-- **`make lint` lints the description against this standard**, with a linter such as Spectral:
-  casing, names, documented errors and limits.
-- **`make lint` compares the description with the last release, and fails on a breaking change**,
-  with a checker such as oasdiff. A breaking change passes only as the next major version.
-- **`make test` runs the provider contract tests**, which check every response and error from the
-  running service against the description.
+- **The repository's lint command lints the description against this standard**, with a linter
+  such as Spectral: casing, names, documented errors and limits.
+- **The lint command also compares the description with the last release, and fails on a breaking
+  change**, with a checker such as oasdiff. A breaking change passes only as the next major version.
+- **The repository's test command runs the provider contract tests**, which check every response
+  and error from the running service against the description.
+- **The `lint` and `test` checks run the same commands in CI**, before any change merges.
 - **Where this account owns both sides, each caller's contract runs in the provider's CI.** The
   caller records the requests it sends and the response fields it reads, with a tool such as Pact.
   A provider change that would break a caller fails before it merges.
@@ -488,8 +489,8 @@ code, description and callers in step:
 - [Standards Index](../README.md): every standard on this account.
 - [Guiding Principles](../introduction/Guiding-Principles.md): why an interface is a contract,
   under Build For The People Who Use It.
-- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the `make` targets
-  that run the checks.
+- [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md): the
+  `lint` and `test` checks that run these commands.
 - [Glossary](../references/Glossary.md): the terms these documents use.
 
 ---
