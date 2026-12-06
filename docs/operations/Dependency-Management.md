@@ -144,6 +144,15 @@ Every entry sets the same five things:
   as [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md) asks of a
   tool that has the setting.
 
+With these settings, Dependabot follows the standards as a person does
+([Guiding Principles](../introduction/Guiding-Principles.md#a-person-answers-for-every-change)).
+Its commits pass the same checks as anyone's: Commit Lint, which holds each message to Conventional
+Commits, and Sign-off. The labels it adds itself, `dependencies` and one for the ecosystem, are the
+ones [Repository Labels](../references/Repository-Labels.md) keeps for it. It has no setting for
+its pull request description, so the Bot Pull Requests workflow in the account's
+[`.github` repository](https://github.com/tannergolden/.github) lays the description out in the
+pull request template.
+
 For a repository with npm packages, the file reads:
 
 ```yaml
