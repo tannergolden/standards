@@ -27,12 +27,12 @@ This standard sets how code reads in every repository on this account: its layou
 its comments. It covers all code, tests and scripts included, whoever or whatever writes it. A
 repository's own documents may set another rule for its own files, and theirs then wins.
 
-It carries out Write For The Next Reader, a principle in
-[Guiding Principles](../introduction/Guiding-Principles.md): where the writer's ease and the
-reader's differ, the reader wins. Three aims decide the rules below:
+It applies Write For The Next Reader, from
+[Guiding Principles](../introduction/Guiding-Principles.md): the reader's ease wins over the
+writer's. Three aims decide its rules:
 
 - **Tools settle the layout.** A formatter lays out the code and a linter flags likely mistakes, so
-  review spends its time on what the code does.
+  review can look at what the code does.
 - **Names and comments carry what the code cannot**: what each thing is for, and why the code does
   what it does.
 - **A codebase reads as one**, so a reader learns its patterns once.
@@ -49,8 +49,8 @@ Where rules meet, the first of these that decides a question settles it:
 2. **This standard**, in every language.
 3. **The language's own guide**, for what this standard leaves to it: casing, acronyms, idioms and
    the form of documentation comments.
-4. **The code around your change**, where none of these decides: match the file, then its module or
-   package. Where the code has no pattern yet, the author's choice stands.
+4. **The code around your change**, where none of these decides: the file, then its package.
+   With no pattern, the author chooses.
 
 Consistency breaks a tie, and never outranks a rule. A change follows these rules even where the
 code around it does not. Fix old code that breaks them in a pull request of its own, or open an
@@ -63,19 +63,18 @@ issue that tracks it.
 Each language follows the style guide its own community publishes, and one formatter that applies
 it:
 
-| Language                  | Style guide                                                                                                                                                      | Formatter                                       | Indentation |
-| :------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- | :---------- |
-| Python                    | [PEP 8](https://peps.python.org/pep-0008/), with [PEP 257](https://peps.python.org/pep-0257/) for docstrings                                                     | Black, or one built to match it, such as Ruff's | 4 spaces    |
-| Go                        | [Effective Go](https://go.dev/doc/effective_go) and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments)                                            | `gofmt`                                         | Tabs        |
-| Rust                      | [The Rust Style Guide](https://doc.rust-lang.org/style-guide/), with the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/naming.html) for names | `rustfmt`                                       | 4 spaces    |
-| JavaScript and TypeScript | None official: the formatter, and the linter's recommended rules                                                                                                 | Prettier                                        | 2 spaces    |
-| Shell                     | [Google's Shell Style Guide](https://google.github.io/styleguide/shellguide.html)                                                                                | `shfmt`                                         | 2 spaces    |
-| YAML and JSON             | None: the formatter's output                                                                                                                                     | Prettier                                        | 2 spaces    |
+| Language                  | Style guide                                                                                                  | Formatter                                       | Indentation |
+| :------------------------ | :----------------------------------------------------------------------------------------------------------- | :---------------------------------------------- | :---------- |
+| Python                    | [PEP 8](https://peps.python.org/pep-0008/), with [PEP 257](https://peps.python.org/pep-0257/) for docstrings | Black, or one built to match it, such as Ruff's | 4 spaces    |
+| Go                        | Effective Go and Go Code Review Comments                                                                     | `gofmt`                                         | Tabs        |
+| Rust                      | The Rust Style Guide, with the Rust API Guidelines for names                                                 | `rustfmt`                                       | 4 spaces    |
+| JavaScript and TypeScript | None official: the formatter, and the linter's recommended rules                                             | Prettier                                        | 2 spaces    |
+| Shell                     | Google's Shell Style Guide                                                                                   | `shfmt`                                         | 2 spaces    |
+| YAML and JSON             | None: the formatter's output                                                                                 | Prettier                                        | 2 spaces    |
 
 - **Another language** follows the guide its maintainers publish, or else its community's most
   used one, with a formatter that applies it.
-- **JavaScript and TypeScript have no official guide.** TypeScript's
-  [Coding Guidelines](https://github.com/microsoft/TypeScript/wiki/Coding-guidelines) are for work
+- **JavaScript and TypeScript have no official guide.** TypeScript's Coding Guidelines are for work
   on its compiler, and say so. Prettier's output and ESLint's recommended rules, with
   typescript-eslint for TypeScript, stand in for one, with the names under [Casing](#casing).
 - **Markdown follows [Document Styling & Formatting](Document-Styling-&-Formatting.md)**, which
@@ -93,10 +92,10 @@ mistakes, unused code and risky constructs. Both run on every change, so layout 
 review.
 
 - **One formatter lays out each language.** What it decides, such as indentation, spacing and line
-  breaks, nobody sets by hand or argues in review.
-- **Its settings, where it has any, live in a committed file and stay at its defaults.** Default
-  output reads the same in every repository, and every option reopens the argument the formatter
-  ends. Change a setting only by a pull request that says why.
+  breaks, nobody sets by hand.
+- **Its settings live in a committed file and stay at its defaults**, apart from the indentation
+  `.editorconfig` sets. Default output reads the same in every repository, and every option
+  reopens the argument the formatter ends. Change one only in a pull request that says why.
 - **Format before you commit**: on save in your editor, or with `make format` where the repository
   has that target.
 - **`make lint` runs each formatter in check mode, and each linter.** It fails on any file a
@@ -107,16 +106,15 @@ review.
   layout, which can only disagree with it. Use the language's own linter where it has one, such as
   `go vet` or Clippy. Otherwise pick one in wide use, such as ESLint, Ruff or ShellCheck.
 - **Fix what a linter reports, or silence that one finding where it occurs.** Name the rule, say
-  why, and keep the scope to the line. Never turn a rule off for a file or a repository because of
-  one finding. Where the language allows, use a form that warns once the finding is gone, such as
-  Rust's `#[expect]`.
+  why, and scope it to the line. Never turn a rule off for a whole file or repository over one
+  finding. Prefer a form that warns once the finding is gone, such as Rust's `#[expect]`.
 - **A reformat goes in a pull request of its own**, as
   [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out. Once it
   merges, list its commit in `.git-blame-ignore-revs` at the repository's root, and GitHub's blame
   view skips it. `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes your own
   `git blame` skip it too.
-- **Generated code says so at its top**, as Go's `// Code generated by <tool>. DO NOT EDIT.` line
-  does. Never edit it by hand: change its source, and generate it again.
+- **Generated code says so at its top**, like Go's `// Code generated by <tool>. DO NOT EDIT.`
+  line. Regenerate it; never edit it by hand.
 
 ---
 
@@ -128,21 +126,21 @@ review.
 - **Its length follows its scope.** The further from its declaration a name is read, the more it
   must say. A loop index across three lines may be `i`; a value read across a module needs words.
 - **Use the domain's words, and one word for each idea.** Name things as the people who use the
-  software do. Keep one term for each idea across the codebase, never `customer` in one module and
-  `client` in the next. One kind of call takes one verb, not `fetch`, `get` and `load` by turns.
+  software do. Keep one term for each idea, never `customer` in one module and `client` in the
+  next. One kind of call takes one verb, not `fetch`, `get` and `load` by turns.
 - **A function that acts is named with a verb, and a value with a noun**: `send_invoice()`,
   `invoice_total`. A function with no side effects may read as the value it returns, where its
   language's guide says so. Go and Rust drop `get` from a getter's name.
 - **A boolean reads as a yes-or-no question**: `is_valid`, `has_children`, `can_retry`. Name the
   positive case, `is_enabled` rather than `is_not_disabled`, so no reader has to undo a negation.
 - **A name carries its value's unit**: `timeout_seconds`, `max_upload_bytes`, `interval_ms`. A
-  value whose type carries its unit, such as a duration, needs none.
+  value typed as a duration needs none.
 - **No abbreviation a newcomer would not know.** Spell words out, `customer_id` rather than
   `cstmr_id`, and never drop letters from inside a word. Abbreviations everyone in the field
   knows, such as `id`, `url` and `http`, stay.
-- **No noise.** No prefix that repeats the type, such as `str_name`, unless the language's guide
-  asks for one. No words the context already gives: `user.name`, not `user.user_name`. Never name
-  a module `util`, `common`, `misc` or `helpers`, which say nothing: name it for what it holds.
+- **No noise.** No type prefix, such as `str_name`, unless its language asks for one. No words the
+  context gives: `user.name`, not `user.user_name`. Never name a module `util`, `common`, `misc` or
+  `helpers`, which say nothing: name it for what it holds.
 - **Names and comments are in English.**
 
 ### Casing
@@ -182,10 +180,10 @@ names:
 ## 💭 Comments
 
 - **A comment says why, not what.** The code shows what it does. A comment gives what the code
-  cannot: the reason, a constraint, a trade-off, where a value comes from, or the issue a
-  workaround avoids. A regular expression or a dense algorithm may also say what it does.
+  cannot: the reason, a constraint, a trade-off, a value's source, or the issue a workaround
+  avoids. A regular expression or a dense algorithm may also say what it does.
 - **Make the code clear before you comment it.** Where code needs a comment to say what it does,
-  give it a better name or pull out a function first.
+  rename it or pull out a function first.
 - **A comment changes with its code**, in the same commit. A comment that contradicts its code is
   worse than none.
 - **No commented-out code.** Delete it: git keeps every version. Comments carry no change log,
@@ -198,8 +196,8 @@ language's tools read. Code that is not public takes one too, where its purpose 
 its name.
 
 - **It opens with one sentence that says what the thing does**, and stands alone as a summary.
-- **Then it gives what the signature does not**: what each argument means, what comes back, the
-  errors it raises or returns, and any side effects.
+- **Then it gives what the signature does not**: what each argument means, the result, the errors
+  it raises or returns, and any side effects.
 
 Each language has its own form:
 
@@ -298,70 +296,6 @@ review comment carries. A comment on style takes its label from what it rests on
   named.
 - [Error Handling](Error-Handling.md): how errors are raised and worded.
 - [Testing Strategy](../distribution/Testing-Strategy.md): how tests are named and written.
-
-The sources behind it:
-
-- [Google Style Guides](https://google.github.io/styleguide/), above all the
-  [Python](https://google.github.io/styleguide/pyguide.html),
-  [C++](https://google.github.io/styleguide/cppguide.html),
-  [TypeScript](https://google.github.io/styleguide/tsguide.html) and
-  [Go](https://google.github.io/styleguide/go/) guides: names, comments, TODOs, function length and
-  when consistency wins.
-- Google's code review pages
-  [What To Look For In A Code Review](https://google.github.io/eng-practices/review/reviewer/looking-for.html)
-  and
-  [The Standard Of Code Review](https://google.github.io/eng-practices/review/reviewer/standard.html):
-  style comments and local consistency.
-- [PEP 8](https://peps.python.org/pep-0008/), [PEP 257](https://peps.python.org/pep-0257/) and
-  [The Import Statement](https://docs.python.org/3/reference/simple_stmts.html#the-import-statement):
-  Python's style, docstrings and module names.
-- [Effective Go](https://go.dev/doc/effective_go),
-  [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments),
-  [Go Doc Comments](https://go.dev/doc/comment) and the
-  [`go` Command](https://pkg.go.dev/cmd/go): formatting, names, doc comments, test files and
-  generated code.
-- [The Rust Style Guide](https://doc.rust-lang.org/style-guide/), the Rust API Guidelines on
-  [Naming](https://rust-lang.github.io/api-guidelines/naming.html) and
-  [Documentation](https://rust-lang.github.io/api-guidelines/documentation.html), and
-  [Lint Reasons](https://doc.rust-lang.org/reference/attributes/diagnostics.html#lint-reasons):
-  layout, names, documentation and silencing a lint.
-- The [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/) and
-  .NET's
-  [General Naming Conventions](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/general-naming-conventions)
-  and
-  [Names Of Type Members](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/names-of-type-members):
-  names by role, booleans and abbreviations.
-- [Why Prettier](https://prettier.io/docs/why-prettier),
-  [Option Philosophy](https://prettier.io/docs/option-philosophy),
-  [Integrating With Linters](https://prettier.io/docs/integrating-with-linters), ESLint's
-  [Deprecation Of Formatting Rules](https://eslint.org/blog/2023/10/deprecating-formatting-rules/)
-  and [Black](https://black.readthedocs.io/en/stable/): why a formatter decides layout, with its
-  defaults.
-- ESLint's [Configure Rules](https://eslint.org/docs/latest/use/configure/rules) and
-  [no-magic-numbers](https://eslint.org/docs/latest/rules/no-magic-numbers), and Ruff's
-  [Commented-Out Code](https://docs.astral.sh/ruff/rules/commented-out-code/),
-  [Magic Value Comparison](https://docs.astral.sh/ruff/rules/magic-value-comparison/) and
-  [Blanket noqa](https://docs.astral.sh/ruff/rules/blanket-noqa/): what linters catch, and how a
-  finding is silenced.
-- The [`shfmt` Manual](https://github.com/mvdan/sh/blob/HEAD/cmd/shfmt/shfmt.1.scd) and Prettier's
-  [Configuration File](https://prettier.io/docs/configuration): formatters that read
-  `.editorconfig`.
-- Kubernetes'
-  [API Conventions](https://github.com/kubernetes/community/blob/HEAD/contributors/devel/sig-architecture/api-conventions.md#units),
-  [AIP-141](https://google.aip.dev/141) and [AIP-142](https://google.aip.dev/142): units in names.
-- Martin Fowler's
-  [Replace Magic Literal](https://refactoring.com/catalog/replaceMagicLiteral.html),
-  [Replace Nested Conditional With Guard Clauses](https://refactoring.com/catalog/replaceNestedConditionalWithGuardClauses.html)
-  and [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html): named
-  literals, early returns and the domain's words.
-- The Linux kernel's
-  [Coding Style](https://www.kernel.org/doc/html/latest/process/coding-style.html): functions that
-  do one thing, and shallow nesting.
-- GitHub's
-  [Ignore Commits In The Blame View](https://docs.github.com/en/repositories/working-with-files/using-files/viewing-and-understanding-files#ignore-commits-in-the-blame-view)
-  and
-  [Autolinked References](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/autolinked-references-and-urls):
-  a reformat skipped in blame, and the issue a `TODO` names.
 
 ---
 
