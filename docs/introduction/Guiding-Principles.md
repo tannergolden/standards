@@ -38,8 +38,7 @@ nothing here repeats their rules.
 
 The principles and the standards built on them bind every repository on this account, so what you
 learn in one holds in all. A repository's own documents may set another rule for its own files,
-and theirs then wins. Each principle rests on the sources under See Also, and changes when the
-evidence does.
+and theirs then wins. Each principle changes when the evidence behind it does.
 
 ---
 
@@ -48,10 +47,10 @@ evidence does.
 ### Ship Small Changes Often
 
 **Make each pull request one self-contained change, as small as a working change can be, and merge
-often, so no branch lives long.** Small changes get a more careful review, introduce fewer bugs and
-roll back cleanly. DORA, Google Cloud's research program on software delivery, links working in
-small batches to better delivery and organizational performance. The habit matters more as code
-gets cheaper to write than to review.
+often, so no topic branch lives long.** Small changes get closer review, fewer bugs and clean
+rollbacks. DORA, Google Cloud's research program on software delivery, links small batches to
+better delivery and organizational performance. That matters more as code gets cheaper to write
+than to review.
 
 Carried out in [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md),
 which sets the size, and
@@ -102,7 +101,7 @@ Carried out in
 **Make the safe setting the default, and give every person, token and tool only the access its work
 needs. Collect, keep and share only the personal data a purpose needs.** A safe default protects
 everyone who never changes it. Access never granted cannot be abused, and data never collected
-cannot leak. Security built into daily work also costs less than security added at the end, which
+cannot leak. Security built in from the start costs less than security added at the end, which
 often means a redesign.
 
 Carried out in [Security & Secrets](../operations/Security-&-Secrets.md),
@@ -125,10 +124,9 @@ Carried out in [Dependency Management](../operations/Dependency-Management.md).
 
 ### Never Hide A Failure
 
-**Never let an error pass silently, and instrument every running system so you can see when it
-fails and ask why.** A failure nobody sees grows until a user finds it. Observability lets you ask
-why a system misbehaves without knowing its inner workings, using the traces, metrics and logs your
-code emits.
+**Never let an error pass silently, and instrument every running system to see when it fails, and
+why.** An unseen failure grows until users find it. Observability lets you ask why a system fails
+without knowing its inner workings, from the traces, metrics and logs it emits.
 
 Carried out in [Error Handling](../technical/Error-Handling.md) and
 [Observability](../operations/Observability.md).
@@ -171,9 +169,9 @@ Carried out in [Incident Response & Postmortems](../operations/Incident-Response
 
 **Judge each change by what it does for the people and programs that use it. Make it usable by
 everyone, and never break what they rely on without warning.** Software is worth what it does for
-its users, and DORA finds that teams focused on users perform better. Accessible design includes
-people with disabilities and benefits everyone else too. An interface is a contract: others build
-on it and expect it to keep working.
+users, and DORA finds that user-focused teams perform better. Accessible design includes people
+with disabilities and helps everyone else. An interface is a contract others build on and expect
+to keep working.
 
 Carried out in [Accessibility](../technical/Accessibility.md),
 [API Design & Versioning](../technical/API-Design-&-Versioning.md) and
@@ -191,13 +189,13 @@ studied.
 Carried out in [Code Style & Naming](../technical/Code-Style-&-Naming.md),
 [Document Styling & Formatting](../technical/Document-Styling-&-Formatting.md),
 [Conventional Commits](../distribution/Conventional-Commits.md),
-[Design & Architecture Decisions](../technical/Design-&-Architecture-Decisions.md) and
-[Repository Hygiene](../operations/Repository-Hygiene.md).
+[Design & Architecture Decisions](../technical/Design-&-Architecture-Decisions.md), which records
+each decision's reason, and [Repository Hygiene](../operations/Repository-Hygiene.md).
 
 ### A Person Answers For Every Change
 
-**A person answers for every change and for everything an AI produces for it, because only a person
-can take responsibility for what ships.**
+**A person answers for every change, and for all an AI produces for it: only a person can take
+responsibility for what ships.**
 
 Carried out in [Artificial Intelligence](Artificial-Intelligence.md).
 
@@ -207,46 +205,6 @@ Carried out in [Artificial Intelligence](Artificial-Intelligence.md).
 
 - [Standards Index](../README.md): every standard on this account.
 - [Glossary](../references/Glossary.md): the terms these principles use.
-
-The sources behind it:
-
-- DORA's [Software Delivery Performance Metrics](https://dora.dev/guides/dora-metrics/) and
-  [Capability Catalog](https://dora.dev/capabilities/), including
-  [Working In Small Batches](https://dora.dev/capabilities/working-in-small-batches/): what
-  predicts delivery performance.
-- [Continuous Delivery Principles](https://continuousdelivery.com/principles/): build quality in,
-  work in small batches, and let computers do the repetitive work.
-- [Small CLs](https://google.github.io/eng-practices/review/developer/small-cls.html), from Google's
-  engineering practices: why small changes are reviewed and rolled back better.
-- Google's Site Reliability Engineering book:
-  [Embracing Risk](https://sre.google/sre-book/embracing-risk/),
-  [Eliminating Toil](https://sre.google/sre-book/eliminating-toil/),
-  [Release Engineering](https://sre.google/sre-book/release-engineering/),
-  [Simplicity](https://sre.google/sre-book/simplicity/) and
-  [Postmortem Culture](https://sre.google/sre-book/postmortem-culture/).
-- [Reproducible Builds](https://reproducible-builds.org/docs/definition/): what makes a build
-  repeatable by anyone.
-- NIST's [Secure Software Development Framework](https://csrc.nist.gov/projects/ssdf): secure
-  defaults, least privilege and third-party components.
-- [Regulation (EU) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng), the GDPR, Article
-  25: data protection by design and by default.
-- [OpenSSF Scorecard Checks](https://github.com/ossf/scorecard/blob/HEAD/docs/checks.md): why
-  pinned and updated dependencies matter.
-- [Feature Toggles](https://martinfowler.com/articles/feature-toggles.html),
-  [Canary Release](https://martinfowler.com/bliki/CanaryRelease.html) and
-  [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html): ways back from a change.
-- OpenTelemetry's
-  [Observability Primer](https://opentelemetry.io/docs/concepts/observability-primer/): what
-  observability is, and why it needs instrumented code.
-- [PEP 20](https://peps.python.org/pep-0020/) and [PEP 8](https://peps.python.org/pep-0008/):
-  errors never pass silently, and code is read more often than it is written.
-- [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions),
-  by Michael Nygard: why a decision needs its reason recorded.
-- [AIP-180: Backwards Compatibility](https://google.aip.dev/180) and
-  [Semantic Versioning](https://semver.org/): an interface as a contract.
-- W3C's [Introduction To Web Accessibility](https://www.w3.org/WAI/fundamentals/accessibility-intro/).
-- [AI Coding Assistants](https://docs.kernel.org/process/coding-assistants.html), from the Linux
-  kernel's documentation: the person who submits a change answers for the code an AI wrote.
 
 ---
 
