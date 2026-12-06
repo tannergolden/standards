@@ -89,9 +89,9 @@ trailers and their order; this section sets how they work for AI.
   when it wrote a meaningful part of it: code, tests, documents or the message, but not a completed
   name, a spelling fix or reformatting.
   [Git Commands](../references/Git-Commands.md#commit-with-a-sign-off) shows how to add the line.
-- **Keep the credit through the squash merge.** The branch's own commit messages do not land, so
-  the pull request's description ends with every `Co-Authored-By:` line its commits carry. Check
-  them before you merge.
+- **The squash merge keeps the credit.** GitHub ends the commit with a `Co-authored-by:` line for
+  each co-author the branch's commits name, so the pull request's description does not repeat
+  them. Check the lines in the merge box before you merge.
 - **Outside this account, the project's own AI policy wins.** Read its contributing guide and AI
   policy before you send it AI-assisted work, and send none where it bars AI. Disclose AI help in
   the form it asks for, such as the tools you used and how you tested the result, and in the pull
