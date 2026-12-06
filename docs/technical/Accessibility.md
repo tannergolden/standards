@@ -375,7 +375,7 @@ rest, so every interface gets each check below that applies to it.
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Guiding Principles](../introduction/Guiding-Principles.md): why this account builds for the
   people who use its work.
 - [Glossary](../references/Glossary.md): the terms these standards use.
