@@ -39,21 +39,33 @@ and how triage and pull requests use them.
 
 ## 👥 Who Applies Which
 
-On a repository a personal account owns, only the owner and the collaborators they invite can label
-an issue or a pull request. Anyone else's issue gets its first labels from the issue form it was
-opened with.
+On a repository a personal account owns, only the owner, the collaborators they invite and tools
+that hold write access, such as Dependabot and the account's workflows, can label an issue or a
+pull request. Anyone else's issue gets its first labels from the issue form it was opened with.
 
-| Who                         | Applies                                                                  | When                                                                      |
-| :-------------------------- | :----------------------------------------------------------------------- | :------------------------------------------------------------------------ |
-| **An issue form**           | `status: needs triage`, with the form's own `type:` label                | As the issue opens. GitHub skips a form's label the repository lacks      |
-| **Dependabot**              | `dependencies`, with a label for the ecosystem, such as `github_actions` | On each pull request it opens, creating either label if it is missing     |
-| **The person triaging**     | Every other label an issue carries                                       | At triage, and each time the issue's status changes                       |
-| **A pull request's author** | `type:`, `semver:` and `size:`, with `area:` and `risk:` where they help | As it opens. The reviewer adds them before merging when the author cannot |
+| Who                                  | Applies                                                                                                                                                          | When                                                                                                                                                                                                                                 |
+| :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **An issue form**                    | `status: needs triage`, with the form's own `type:` label                                                                                                        | As the issue opens. GitHub skips a form's label the repository lacks                                                                                                                                                                 |
+| **Dependabot**                       | `dependencies`, with a label for the ecosystem, such as `github_actions`                                                                                         | On each pull request it opens, creating either label if it is missing                                                                                                                                                                |
+| **The Pull Request Labels workflow** | The `type:` a pull request's title names, and one `semver:` label                                                                                                | As the pull request opens or changes. A new title swaps the `type:` label it set. A promotion is not labeled                                                                                                                         |
+| **The Pull Request Size workflow**   | One `size:` label, from the lines a person reads                                                                                                                 | As the pull request opens or changes, replacing any other `size:` label. A promotion is not sized                                                                                                                                    |
+| **The Merge Conflict workflow**      | `status: conflict`                                                                                                                                               | When a pull request's branch conflicts with its base, checked on each push to the base. It comes off once resolved                                                                                                                   |
+| **The Issue Status workflow**        | On an issue a pull request closes, the `status:` label for where that pull request stands, in place of any other                                                 | `status: needs review` while it waits for review, `status: in progress` while it is a draft or once it closes unmerged, and `status: awaiting release` once it merges. A published release that ships the change takes the label off |
+| **The Needs Info workflow**          | `status: needs triage`, in place of `status: needs info` and `status: stale`, on an issue whose author has answered. A pull request loses both and takes nothing | Daily                                                                                                                                                                                                                                |
+| **The Stale workflow**               | `status: stale`, on an item waiting on its author, then closes it                                                                                                | Daily, at the times [Repository Hygiene](../operations/Repository-Hygiene.md) sets                                                                                                                                                   |
+| **The CI Failure workflow**          | `ci: failure`, on the issue it opens for a workflow failing on a long-lived branch                                                                               | At the first failed run. The first passing run closes the issue                                                                                                                                                                      |
+| **The person triaging**              | Every other label an issue carries                                                                                                                               | At triage, and each time the issue's status changes in a way no workflow sees                                                                                                                                                        |
+| **A pull request's author**          | `area:` and `risk:` where they help, and `type: deprecation` or `type: security` where its title's type does not show it                                         | As it opens. The reviewer adds them before merging when the author cannot                                                                                                                                                            |
 
-The issue forms come from the account's `.github` repository, which serves them to every repository
-that has no issue templates of its own. Between them, they set `type: bug`, `type: feature`,
-`type: accessibility`, `type: documentation`, `type: performance` and `type: feedback`, each with
-`status: needs triage`.
+The issue forms and the workflows come from the account's `.github` repository. It serves the forms
+to every repository that has no issue templates of its own, and the workflows run in each repository
+that calls them. Between them, the forms set `type: bug`, `type: feature`, `type: accessibility`,
+`type: documentation`, `type: performance` and `type: feedback`, each with `status: needs triage`.
+
+A run that Dependabot or a fork starts holds a read-only token, so it cannot label. The Pull Request
+Labels and Pull Request Size workflows label those pull requests in a daily run instead, and Merge
+Conflict on the next push to their base. Issue Status labels an issue such a pull request closes
+only once the merge closes it.
 
 ---
 
@@ -69,7 +81,7 @@ labels on any open issue say what it is, how urgent it is and where it stands.
 2. **Close what will not be worked on**, with a comment that says why and one of `duplicate`,
    `invalid`, `wontfix` or `question`.
 3. **Ask the author for what is missing**, and swap `status: needs triage` for `status: needs info`.
-   Swap it back once they answer. If they stay silent, the issue
+   The Needs Info workflow swaps it back once they answer. If they stay silent, the issue
    [goes stale](#when-an-item-goes-stale), and in time it closes.
 4. **Accept it**: correct its `type:` if the author chose the wrong form, set its `priority:`, and
    add `area:` and `size:` where they help. Then swap `status: needs triage` for `status: ready`.
@@ -115,7 +127,9 @@ stateDiagram-v2
 A pull request carries the `type:` its title names, one `semver:` label and one `size:` label before
 it merges. It also takes `type: deprecation` when it deprecates something, and `type: security` when
 it fixes a vulnerability, whatever its title's type. It adds an `area:` for each part it touches,
-and a `risk:` when it could break more than its diff shows.
+and a `risk:` when it could break more than its diff shows. Workflows set the `type:` its title
+names, the `semver:` label and the `size:` label, as [Who Applies Which](#-who-applies-which) sets
+out, and the author adds the rest.
 
 The labels also sort it into the groups of a release's notes, which
 [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets out. GitHub's generated notes
@@ -208,20 +222,20 @@ longer holds.
 | :------------------------- | :-------- | :------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------- |
 | `status: needs triage`     | `#f9d0c4` | 🔍 New issue waiting for a maintainer to validate and categorize it.                  | The issue form sets it as the issue opens; triage takes it off                                                                            |
 | `status: ready`            | `#0e8a16` | ✅ Triaged and specified; ready for someone to pick up.                               | Triage accepted it, and it says enough for someone to start                                                                               |
-| `status: needs info`       | `#f7c6c7` | 🗣️ Waiting on the author for details; a reply un-sticks it, silence lets it go stale. | Triage needs an answer from the author: ask for it in a comment                                                                           |
+| `status: needs info`       | `#f7c6c7` | 🗣️ Waiting on the author for details; a reply un-sticks it, silence lets it go stale. | Triage needs an answer from the author: ask for it in a comment. The Needs Info workflow takes it off once they answer                    |
 | `status: in progress`      | `#c5def5` | 🏗️ A contributor is actively working on this task.                                    | Someone has started: assign them as well                                                                                                  |
 | `status: needs review`     | `#bfd4f2` | 👀 Code is written and the Pull Request is waiting for peer review.                   | On an issue whose pull request is open and waiting for review. A pull request shows its own review state                                  |
 | `status: blocked`          | `#e99695` | ⛔ Work cannot proceed due to external factors or dependencies.                       | Work waits on something outside it, such as a decision or another project. When that is another issue, also mark it blocked by that issue |
 | `status: on hold`          | `#fbca04` | ⏸️ Intentionally paused; work is deferred for now.                                    | Work stops on purpose, though nothing blocks it                                                                                           |
-| `status: conflict`         | `#d93f0b` | 🔀 The pull request has merge conflicts that must be resolved.                        | Its branch conflicts with its base. Take it off once the author resolves them                                                             |
+| `status: conflict`         | `#d93f0b` | 🔀 The pull request has merge conflicts that must be resolved.                        | Its branch conflicts with its base. The Merge Conflict workflow sets it, and takes it off once the conflict is resolved                   |
 | `status: stale`            | `#fef2c0` | 🕸️ Inactive for a long period; will be closed if no further activity occurs.          | Silent too long, as [When An Item Goes Stale](#when-an-item-goes-stale) sets out                                                          |
-| `status: awaiting release` | `#5319e7` | 🚢 Merged and waiting for the next release; the fix exists but is not published yet.  | Its fix merged, which closed the issue, but no release ships it yet. Take it off when one does                                            |
+| `status: awaiting release` | `#5319e7` | 🚢 Merged and waiting for the next release; the fix exists but is not published yet.  | Its fix merged, which closed the issue, but no release ships it yet. The Issue Status workflow takes it off when one does                 |
 
 ### Continuous Integration
 
-| Label         | Color     | Description                                           | Apply When                                                                                                |
-| :------------ | :-------- | :---------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
-| `ci: failure` | `#b60205` | 🚨 A core workflow is failing on a long-lived branch. | On the issue that tracks a workflow failing on a long-lived branch. Close it once the branch passes again |
+| Label         | Color     | Description                                           | Apply When                                                                                                                                              |
+| :------------ | :-------- | :---------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ci: failure` | `#b60205` | 🚨 A core workflow is failing on a long-lived branch. | On the issue that tracks a workflow failing on a long-lived branch. The CI Failure workflow opens the issue, and closes it once the branch passes again |
 
 ### Size
 
