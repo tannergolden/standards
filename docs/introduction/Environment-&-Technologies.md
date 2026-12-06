@@ -1,8 +1,8 @@
 <!--
 title: '🧰 ENVIRONMENT & TECHNOLOGIES'
-description: 'The local environment every repository on this account gives a contributor: the make targets, pinned runtimes, frozen installs, dev containers, Git and configuration. Read it before you set up a machine or a repository, or change how one installs, checks or runs.'
+description: 'The local environment every repository on this account gives a contributor: the commands it lists, pinned runtimes, frozen installs, dev containers, Git and configuration. Read it before you set up a machine or a repository, or change how one installs, checks or runs.'
 type: standard
-keywords: [makefile, make targets, toolchain, version pinning, lockfile, dev container, wsl, sha-256]
+keywords: [package scripts, toolchain, version pinning, lockfile, dev container, wsl, sha-256]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -13,7 +13,7 @@ keywords: [makefile, make targets, toolchain, version pinning, lockfile, dev con
 
 <a name="top"></a>
 
-**What a machine needs for any repository on this account, and the targets that run it.**
+**What a machine needs for any repository on this account, and the commands that run it.**
 
 _The same pins and the same commands give the same result on every machine._
 
@@ -24,15 +24,15 @@ _The same pins and the same commands give the same result on every machine._
 ## 💡 What It Covers
 
 This standard sets the local environment every repository on this account gives a contributor, and
-the `make` targets that run it. A repository's own documents may set another rule for its own
-files, and theirs then wins.
+the commands that run it. A repository's own documents may set another rule for its own files, and
+theirs then wins.
 
 Every rule below serves three aims:
 
-- **A clean clone works in two commands.** `make setup` installs it all from the pins, and
-  `make test` passes on any supported machine.
-- **Everyone runs the same command.** A person, an agent and CI run the same targets, so a result
-  on one holds on the others.
+- **A clean clone works.** It installs from its lockfile with the ecosystem's frozen install, and
+  passes its tests with the commands its README lists, on any supported machine.
+- **Everyone runs the same command.** A person, an agent and CI run the commands the README lists,
+  so a result on one holds on the others.
 - **Nothing drifts.** Every runtime, tool and dependency comes from a committed pin, so every
   machine runs the same versions.
 
@@ -40,18 +40,20 @@ Every rule below serves three aims:
 
 ## 🚀 Getting Started
 
-Every repository's README starts a contributor with the same steps:
+Every repository's README starts a contributor with the same steps: clone it, then run the setup
+and test commands it lists.
 
 ```bash
 git clone <repository-url>
 cd <repository>
-make setup
-make test
+<setup-command>
+<test-command>
 ```
 
-Run `make` alone to list every target. A repository that needs more than the list below, such as a
-container runtime, names it in its README. `make setup` checks for it, and stops with a message
-that says what is missing and how to get it.
+In a Node.js repository, for example, those are `npm ci` and `npm test`. The README lists every
+command, as [The Commands Every Repository Lists](#-the-commands-every-repository-lists) sets out,
+and names anything the repository needs beyond the list below, such as a container runtime, with
+how to get it.
 
 ### What Your Machine Needs
 
@@ -60,7 +62,6 @@ that says what is missing and how to get it.
   Linux tools run slower.
 - **Git 2.47 or later**, because every repository on this account uses SHA-256 object IDs, as
   [Git For SHA-256 Repositories](#-git-for-sha-256-repositories) explains.
-- **GNU Make.** The older release that macOS ships is enough, because every Makefile works with it.
 - **A tool that installs each runtime from its pin**: a version manager such as asdf or mise, or uv
   for Python. A dev container, run locally or in Codespaces, may stand in for all of them.
 - **Any editor.** The repository carries the settings that matter in `.editorconfig` and
@@ -96,55 +97,69 @@ install and configure Git, and that create a SHA-256 repository.
 
 ---
 
-## 🎯 The Make Targets
+## 🎯 The Commands Every Repository Lists
 
-Every repository runs through `make`, and each target means the same in every one:
+Every repository's README lists the commands that set it up, check it and run it, and its
+`AGENTS.md` lists the same. Each command does the same job in every repository:
 
-- **`help`** lists every target with one line on what it does. It is the default goal, so `make`
-  alone runs it.
-- **`setup`** installs what the other targets need from the pins: runtimes, locked dependencies
-  and any git hooks.
-- **`lint`** runs every static check: formatters in check mode, linters, type checks and the
-  [document checks](../technical/Document-Styling-&-Formatting.md#-checking-a-document). It
-  changes no file.
-- **`test`** runs the tests that [Testing Strategy](../distribution/Testing-Strategy.md) asks for.
-- **`build`** builds what the repository ships.
-- **`dev`**, where something runs, starts it on this machine with the local services it needs.
+- **Setup** installs what the other commands need from the pins: the runtime from its pin file, the
+  dependencies through the ecosystem's frozen install of the lockfile, and any git hooks.
+- **Lint** runs every static check on the repository's code: formatters in check mode, linters and
+  type checks. It changes no file. The
+  [document checks](../technical/Document-Styling-&-Formatting.md#-checking-a-document) run only in
+  the hub's Prose Lint workflow, never here, as
+  [Universal Workflows](../distribution/Universal-Workflows.md#lint-test--build) sets out.
+- **Test** runs the tests that [Testing Strategy](../distribution/Testing-Strategy.md) asks for.
+- **Build** builds what the repository ships.
+- **Run**, where something runs, starts it on this machine with the local services it needs.
 
-A repository may add targets of its own, such as `format` to fix what `lint` reports.
+Each is the ecosystem's own command. Where the ecosystem has a script runner, such as the `scripts`
+in `package.json`, the command is a script run through it, such as `npm run lint`. Otherwise it is
+the language's standard command, such as `go test ./...`, or the tool itself. A repository may list
+more commands of its own, such as one that fixes what lint reports.
 
-### How Every Target Behaves
+A Node.js repository, for example, keeps its commands as scripts in `package.json`. Its README
+lists `npm ci`, `npm run lint`, `npm test`, `npm run build` and `npm run dev`:
 
-- **Every target is declared `.PHONY`**, so a file or folder with its name never stops it. Without
-  that line, a `build` folder makes `make build` report it is up to date and exit zero, running
-  nothing.
-- **No target prompts.** Each runs to the end with no input, not even a password, so CI and agents
-  can run it.
-- **A target exits non-zero when a step fails**, and hides no failure: no `-` before a recipe line,
-  and no `|| true`.
-- **`setup` is idempotent**: running it again succeeds and changes nothing already in place.
-- **Recipes stay thin.** Each line calls the ecosystem's own tool or one script, so the logic lives
-  where those tools expect it.
-- **Recipes are POSIX shell**, since `/bin/sh` runs them and is not always bash: bash-only code
-  goes in a `#!/usr/bin/env bash` script.
-- **Recipes work with the older GNU Make that macOS ships**, so they use nothing a later release
-  added, such as `.ONESHELL`, `.SHELLFLAGS`, `!=` or `$(file ...)`.
-
-The top of each Makefile sets the default goal and declares each of its targets phony:
-
-```make
-.DEFAULT_GOAL := help
-.PHONY: help setup lint test build dev
+```json
+{
+  "scripts": {
+    "lint": "prettier --check src && eslint src && tsc --noEmit",
+    "test": "vitest run",
+    "build": "vite build",
+    "dev": "vite",
+    "format": "prettier --write src"
+  }
+}
 ```
 
-### The Same Targets Everywhere
+### How Every Command Behaves
 
-A person, an agent and CI run the same targets. CI calls `make setup`, `make lint`, `make test` and
-`make build`, and never copies what they do. No target deploys, and nothing deploys from a
-workstation: deploys run only from CI.
-[Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md) owns
-both, and [Artificial Intelligence](Artificial-Intelligence.md) covers how an agent
-works in a repository.
+- **No command prompts.** Each runs to the end with no input, not even a password, so CI and agents
+  can run it.
+- **A command exits non-zero when a step fails**, and hides no failure: no `|| true`, and no
+  `continue-on-error` on the workflow step that runs it.
+- **Setup is idempotent**: running it again succeeds and changes nothing already in place.
+- **Commands stay thin.** Each calls the ecosystem's own tool or one script, so the logic lives
+  where those tools expect it.
+- **A script runner's inline commands are POSIX shell**, since a runner such as npm runs them with
+  `/bin/sh`, which is not always bash: bash-only code goes in a `#!/usr/bin/env bash` script.
+- **The README lists each command the workflow runs**, written so it can be copied and run.
+
+### The Same Commands Everywhere
+
+A person, an agent and CI run the same commands. GitHub Actions is the one place a check is
+defined: the repository's own workflow runs its `lint`, `test` and `build` jobs, each with the
+setup steps, then the command the README lists. It calls those commands, and never copies what they
+do into steps of its own. The workflow is the source of truth: when a run on your machine and CI
+disagree, CI's result counts.
+
+The checks every repository shares, such as the secret scan, run from the hub through the
+repository's callers, as [Universal Workflows](../distribution/Universal-Workflows.md) sets out. No
+command deploys, and nothing deploys from a workstation: deploys run only from CI.
+[Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md) owns the
+workflows and the deploys, and [Artificial Intelligence](Artificial-Intelligence.md) covers how an
+agent works in a repository.
 
 ---
 
@@ -165,7 +180,7 @@ in a committed lockfile:
 - **A frozen install takes the lockfile as it is**, and fails when the lockfile and the manifest
   disagree, rather than rewrite either. Go needs no flag: a build stops with an error rather than
   change `go.mod` (`-mod=readonly`, its default without a vendor folder).
-- **The tools the targets run are pinned too.** A linter or formatter is a locked development
+- **The tools the commands run are pinned too.** A linter or formatter is a locked development
   dependency, or comes from the pin file or the dev container's image, never a global install.
 - **A runtime comes from its pin**, never from a download by hand or the system's own package,
   whose version moves without you.
@@ -187,7 +202,7 @@ one too. Its `.devcontainer/devcontainer.json` follows this shape:
   "features": {
     "ghcr.io/devcontainers/features/<feature>:1": {}
   },
-  "postCreateCommand": "make setup",
+  "postCreateCommand": "<frozen-install-command>",
   "secrets": {
     "<SECRET_NAME>": {
       "description": "<What it is for, and where to get one>"
@@ -201,7 +216,9 @@ one too. Its `.devcontainer/devcontainer.json` follows this shape:
 - **Each Feature, a shareable unit of install code, takes its major tag**, such as `:1`.
   `devcontainer-lock.json`, beside `devcontainer.json`, is committed: it records the exact version
   and checksum of every Feature.
-- **`postCreateCommand` runs `make setup`**, so the container sets up the way a workstation does.
+- **`postCreateCommand` runs the ecosystem's frozen install**, such as `npm ci`, so the container
+  sets up the way a workstation does. Git hooks, if the repository has any, are installed by that
+  install or by a step the README lists.
 - **The file names the secrets the container needs, never their values.** The `secrets` property
   lists each with a description, and each person sets its value in their own Codespaces settings.
 
@@ -231,39 +248,41 @@ The `.gitignore` keeps every `.env` file out of the repository, all but the exam
 
 ## ✅ Checking A Repository
 
-A repository meets this standard when a clean clone passes this run, on a machine with only what
+A repository meets this standard when its README lists the setup, lint, test and build commands
+its workflow runs, and the run command where something runs. A clean clone then passes this run,
+with the setup and test commands from the README, on a machine with only what
 [Getting Started](#-getting-started) lists:
 
 ```bash
-make
-make setup
-make setup
-make test
+<setup-command>
+<setup-command>
+<test-command>
 git status --short
 ```
 
-`make` lists the targets, both runs of `make setup` succeed, and `make test` passes. The last
-command prints nothing: the run changed no tracked file, and left no file that `.gitignore` misses.
+Both runs of the setup command succeed, and the test command passes. The last command prints
+nothing: the run changed no tracked file, and left no file that `.gitignore` misses.
 
 ---
 
 ## 🧯 Troubleshooting
 
-| Symptom                                                        | Likely cause                                                  | Fix                                                                       |
-| :------------------------------------------------------------- | :------------------------------------------------------------ | :------------------------------------------------------------------------ |
-| A check passes on your machine and fails in CI, or the reverse | A tool came from outside the pins                             | Run `make setup`, then compare the tool's version with its pin            |
-| The frozen install stops with an error                         | The manifest changed without its lockfile                     | Update the lockfile with the package manager, and commit the two together |
-| `make build` says it is up to date and runs nothing            | `build` is missing from `.PHONY`, and a `build` folder exists | Add the target to `.PHONY`                                                |
-| `make` stops with `missing separator`                          | A recipe line starts with spaces                              | Start each recipe line with a tab                                         |
-| A clone or fetch of a repository on this account fails         | Git, or another Git tool, cannot read SHA-256                 | Update it, and check with `git --version`                                 |
-| Installs and builds run slowly on Windows                      | The repository sits under `/mnt/c`                            | Clone it again inside the Linux file system, such as under `~`            |
+| Symptom                                                                | Likely cause                                             | Fix                                                                       |
+| :--------------------------------------------------------------------- | :------------------------------------------------------- | :------------------------------------------------------------------------ |
+| A check passes on your machine and fails in CI, or the reverse         | A tool came from outside the pins                        | Run the setup command again, then compare the tool's version with its pin |
+| The frozen install stops with an error                                 | The manifest changed without its lockfile                | Update the lockfile with the package manager, and commit the two together |
+| A command passes on your machine and fails in CI, at the same versions | The README's command differs from what the workflow runs | Make the README match the workflow, whose result counts                   |
+| A clone or fetch of a repository on this account fails                 | Git, or another Git tool, cannot read SHA-256            | Update it, and check with `git --version`                                 |
+| Installs and builds run slowly on Windows                              | The repository sits under `/mnt/c`                       | Clone it again inside the Linux file system, such as under `~`            |
 
 ---
 
 ## 🔗 See Also
 
 - [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md): how CI
-  runs these targets, and where deploys run.
+  runs these commands, and where deploys run.
+- [Universal Workflows](../distribution/Universal-Workflows.md): the checks every repository calls
+  from the hub, and the lint, test and build it keeps.
 - [Dependency Management](../operations/Dependency-Management.md): choosing dependencies, and
   keeping every pin current.
 - [Security & Secrets](../operations/Security-&-Secrets.md): secret managers, OIDC, and what to do
@@ -272,7 +291,7 @@ command prints nothing: the run changed no tracked file, and left no file that `
   repositories.
 - [Repository Hygiene](../operations/Repository-Hygiene.md): `.editorconfig`, `.gitattributes` and
   what a repository ignores.
-- [Testing Strategy](../distribution/Testing-Strategy.md): what `make test` runs.
+- [Testing Strategy](../distribution/Testing-Strategy.md): what the test command runs.
 - [Artificial Intelligence](Artificial-Intelligence.md): how agents work in a
   repository.
 
@@ -280,7 +299,7 @@ command prints nothing: the run changed no tracked file, and left no file that `
 
 <div align="center">
 
-**A clean clone, two commands, a passing test.**
+**A clean clone, a frozen install, a passing test.**
 
 [↑ Back to Top](#top)
 
