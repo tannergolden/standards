@@ -79,7 +79,7 @@ repository may add rules of its own for its notes, such as the fields and types 
   is looked up, and an explanation says why. Mixed together, each hinders the others (Diátaxis), so
   a standard states its rules and links the guide that walks through them.
 - **Talk to the reader**: "you", the active voice and the present tense. Start each step with its
-  verb: "Run `make setup`."
+  verb: "Run `npm ci`."
 - **One idea to a sentence**, in fewer than 26 words, and one topic to a paragraph of a few
   sentences.
 - **Be specific**: name the file, the command, the setting and the number.
