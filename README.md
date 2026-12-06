@@ -32,7 +32,7 @@ links to the standards beside it.
   for its own files, and theirs then wins, unless the standard says its rule holds in every
   repository.
 - **It holds Markdown documents and nothing else.** It has no license or agent instruction file,
-  and none of the root files, such as `.gitignore`, `.editorconfig` and the `Makefile`, that
+  and none of the root files, such as `.gitignore`, `.editorconfig` and `CODEOWNERS`, that
   [Repository Hygiene](docs/operations/Repository-Hygiene.md#-what-every-repository-holds) and the
   standards it names ask of every other repository.
 - **Its community health files**, such as the contributing guide and the security policy, come from
