@@ -131,6 +131,7 @@ answer its alerts. This is where each one is switched on.
 | **Dependency graph**            | On    | Lists every package the repository depends on, which Dependabot alerts need                                                                                                                                                              |
 | **Dependabot alerts**           | On    | Warns when a dependency has a known vulnerability                                                                                                                                                                                        |
 | **Dependabot security updates** | On    | Opens a pull request that moves a vulnerable dependency to a fixed version                                                                                                                                                               |
+| **Dependabot malware alerts**   | On    | Warns when a dependency is a package known to be malware. Dependabot alerts must be on first                                                                                                                                             |
 | **Enable release immutability** | On    | A published release's tag and files can never change, and each release carries an attestation that proves it. A release is published with its files already attached ([Releases & Versioning](../distribution/Releases-&-Versioning.md)) |
 
 Turn on the first three once for the account as well, in its **Code security** settings, so every
