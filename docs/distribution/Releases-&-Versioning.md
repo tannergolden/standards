@@ -50,8 +50,8 @@ Anything others depend on follows [Semantic Versioning 2.0.0](https://semver.org
 - **Every build records its version and commit**, so a downloaded file or a running service can say
   what it is.
 
-The changes since the previous release set the next version, and their Conventional Commits say
-which change is which ([Conventional Commits](Conventional-Commits.md)):
+The changes since the previous release set the next version, and their
+[Conventional Commits](Conventional-Commits.md) say which is which:
 
 | Change since the previous release                                                        | Bump       | Example                                      |
 | :--------------------------------------------------------------------------------------- | :--------- | :------------------------------------------- |
@@ -65,10 +65,10 @@ counts as what it changes for your users: a fix is a PATCH, a feature a MINOR an
 
 ### Initial Development
 
-Major version zero is for initial development, and anything in it may change at any time. Start
-at `0.1.0`. Until `1.0.0`, a breaking change bumps MINOR and anything else bumps PATCH, which is how
+Major version zero is for initial development, and anything in it may change at any time. Start at
+`0.1.0`. Until `1.0.0`, a breaking change bumps MINOR and anything else bumps PATCH, which is how
 npm and Cargo read a `0.y.z` range. Release `1.0.0` once anyone runs it in production or builds on
-its API.
+its public API.
 
 ### Pre-Releases
 
@@ -78,10 +78,10 @@ GitHub.
 
 ### Calendar Versions
 
-An application or service that nothing depends on by version may use
-[Calendar Versioning](https://calver.org/) (CalVer) instead. Its version is `YYYY.M.MICRO`: the
-year and month of the release, then a count that starts at `0` each month, such as `2026.12.0`, then
-`2026.12.1`. Leave the month unpadded, so the version stays valid SemVer and sorts like one.
+An application or service that nothing depends on by version may use Calendar Versioning (CalVer)
+instead. Its version is `YYYY.M.MICRO`: the year and month of the release, then a count that starts
+at `0` each month, such as `2026.12.0`, then `2026.12.1`. Leave the month unpadded, so the version
+stays valid SemVer and sorts like one.
 
 CalVer says nothing about breaking changes, so anything with a public API stays on SemVer. The API a
 service offers keeps its own version, as
@@ -106,9 +106,9 @@ the tag's name; the version is `1.4.0`, which is what manifests and registries c
 - **The version's source of truth.** A manifest that holds the version, such as `package.json`,
   takes it from the tag when the build runs. Where the version must be committed, a check fails the
   release when the two differ.
-- **Protected.** Turn on release immutability, so the tag of a published release cannot move or be
-  deleted ([What A Release Ships](#-what-a-release-ships)). A tag ruleset on `v*.*.*` blocks
-  updating and deleting every version tag ([Branch Protection](../operations/Branch-Protection.md)).
+- **Protected.** Release immutability locks the tag of a published release
+  ([What A Release Ships](#-what-a-release-ships)), and a tag ruleset on `v*.*.*` blocks updating
+  and deleting every version tag ([Branch Protection](../operations/Branch-Protection.md)).
 
 Tag from an up-to-date `Release`, then push that one tag. Never push with `--tags`, which pushes
 every tag in your clone:
@@ -127,8 +127,8 @@ from the pushed tag by hand:
 gh release create v<version> --verify-tag --draft --generate-notes
 ```
 
-`--verify-tag` stops the command when the tag is missing. Without it, `gh` creates the tag from the
-default branch, which is not `Release` while the repository is in development.
+`--verify-tag` stops the command if the tag is missing; without it, `gh` tags the default branch,
+not `Release`, during development.
 
 > [!CAUTION]
 > A pushed version tag never moves, and is never deleted or reused. Git never changes a tag
@@ -187,13 +187,14 @@ back.
 1. **Promote** `Development` into `Preview` by pull request, and try the candidate there.
 2. **Choose the version** from the changes since the previous tag, by the
    [bump table](#-version-numbers). A tool that reads Conventional Commits may propose it, and a
-   person confirms it.
+   person confirms it before tagging.
 3. **Promote** `Preview` into `Release` by pull request, with the checklist below in its
    description.
 4. **Tag** the merged commit on `Release` and push the tag, as [Tags](#-tags) shows.
-5. **Build**: CI builds the assets from the tag, with every tool and dependency pinned, so the tree
-   `Preview` validated builds the same way again. It attaches them, with their SBOMs and
-   attestations, to a draft release with generated notes.
+5. **Build**: CI builds the assets from the tag
+   ([Build Repeatably](Continuous-Integration-&-Delivery.md#build-repeatably)) and attaches them,
+   with SBOMs and attestations, to a draft release whose generated notes list the merged pull
+   requests.
 6. **Publish**: write the summary, check every group and every asset, then publish the draft.
 7. **Watch** the release where it runs, ready to roll it back.
 
@@ -210,16 +211,9 @@ The checklist, to copy into the promotion pull request:
 
 ### Hotfixes
 
-A fix that cannot wait for the next promotion goes straight to `Release`:
-
-1. Branch `hotfix/<topic>` from `Release`.
-2. Make the smallest change that fixes it, with a test that fails without it.
-3. Open a pull request into `Release`. Once it merges, tag the next version, a PATCH under SemVer,
-   and release it as above.
-4. Merge `Release` back into `Development` by pull request at once, so every later release keeps
-   the fix.
-
-A hotfix carries one fix, and anything else waits for the next promotion.
+A hotfix follows [Hotfixes](Branching-Strategy-&-Workflow.md#-hotfixes) in Branching Strategy &
+Workflow. Once it merges into `Release`, tag the next version, a PATCH under SemVer, and release it
+as the steps above set out.
 
 ---
 
@@ -233,10 +227,10 @@ A published release carries:
 - **A checksum for each asset.** GitHub computes every asset's SHA-256 digest at upload and shows
   it beside the asset. An asset also offered for download elsewhere ships with a checksums file,
   such as `SHA256SUMS`.
-- **A software bill of materials (SBOM)** for each compiled asset and container image: the list of
-  every component built into it, in SPDX or CycloneDX.
-- **Attestations**, in a public repository: GitHub's artifact attestations sign the provenance of
-  each asset and its SBOM. Anyone checks one with `gh attestation verify`.
+- **A software bill of materials (SBOM)** for each compiled asset and container image, listing each
+  component in it, in SPDX or CycloneDX.
+- **Artifact attestations** in a public repository: signed provenance of each asset and SBOM,
+  checked with `gh attestation verify`.
 - **The license**, where the repository has one. GitHub's source archives hold it, and every
   archive you build includes it.
 
@@ -253,9 +247,8 @@ The README says how to verify a release. `gh release verify v<version>` checks t
 `gh release verify-asset v<version> <file>` checks a downloaded file against it.
 
 A package goes to its registry from CI, as part of the same release. Publish by trusted publishing
-wherever the registry offers it: the registry trusts the workflow's short-lived identity, so no
-long-lived token is stored ([Security & Secrets](../operations/Security-&-Secrets.md)). A publish
-that fails fails the release, and never passes quietly.
+wherever the registry offers it, as [Security & Secrets](../operations/Security-&-Secrets.md) sets
+out. A publish that fails fails the release, and never passes quietly.
 
 ---
 
@@ -294,8 +287,8 @@ Every release keeps its way back:
 - **A data change ships in steps.** First comes a release that works with the data before and
   after the change, then the change itself, then the release that needs it. Either release can then
   roll back without undoing the data.
-- **Rollbacks are rehearsed.** When none has happened for a while, roll back a healthy release on
-  purpose, and fix whatever gets in the way.
+- **Rollbacks are rehearsed.** If none has happened for a while, roll back a healthy release on
+  purpose, and fix what gets in the way.
 
 Then:
 
@@ -304,7 +297,7 @@ Then:
 2. **Mark the broken version** with a warning at the top of its notes. Yank or deprecate it in its
    package registry, so installers skip it or warn about it. A `CHANGELOG.md` marks it `[YANKED]`.
 3. **Undo a misnumbered break.** When a MINOR or PATCH broke something, release a version that
-   restores compatibility, and save the break for the next MAJOR.
+   restores compatibility once you see it, and save the break for the next MAJOR.
 
 An outage a release causes is an incident:
 [Incident Response & Postmortems](../operations/Incident-Response-&-Postmortems.md) sets out who
@@ -332,35 +325,6 @@ leads it, who is told and how it is reviewed.
   version tags.
 - [Repository Settings](../operations/Repository-Settings.md): where release immutability is turned
   on.
-
-The sources behind it:
-
-- [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), and its FAQ on deprecation, the
-  `v` prefix and `0.y.z`.
-- [Calendar Versioning](https://calver.org/): when a date-based version fits, and why it stays
-  unpadded.
-- [The Conventional Commits specification](https://www.conventionalcommits.org/en/v1.0.0/): how a
-  commit maps to a version bump.
-- [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): notes for people, and yanked releases.
-- [git-tag](https://git-scm.com/docs/git-tag): annotated and signed tags, and why a pushed tag is
-  never changed.
-- GitHub's [About Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases),
-  [Automatically Generated Release Notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes),
-  [Immutable Releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
-  and [Artifact Attestations](https://docs.github.com/en/actions/concepts/security/artifact-attestations).
-- [Using Immutable Releases And Tags To Manage Your Action's Releases](https://docs.github.com/en/actions/how-tos/create-and-publish-actions/using-immutable-releases-and-tags-to-manage-your-actions-releases):
-  the moving major tag.
-- [OpenSSF OSPS Baseline](https://baseline.openssf.org/): release identifiers, notes, signed
-  checksums, SBOMs and licenses.
-- [SLSA Build Track](https://slsa.dev/spec/v1.2/build-track-basics): signed provenance from a hosted
-  build.
-- [Trusted Publishers For All Package Repositories](https://repos.openssf.org/trusted-publishers-for-all-package-repositories)
-  (OpenSSF).
-- [Reliable Releases And Rollbacks](https://cloud.google.com/blog/products/gcp/reliable-releases-and-rollbacks-cre-life-lessons)
-  (Google) and [Canarying Releases](https://sre.google/workbook/canarying-releases/) (Google SRE):
-  roll back first, and keep releases small.
-- [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html): expand, migrate and
-  contract.
 
 ---
 
