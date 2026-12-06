@@ -192,7 +192,7 @@ Replay your commits on the default branch as it stands on GitHub, then replace y
 ```bash
 git fetch origin
 git rebase origin/<default-branch>
-# Run make lint and make test, then push the rebased branch
+# Run the repository's lint and test commands, then push the rebased branch
 git push --force-with-lease
 ```
 
@@ -366,8 +366,8 @@ To delete a branch you abandoned unmerged, run
   merging and branch deletion.
 - [Releases & Versioning](../distribution/Releases-&-Versioning.md): when to tag and how to name a
   tag.
-- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the Git version and
-  the `make` targets.
+- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the Git version, and
+  the commands each repository lists.
 - [Artificial Intelligence](../introduction/Artificial-Intelligence.md): how an AI is credited on a
   commit.
 
