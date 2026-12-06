@@ -50,17 +50,16 @@ work counts only once a person has made it their own.
 > Review everything an AI produces before you submit it, run and test its code, and be ready to
 > explain any line of it. If you cannot explain it, do not submit it.
 
-- **Treat what an AI tells you as a claim to check.** A model states wrong things as confidently as
-  right ones, so check each API, option, link and fact against its source.
+- **Check what an AI tells you against its source**: a model states wrong APIs, options, links and
+  facts as confidently as right ones.
 - **Review its code for the mistakes AI makes.** Look for calls to APIs that do not exist,
   constraints it ignored, and tests deleted or skipped instead of fixed. Watch too for code that
   looks right but does something other than what you meant.
-- **Check every package an AI suggests before you add it.** Models invent package names, and an
-  attacker may register such a name to spread malware. Confirm that the package exists in its
-  official registry, is the one you meant and is maintained, as
-  [Dependency Management](../operations/Dependency-Management.md) sets out.
-- **Submit only what you have the right to submit.** Where a tool shows that its output matches
-  public code, check that code's license before you keep it.
+- **Check every package an AI suggests before you add it.** Models invent package names, which an
+  attacker may register to spread malware. Confirm in its official registry that it is the package
+  you meant, and maintained ([Dependency Management](../operations/Dependency-Management.md)).
+- **Submit only what you have the right to submit**: where a tool flags output that matches public
+  code, check that code's license.
 - **An AI never approves or merges a pull request.** Its review is a first pass that never counts
   as an approval, and the person who reviews still reads the whole change. Some AI reviewers read
   their instructions from the pull request's own branch, so the change under review can rewrite
@@ -81,16 +80,15 @@ trailers and their order; this section sets how they work for AI.
   an AI. Where the committer stays an AI's identity, as on a hosted agent, `--author` sets the
   author but `git commit -s` still signs off as the committer, so the person's `Signed-off-by:` is
   written out in full.
-- **An agent may add the sign-off of the person it works for**, when that person has told it to.
-  They make the sign-off their own by reviewing the change before it merges.
-- **An AI never signs off.** A sign-off certifies the
-  [Developer Certificate of Origin](https://developercertificate.org/), which only a person can do.
+- **An agent may add its person's sign-off when told to**, and the person makes it their own by
+  reviewing the change before it merges.
+- **An AI never signs off.** A sign-off certifies the Developer Certificate of Origin, which only a
+  person can do.
 - **Credit each AI that shaped a commit** with one
-  `Co-Authored-By: <model> <vendor no-reply address>` line above the sign-off, where `<model>` names
-  the model. An AI shaped a commit when it wrote a meaningful part of it: code, tests, documents or
-  the message. Completing a name, fixing spelling or reformatting does not count, and a commit you
-  wrote alone carries no such line.
-  [Git Commands](../references/Git-Commands.md#commit-with-a-sign-off) shows how to add it.
+  `Co-Authored-By: <model> <vendor no-reply address>` line above the sign-off. An AI shaped a commit
+  when it wrote a meaningful part of it: code, tests, documents or the message, but not a completed
+  name, a spelling fix or reformatting.
+  [Git Commands](../references/Git-Commands.md#commit-with-a-sign-off) shows how to add the line.
 - **Keep the credit through the squash merge.** The branch's own commit messages do not land, so
   the pull request's description ends with every `Co-Authored-By:` line its commits carry. Check
   them before you merge.
@@ -120,24 +118,22 @@ instability.
 
 ## 🤖 Agents In A Repository
 
-An agent is an AI tool that edits files and runs commands on its own. It follows every standard a
-person does, and works the way a person does.
+An agent is an AI tool that edits files and runs commands on its own. It follows every standard,
+and works the way a person does.
 
 - **It starts from the repository's `AGENTS.md`, or its README where there is none.** Before it
   changes something a document covers, it reads that document
   ([Agent Instruction Files](#-agent-instruction-files)).
-- **It runs the same `make` targets as people and continuous integration (CI)**, in the
-  repository's dev container where there is one.
-  [Environment & Technologies](Environment-&-Technologies.md#the-same-targets-everywhere) sets the
-  targets.
+- **It runs the same
+  [`make` targets](Environment-&-Technologies.md#the-same-targets-everywhere) as people and
+  continuous integration (CI)**, in the repository's dev container where there is one.
 - **It works on a topic branch**, like every change
   ([Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md)).
-- **It runs the checks before it calls work done**, and reports what it ran with each result. It
-  says what failed, what it skipped and what it could not check.
-- **It never weakens a test, or any other check, to make a change pass.**
-  [Never Weaken A Test](../distribution/Testing-Strategy.md#-never-weaken-a-test) binds AI agents as
-  it binds people, in every repository. When a test fails, the agent finds out why and fixes the
-  code, or the test if the test is wrong. When it cannot, it stops and says why.
+- **It runs the checks before it calls work done**, and reports each result: what failed, what it
+  skipped and what it could not check.
+- **It never weakens a test, or any other check, to make a change pass**, as
+  [Never Weaken A Test](../distribution/Testing-Strategy.md#-never-weaken-a-test) sets out for
+  every repository. When it cannot fix a failure, it stops and says why.
 
 ---
 
@@ -169,19 +165,17 @@ keep a person in front of every step that cannot be undone.
   if one gets through, and [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md)
   what counts as personal data.
 - **Nothing that cannot be undone, or that others will see, happens until a person asks for it or
-  approves it.** A person approves the exact command or text, not a summary of it. That covers
-  deleting what Git cannot restore, force-pushing, and changing shared data, settings or access. It
-  covers pushing, publishing, deploying, sending messages, and opening or commenting on issues and
-  pull requests too.
+  approves it**: the exact command or text, never a summary. That covers deleting what Git cannot
+  restore, force-pushing, and changing shared data, settings or access. It also covers pushing,
+  publishing, deploying, sending messages, and opening or commenting on issues and pull requests.
 - **When a permission, a hook or a check blocks it, it fixes the cause or reports the block.** It
   never gets around one with another tool, a skip flag such as `--no-verify`, or a change to its
   own settings.
 - **Its tools come only from sources you trust.** Plugins, skills and Model Context Protocol (MCP)
-  servers, which connect an agent to other systems, run with the agent's access. Pin each one's
-  version, read what it can do and the descriptions it gives the agent, and grant it the least
-  scope.
-- **A change to what steers an agent is reviewed like code**: an instruction file, a skill, a tool
-  or an agent's settings. Each one shapes every session that loads it.
+  servers run with the agent's access, so pin each one's version, read what it can do and the
+  descriptions it gives the agent, and grant it the least scope.
+- **A change to an instruction file, a skill, a tool or an agent's settings is reviewed like code**:
+  it shapes every session.
 - **Only people with write access can start an agent that changes code.** An agent in CI that reads
   issues or pull requests from people without write access holds no secrets, and its token cannot
   push code.
@@ -200,19 +194,18 @@ rules particular to the repository. Agents load it into every session, so every 
 
 ### Which Files
 
-- **`AGENTS.md` is the one shared file.** Where a repository gives agents instructions, they live
-  in an `AGENTS.md` at its root, an open format that many coding agents read. A folder with rules
-  of its own may hold its own `AGENTS.md`, and where the two differ, the one nearest the changed
-  file wins.
+- **`AGENTS.md` is the one shared file.** Where a repository gives agents instructions, they live in
+  an `AGENTS.md` at its root, an open format many coding agents read. A folder with rules of its own
+  may hold its own, and where two differ, the one nearest the changed file wins.
 - **A tool's own file is added only where the tool cannot read `AGENTS.md`, or needs something only
   it uses**: `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` and the like. It never
   repeats `AGENTS.md`. An agent that loads both reads each rule twice, and where they differ, it may
   follow either.
-- **A tool that does not read `AGENTS.md` by itself loads it through its own import or setting.**
-  Use an `@AGENTS.md` line in `CLAUDE.md`, or name `AGENTS.md` as the context file in
-  `.gemini/settings.json`. Without one, a tool may read its own file in place of `AGENTS.md`, as
-  Claude Code does. A line asking the agent to read `AGENTS.md` works only if the agent opens the
-  file. Use one only where the tool has no import or setting.
+- **Where a tool would skip `AGENTS.md`, its import or setting loads it.** Claude Code reads
+  `CLAUDE.md` in place of `AGENTS.md` wherever one exists, so that file imports it with an
+  `@AGENTS.md` line. The Gemini CLI names `AGENTS.md` as its context file in
+  `.gemini/settings.json`. A line asking an agent to read `AGENTS.md` works only if it opens the
+  file, so use one only where the tool has neither.
 - **Skills, path-specific instructions and prompt files keep the format their tool reads**, as
   [Files A Tool Reads First](../technical/Document-Styling-&-Formatting.md#files-a-tool-reads-first)
   sets out.
@@ -308,15 +301,15 @@ Each section holds only what is particular to the repository:
 
 ### Writing One
 
-- **Keep it under 200 lines.** A longer file costs context in every session and is followed less
-  reliably. Some agents also stop reading past a size limit.
-- **Link rather than copy**: the README, the standards and the docs, each by a link to its file. A
-  copy goes stale, while a link always leads to the current text.
+- **Keep it under 200 lines.** A longer file costs context in every session, is followed less
+  reliably, and may be cut off.
+- **Link to the README, the standards and the docs rather than copy them**: a copy goes stale, while
+  a link leads to the current text.
 - **Make each rule concrete enough to check**: "Run `make test` before every push", never "Test
   your changes".
 - **Run every command it gives**, and keep only those that work.
-- **Treat it as guidance, never as enforcement.** An agent can miss or misread a line, so a rule
-  that must hold is also a check, a permission or a ruleset.
+- **Treat it as guidance, not enforcement**: an agent can miss a line, so a rule that must hold is a
+  check, a permission or a ruleset too.
 - **Keep secrets and personal data out of it**, and, in a public repository, anything private.
 
 ---
@@ -345,33 +338,33 @@ and the feature gets a threat model as
 - **Let the output load nothing by itself.** A model can be made to write an address that carries
   data out. So load no image or link preview from an address that is not on an allowlist.
 - **Retrieve only what the asking user may see**, checked before the data reaches the model.
-- **Send a provider only the data the task needs**, on an account set so the provider neither
-  trains on it nor keeps it. [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md)
-  sets what may be sent at all.
+- **Send a provider only the data the task needs**, on an account set so the provider never trains
+  on it and keeps it for the shortest time it offers.
+  [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md) sets what may be sent at all.
 
 ### Limit What The Model Can Do
 
-- **Give it the fewest tools, each with the least function and permission it needs.** A tool acts
-  with the user's own access, never through a shared account with more.
-- **A person confirms each action with real consequences**, such as a payment, a deletion or a
-  message sent in their name. They see exactly what it will do first.
-- **An agent in a product never combines untrusted input, private data and a way out** without its
-  user approving each step ([Keeping Agents Safe](#-keeping-agents-safe)).
-- **Cap what each user and each run can use**: requests, tokens, cost, steps and time. A cap stops
-  the work when reached, rather than only raising an alert.
+- **Give it the fewest tools, with the least function and permission each needs**, and the user's
+  own access, never a shared account's.
+- **A person confirms each consequential act after seeing exactly what it will do**: a payment, a
+  deletion, a message in their name.
+- **An agent in a product never combines untrusted input, private data and a way out**, as
+  [Keeping Agents Safe](#-keeping-agents-safe) sets out.
+- **Cap the requests, tokens, cost, steps and time each user and each run can use**, with caps that
+  stop the work, not only raise an alert.
 
 ### Evaluate & Pin The Model
 
 - **Evaluate before you ship, and again on every change** to the prompt, the model, the retrieval
   or the tools. Run cases drawn from real tasks, edge cases and attacks included, in CI like any
   test ([Testing Strategy](../distribution/Testing-Strategy.md)). Set the pass mark before the run.
-- **Test its defenses as an attacker who knows them would.** An attack that fails from a fixed list
-  can still succeed once it adapts to the defense.
+- **Test its defenses as an attacker who knows them would**: an attack that fails from a fixed list
+  can succeed once it adapts.
 - **Pin the model.** Call a version its provider keeps fixed, never an alias that can move to
   another model, and record it with the other dependencies. Take models, datasets and adapters only
   from sources you can verify.
-- **Change the model as you would a dependency**: run the evaluations on the candidate, compare the
-  results, then switch. Do it before the provider retires the old model.
+- **Change the model as you would a dependency**: evaluate the candidate, compare, and switch
+  before the old model retires.
 
 ### Keep People In Charge
 
@@ -380,8 +373,8 @@ and the feature gets a threat model as
 - **Ground answers in sources the feature can show**, and mark what is unverified.
 - **A person can override any decision it makes about someone, and switch it off.** Anyone it
   affects can appeal to a person.
-- **Watch it in production**: log the model version, and inputs and outputs without personal data.
-  Track quality and cost too, as [Observability](../operations/Observability.md) sets out.
+- **Watch it in production**: log the model version, and inputs and outputs without personal data,
+  and track quality and cost ([Observability](../operations/Observability.md)).
 
 ---
 
@@ -406,57 +399,6 @@ and the feature gets a threat model as
 - [Document Styling & Formatting](../technical/Document-Styling-&-Formatting.md): the style every
   agent instruction file follows.
 - [Glossary](../references/Glossary.md): the terms this standard uses.
-
-The sources behind it:
-
-- GitHub's
-  [Risks And Mitigations For GitHub Copilot Cloud Agent](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/risks-and-mitigations)
-  and
-  [Review AI-Generated Code](https://docs.github.com/en/copilot/tutorials/review-ai-generated-code):
-  what an agent may do, and how to review what it makes.
-- GitHub's
-  [Custom Instructions For GitHub Copilot](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions)
-  and
-  [Support For Different Types Of Custom Instructions](https://docs.github.com/en/copilot/reference/custom-instructions-support):
-  which instruction files GitHub reads, and where.
-- [AGENTS.md](https://agents.md/): the shared format for agent instructions.
-- Claude Code's [How Claude Remembers Your Project](https://code.claude.com/docs/en/memory), the
-  Gemini CLI's
-  [Provide Context With GEMINI.md Files](https://github.com/google-gemini/gemini-cli/blob/HEAD/docs/cli/gemini-md.md)
-  and Codex's
-  [Custom Instructions With AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md):
-  how each loads instructions.
-- Claude Code's [Security](https://code.claude.com/docs/en/security) and
-  [Choose A Permission Mode](https://code.claude.com/docs/en/permission-modes): approval
-  prompts, and where to turn them off.
-- OpenSSF's
-  [Security-Focused Guide For AI Code Assistant Instructions](https://best.openssf.org/Security-Focused-Guide-for-AI-Code-Assistant-Instructions.html).
-- The Linux kernel's
-  [AI Coding Assistants](https://docs.kernel.org/process/coding-assistants.html) and
-  [Kernel Guidelines For Tool-Generated Content](https://docs.kernel.org/process/generated-content.html):
-  who answers for AI-written code, who signs it off, and what to disclose.
-- [We Have A Package For You!](https://arxiv.org/abs/2406.10279): how often code models invent
-  package names.
-- OWASP's [Top 10 For LLM Applications](https://genai.owasp.org/llm-top-10/) and
-  [Top 10 For Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/).
-- Meta's [Agents Rule Of Two](https://ai.meta.com/blog/practical-ai-agent-security/): the three
-  things one agent session never combines without a person.
-- The Model Context Protocol's
-  [Security Best Practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices).
-- NIST's [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) and
-  its [Generative AI Profile](https://doi.org/10.6028/NIST.AI.600-1).
-- DORA's [State Of AI-Assisted Software Development](https://dora.dev/research/2025/dora-report/)
-  and Google Cloud's
-  [From Adoption To Impact](https://cloud.google.com/blog/products/ai-machine-learning/from-adoption-to-impact-putting-the-dora-ai-capabilities-model-to-work):
-  AI amplifies strengths and weaknesses, and small batches keep it stable.
-- [Regulation (EU) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng), the AI Act,
-  Article 50: telling people they are dealing with an AI.
-- Anthropic's
-  [Model IDs And Versioning](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions)
-  and
-  [Define Success Criteria And Build Evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests),
-  and OpenAI's [Deprecations](https://developers.openai.com/api/docs/deprecations): pinned models,
-  evaluations, and how models are retired.
 
 ---
 
