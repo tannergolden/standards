@@ -272,6 +272,24 @@ long-lived branches; every other branch is a topic branch, living until its pull
   GitHub's example of it covers issues only, closing them as not planned; the same action's pull
   request settings cover the rest.
 
+An issue or a pull request that waits on its author moves through these states:
+
+```mermaid
+stateDiagram-v2
+    accTitle: How an issue or pull request goes stale and closes
+    accDescr: An open issue or pull request waits on its author once someone asks a question or a change. When the author answers, it is open again. After 30 days with no activity it is stale, and a comment warns that it closes in 14 days. An answer returns it to open; with no answer, it closes. An open item also closes when it is completed, not planned, or a duplicate.
+    direction LR
+    state "Waiting on author" as Waiting
+    [*] --> Open
+    Open --> Waiting: Question asked
+    Waiting --> Stale: 30 days quiet
+    Stale --> Closed: 14 days, no answer
+    Waiting --> Open: Answered
+    Stale --> Open: Answered
+    Open --> Closed: Done or not planned
+    Closed --> [*]
+```
+
 ---
 
 ## 🏁 Archiving A Repository
