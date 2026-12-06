@@ -478,7 +478,7 @@ DORA warns that integrations for precise data might not be worth that first inve
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Guiding Principles](../introduction/Guiding-Principles.md): why every build is repeatable, every
   change has a way back, and delivery is measured.
 - [Environment & Technologies](../introduction/Environment-&-Technologies.md): the commands every
