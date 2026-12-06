@@ -199,7 +199,18 @@ each decision's reason, and [Repository Hygiene](../operations/Repository-Hygien
 **A person answers for every change, and for all an AI produces for it: only a person can take
 responsibility for what ships.**
 
-Carried out in [Artificial Intelligence](Artificial-Intelligence.md).
+**Every tool that writes to a repository follows the same standards as a person.** That covers a
+bot such as Dependabot, a workflow, an action and a script, in each commit, branch, pull request,
+label, comment, release and tag it makes. Configure each tool to meet the standards. Where a tool
+has no setting for a rule, as Dependabot has none for its pull request description or its
+sign-off, a shared workflow or the person reviewing brings its work in line before it merges, and
+the person who merges answers for it. The history, the checks and the release notes read every
+change the same way, so one tool let off a rule breaks them for everyone.
+
+Carried out in [Artificial Intelligence](Artificial-Intelligence.md), and for tools in
+[Conventional Commits](../distribution/Conventional-Commits.md),
+[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) and
+[Dependency Management](../operations/Dependency-Management.md).
 
 ---
 
