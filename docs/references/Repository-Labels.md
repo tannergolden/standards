@@ -137,6 +137,11 @@ copied as they stand, and says when to apply the label.
 | `priority: medium`   | `#fbca04` | 🟡 Normal. Standard scheduled work. Important but does not block a release.                | Planned work that matters but blocks nothing                        |
 | `priority: low`      | `#0e8a16` | 🟢 Optional. Nice-to-have features or cosmetic tweaks. Pick up when time permits.          | A nice-to-have or a cosmetic fix, done when time allows             |
 
+An incident's issue takes `priority: critical` for a SEV-1 and `priority: high` for a SEV-2, the
+levels [Incident Response & Postmortems](../operations/Incident-Response-&-Postmortems.md) defines.
+An accessibility barrier that stops someone finishing a main task takes `priority: high` at least,
+as [Accessibility](../technical/Accessibility.md) sets out.
+
 ### Semantic Versioning
 
 On pull requests only: the version change a pull request makes under
