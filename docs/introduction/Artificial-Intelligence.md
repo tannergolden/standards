@@ -180,6 +180,24 @@ keep a person in front of every step that cannot be undone.
   issues or pull requests from people without write access holds no secrets, and its token cannot
   push code.
 
+This diagram shows how an agent's work reaches a long-lived branch, with a person in front of each
+step that others will see.
+
+```mermaid
+sequenceDiagram
+    accTitle: How an agent's work reaches a long-lived branch
+    accDescr: A person gives an agent a task. The agent works on a topic branch and runs the checks. It shows the person the exact command to push the branch and open a pull request, and runs it only once the person approves. The person then reviews the pull request on GitHub and merges it.
+    participant Person
+    participant Agent
+    participant GitHub
+    Person->>Agent: Gives a task
+    Agent->>Agent: Works on a topic branch, runs the checks
+    Agent->>Person: Shows the exact commands
+    Person->>Agent: Approves it
+    Agent->>GitHub: Pushes, opens a pull request
+    Person->>GitHub: Reviews and merges
+```
+
 > [!CAUTION]
 > Never give one agent session all three: untrusted input, access to secrets or private data, and a
 > way to change things or send data out. Where a task needs all three, split it across fresh
