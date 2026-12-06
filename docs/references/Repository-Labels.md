@@ -64,8 +64,8 @@ that calls them. Between them, the forms set `type: bug`, `type: feature`, `type
 
 A run that Dependabot or a fork starts holds a read-only token, so it cannot label. The Pull Request
 Labels and Pull Request Size workflows label those pull requests in a daily run instead, and Merge
-Conflict on the next push to their base. Issue Status labels an issue such a pull request closes
-only once the merge closes it.
+Conflict on the next push to their base. Issue Status gives the issues such a pull request closes
+their status in its daily catch-up.
 
 ---
 
@@ -333,16 +333,18 @@ for the same reason. So do the labels Dependabot adds for each ecosystem, such a
 
 ## 🔧 Adding & Changing Labels
 
-A label lives in the repository it was made in, and a change there reaches no other: make the change
-by hand in every repository with it.
+A label lives in the repository it was made in, and a change there reaches no other. The account's
+[Repository Settings Workflow][workflow] carries the shared set to every repository: it creates each
+label a repository lacks, and corrects one whose name, color or description differs from its row.
+It never deletes a label, so renaming and retiring one stay by hand.
 
-- **Add the set when you set a repository up.** It starts with GitHub's defaults alone, and an issue
-  form skips any label the repository lacks. Copy the rest from a repository that carries the full
-  set, then check each against its row here.
-- **Change a shared label here first**, in a pull request, then make the same change in every
-  repository.
-- **Rename a label by editing its name**, and every issue and pull request that carries it keeps it.
-  Never delete a label to replace it: deleting takes it off every item that carries it.
+- **Run the settings workflow when you set a repository up.** A repository starts with GitHub's
+  defaults alone, and an issue form skips any label the repository lacks.
+- **Change a shared label here first**, in a pull request, then run the settings workflow.
+- **Rename a label by editing its name** in every repository that has it, before the settings
+  workflow runs with its new row, or the workflow creates the new name beside the old one. Every
+  issue and pull request that carries it keeps it. Never delete a label to replace it: deleting
+  takes it off every item that carries it.
 - **Retire a label** by removing its row here, then deleting it only where nothing carries it, so
   closed issues keep their history.
 - **A repository may add labels of its own**, such as an `area:` for a part only it has. It never
@@ -352,7 +354,8 @@ by hand in every repository with it.
   fits; a color no other label with its prefix uses; and a description that starts with one emoji
   and fits GitHub's limit of 100 characters.
 
-GitHub's command line, `gh`, copies, creates and renames labels in one line each. Add
+GitHub's command line, `gh`, copies, creates and renames labels in one line each, for a change the
+workflow does not make. Add
 `--repo <owner>/<repository>` to act on a repository other than the one you are in.
 
 ```bash
@@ -403,6 +406,8 @@ These find the work triage looks for:
   stale, and when it closes.
 - [Security & Secrets](../operations/Security-&-Secrets.md): how a vulnerability is reported
   privately.
+
+[workflow]: https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md
 
 ---
 
