@@ -67,29 +67,35 @@ same; only the enforcement is missing.
 Every repository carries these rulesets, named for their purpose and set **Active**. The table shows
 what the branch rulesets hold; the sections after it say why, and describe the tag ruleset.
 
-| Rule               | Integration                                    | Promotion                             | Experimental                        |
-| :----------------- | :--------------------------------------------- | :------------------------------------ | :---------------------------------- |
-| **Targets**        | The default branch, and `Development`          | `Preview` and `Release`               | `Experimental`                      |
-| **Pull request**   | Required, with squash merges only              | Required                              | Not required                        |
-| **Status checks**  | Required, on a branch up to date with its base | Not required                          | Not required                        |
-| **Linear history** | Required                                       | Not required                          | Not required                        |
-| **Signed commits** | Required                                       | Required                              | Not required                        |
-| **Approvals**      | Zero while one maintainer works alone          | Zero while one maintainer works alone | None: no pull request rule          |
-| **Force pushes**   | Blocked                                        | Blocked                               | Allowed to anyone with write access |
-| **Deletion**       | Blocked                                        | Blocked                               | Blocked                             |
-| **Bypass list**    | The repository admin role: the owner           | Empty                                 | Empty                               |
+| Rule               | Integration                           | Preview           | Release                  | Experimental          |
+| :----------------- | :------------------------------------ | :---------------- | :----------------------- | :-------------------- |
+| **Targets**        | The default branch, and `Development` | `Preview`         | `Release`                | `Experimental`        |
+| **Pull request**   | Required                              | Required          | Required                 | Not required          |
+| **Merge methods**  | Squash, and merge commit              | Merge commit only | Merge commit, and squash | Any: no pull request  |
+| **Status checks**  | Required, on an up-to-date branch     | Required          | Required                 | Not required          |
+| **Code scanning**  | Required if public                    | Not required      | Not required             | Not required          |
+| **Signed commits** | Required                              | Required          | Required                 | Not required          |
+| **Approvals**      | Zero while one maintainer works alone | As Integration    | As Integration           | None: no pull request |
+| **Force pushes**   | Blocked                               | Blocked           | Blocked                  | Open to write access  |
+| **Deletion**       | Blocked                               | Blocked           | Blocked                  | Blocked               |
+| **Bypass list**    | The repository admin role: the owner  | Empty             | Empty                    | Empty                 |
+
+Each branch takes the merge method its pull requests need. A topic branch, a hotfix included, lands
+by squash. A promotion and the back-merge of `Release` into `Development` land by merge commit, so
+the commits they carry stay in the history, as
+[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md#-merging) sets out.
+No ruleset requires linear history, which would refuse those merge commits.
 
 ### The Integration Ruleset
 
 The integration ruleset holds the branch that topic branches merge into. It targets `Development` by
 name, and the default branch as such, so it follows the default through each phase.
 
-- **Require a pull request before merging**, with squash as the only merge method, as
-  [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out.
+- **Require a pull request before merging**, with squash and merge commits as its merge methods.
 - **Require status checks to pass before merging**, with **Require branches to be up to date before
   merging**, as [Required Checks](#-required-checks) sets out.
-- **Require linear history**: a second guard, so no merge commit lands even if the allowed merge
-  methods widen.
+- **Require code scanning results** on a public repository, as [Code Scanning](#code-scanning) sets
+  out.
 - **Require signed commits**, as [Signed Commits](#-signed-commits) sets out.
 - **Block force pushes** and **Restrict deletions**: the history others build on never moves, and
   the branch cannot be removed.
@@ -110,16 +116,22 @@ that role. The owner uses the bypass only for what a rule cannot express:
 > among the rule insights. The owner uses it for those jobs alone, and merges by pull request like
 > everyone else.
 
-### The Promotion Ruleset
+### The Promotion Rulesets
 
-The promotion ruleset holds `Preview` and `Release`, which carry what is about to ship and what has
-shipped. It requires a pull request and signed commits, and blocks force pushes and deletion.
+The Preview and Release rulesets hold the branches that carry what is about to ship and what has
+shipped. Each requires a pull request, the [Required Checks](#-required-checks) and signed
+commits, and blocks force pushes and deletion. They differ
+in merge methods alone: `Preview` takes only promotions, and `Release` also takes squashed hotfixes.
 
-Its bypass list is empty, so the owner cannot rewrite or delete these branches by accident either.
-Doing that takes disabling the ruleset first, a deliberate step. Blocking deletion also stops GitHub
-deleting `Preview` or `Release` as a head branch, when a pull request from it merges. The ruleset
-sets no merge method of its own, so the repository's merge settings apply, as
-[Repository Settings](Repository-Settings.md) sets out.
+- **Required checks gate every merge**, so a hotfix pull request into `Release` cannot merge
+  unchecked, and neither can a promotion.
+- **No up-to-date rule.** A promotion's head never holds the merge commit the last promotion left on
+  its base, so it could never count as up to date. Never update a promotion's head from its base:
+  that merge would land on the lower tier.
+
+Their bypass lists are empty, so the owner cannot rewrite or delete these branches by accident
+either. Doing that takes disabling a ruleset first, a deliberate step. Blocking deletion also keeps
+GitHub from deleting `Preview` or `Release` as the head branch of a merged promotion.
 
 ### The Experimental Ruleset
 
@@ -150,8 +162,8 @@ release's tag and assets, and keeps the tag name from ever being reused.
 
 ## ✅ Required Checks
 
-The integration ruleset requires these checks to pass before a pull request merges. They are named
-here by what they do;
+The integration, Preview and Release rulesets require these checks to pass before a pull request
+merges. They are named here by what they do;
 [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md) defines
 each one and the job that reports it.
 
@@ -164,7 +176,7 @@ each one and the job that reports it.
 - **The sign-off check**: every commit carries its author's `Signed-off-by:` trailer, as
   [Conventional Commits](../distribution/Conventional-Commits.md) sets out.
 
-The ruleset requires them this way:
+Each ruleset requires them this way:
 
 - **Each check names GitHub Actions as its source.** Anyone with write access can set a status under
   any name. A check tied to the app that runs it counts only when that app reports it.
@@ -174,12 +186,31 @@ The ruleset requires them this way:
 - **The ruleset names each check exactly as it reports.** A job reports under its job name, and a
   job in a reusable workflow as `<job name> / <reusable job name>`. Required checks ignore which
   workflow, matrix entry or event reported them, so no two jobs share a name.
-- **Checks pass on the pull request's last commit, on a branch up to date with its base.** A pull
-  request that falls behind is updated before it merges, so what the checks passed is what lands.
+- **Checks pass on the pull request's last commit**, which the integration ruleset also holds up to
+  date with its base.
 
 A merge queue would test the merged result without updating each branch by hand. GitHub offers one
 only to repositories owned by an organization, so this account uses the up-to-date rule in its
 place.
+
+A repository with no workflows, such as one of documents only, has no job to report a check, so its
+rulesets leave out the status checks rule, and keep every other rule this standard sets.
+
+### Code Scanning
+
+On a public repository, the integration ruleset also turns on **Require code scanning results**,
+with CodeQL as the required tool and **Security alerts** set to **High or higher**. A pull request
+then cannot merge while code scanning finds an open alert at that level, or while its analysis is
+missing or still running. **Alerts** stays at **None**, so only security alerts block.
+
+The rule needs results for each change, so turn it on once the repository holds a language CodeQL
+reads. The promotion rulesets leave it out: default setup scans pull requests into the default
+branch and protected branches, and a missing analysis would hold a promotion or a hotfix. What they
+carry was scanned on its way into the integration branch, and a hotfix is scanned when its
+back-merge reaches it.
+
+A private repository on a personal account has no code scanning: review covers it
+([Security & Secrets](Security-&-Secrets.md)).
 
 ---
 
@@ -212,14 +243,14 @@ approve pull requests: one switch grants both. An AI agent's approval never coun
 
 ## 🔐 Signed Commits
 
-The integration and promotion rulesets require signed commits: every commit a pull request brings
+Every ruleset but the experimental one requires signed commits: every commit a pull request brings
 in shows as **Verified** on GitHub.
 [Conventional Commits](../distribution/Conventional-Commits.md) makes signing the rule; the rulesets
 make it hold where nobody can skip it.
 
 - **GitHub checks every commit the pull request introduces**, the topic branch's own included. A
-  squash merge lands one commit that GitHub signs itself, but an unsigned commit on the topic branch
-  still blocks it.
+  squash or merge commit that GitHub makes is signed by GitHub, but an unsigned commit on the topic
+  branch still blocks it.
 - **An unverifiable signature counts as none**: an **Unverified** commit is blocked, but under
   vigilant mode a **Partially verified** one passes.
 - **A bot's commit is Verified only when the bot makes it through GitHub's API as itself**, with no
@@ -238,12 +269,12 @@ integration ruleset moves with it, because it targets the default branch rather 
 - **While `Experimental` is the default**, the integration ruleset holds it like `Development`:
   changes arrive by pull request with passing checks, and only the owner may push or force-push.
 - **Once `Development` is the default**, `Experimental` keeps only its own ruleset.
-- **Once `Release` is the default**, the integration and promotion rulesets both hold it, and every
-  rule of both applies. The promotion ruleset names nobody in its bypass list, so even the owner
+- **Once `Release` is the default**, the integration and Release rulesets both hold it, and every
+  rule of both applies. The Release ruleset names nobody in its bypass list, so even the owner
   cannot push to `Release` directly, force-push it or delete it.
 - **To archive**, the owner pushes the last changes to an `Archived` branch, which no ruleset
-  targets yet. The owner sets the promotion and experimental rulesets to **Disabled** first, since
-  GitHub would refuse to move the default off `Release` while the promotion ruleset holds it.
+  targets yet. The owner sets the Preview, Release and experimental rulesets to **Disabled** first,
+  since GitHub would refuse to move the default off `Release` while the Release ruleset holds it.
   Making `Archived` the default then brings it under the integration ruleset. The owner deletes the
   other long-lived branches, `Development` through the bypass. The release tags ruleset stays, since
   the tags outlive the branches.
@@ -259,7 +290,7 @@ The owner sets each ruleset by hand, in each repository, under **Settings > Rule
 2. On the integration ruleset alone, add the repository admin role to the bypass list, set to
    **Always allow**.
 3. Add its targets, and select the rules [The Rulesets](#-the-rulesets) lists, with the settings
-   this standard gives them.
+   this standard gives them, **Allowed merge methods** included.
 4. Create it, then open the repository's rules page (`/rules`) and confirm that each branch and tag
    shows the rulesets it should.
 
@@ -284,8 +315,9 @@ page (`/rules`) lists every active ruleset.
 | A required check was not set by the expected GitHub App                    | A status under that name came from another source                                          | Run the check again from its workflow; a status set by hand never counts                |
 | The branch is out of date with the base branch                             | The base moved after the checks ran                                                        | Update the branch from the merge box, or rebase it and push with `--force-with-lease`   |
 | Unsigned or Unverified commits block the merge                             | A commit on the topic branch is not Verified                                               | Set up signing, rewrite the branch's commits signed, and push with `--force-with-lease` |
+| The merge method you chose is not allowed                                  | The branch's ruleset allows only the methods its pull requests need                        | Squash a topic branch; merge a promotion or the back-merge with a merge commit          |
 | A push to a long-lived branch is refused                                   | Changes reach it only by pull request                                                      | Push a topic branch and open a pull request                                             |
-| A force push to `Preview` or `Release` is refused                          | The promotion ruleset blocks it for everyone                                               | Land the change through a pull request                                                  |
+| A force push to `Preview` or `Release` is refused                          | Its ruleset blocks it for everyone                                                         | Land the change through a pull request                                                  |
 | GitHub refuses to change the default branch                                | A ruleset that blocks force pushes holds the branch, and its bypass list does not name you | The owner sets that ruleset to **Disabled** for the change, then back to **Active**     |
 
 ---
