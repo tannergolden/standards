@@ -268,7 +268,7 @@ Once `Release` is the default, every fix is an ordinary topic branch cut from it
 - [Testing Strategy](Testing-Strategy.md): the failing test every fix brings, a hotfix included.
 - [Git Commands](../references/Git-Commands.md): the commands that carry out each step.
 - [Glossary](../references/Glossary.md): the terms these documents use.
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 
 ---
 
