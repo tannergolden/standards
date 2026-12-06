@@ -47,6 +47,7 @@ Each standard sets how every repository on this account works, and gives the rea
 | Design a feature or an interface    | [Design & Architecture Decisions](technical/Design-&-Architecture-Decisions.md), [API Design & Versioning](technical/API-Design-&-Versioning.md) and [Accessibility](technical/Accessibility.md)                                                                                    |
 | Make a change                       | [Branching Strategy & Workflow](distribution/Branching-Strategy-&-Workflow.md), [Conventional Commits](distribution/Conventional-Commits.md), [Testing Strategy](distribution/Testing-Strategy.md) and [Pull Requests & Code Reviews](distribution/Pull-Requests-&-Code-Reviews.md) |
 | Change a schema or its data         | [Database Changes & Migrations](distribution/Database-Changes-&-Migrations.md)                                                                                                                                                                                                      |
+| Add or change a workflow            | [Continuous Integration & Delivery](distribution/Continuous-Integration-&-Delivery.md), then [Universal Workflows](distribution/Universal-Workflows.md)                                                                                                                             |
 | Ship a change                       | [Continuous Integration & Delivery](distribution/Continuous-Integration-&-Delivery.md), then [Releases & Versioning](distribution/Releases-&-Versioning.md)                                                                                                                         |
 | Launch or run a service             | [Observability](operations/Observability.md), then [Performance & Reliability](operations/Performance-&-Reliability.md)                                                                                                                                                             |
 | Handle personal data                | [Privacy & Data Handling](operations/Privacy-&-Data-Handling.md)                                                                                                                                                                                                                    |
@@ -78,6 +79,7 @@ How a change moves from a branch to a release.
 | [Testing Strategy](distribution/Testing-Strategy.md)                                   | What is tested, at which size, and how tests stay fast, reliable and meaningful                                      |
 | [Pull Requests & Code Reviews](distribution/Pull-Requests-&-Code-Reviews.md)           | How a change is sized, opened, described, reviewed and merged                                                        |
 | [Continuous Integration & Delivery](distribution/Continuous-Integration-&-Delivery.md) | How each change is checked, built once, promoted and deployed only through its pipeline                              |
+| [Universal Workflows](distribution/Universal-Workflows.md)                             | Which workflows every repository calls from the `.github` hub, which it keeps for itself, and the rules for each     |
 | [Database Changes & Migrations](distribution/Database-Changes-&-Migrations.md)         | How a schema or its data changes, from writing a migration to running it in each environment                         |
 | [Releases & Versioning](distribution/Releases-&-Versioning.md)                         | How a release is numbered, tagged, described, shipped and rolled back                                                |
 
@@ -134,7 +136,7 @@ What to look up while you work.
 - [Engineering Standards](../README.md): this repository's front page, with where to ask and the
   rights reserved.
 - The account's [`.github` repository](https://github.com/tannergolden/.github): the community
-  health files every repository shares.
+  health files every repository shares, and the universal workflows every repository calls.
 
 ---
 
