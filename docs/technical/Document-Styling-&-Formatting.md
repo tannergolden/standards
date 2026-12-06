@@ -24,13 +24,13 @@ _Say it plainly, say it once, and put it where the reader looks._
 ## 💡 What It Covers
 
 Every Markdown document in every repository on this account follows this standard, whoever or
-whatever writes it: READMEs, everything under `docs/`, community health files and templates. A
+whatever writes it: READMEs, all of `docs/`, community health files and templates. A
 repository's own documents may set another rule for its own files, and theirs then wins.
 
 Three aims decide every rule below:
 
-- **The reader finds what they came for, fast.** The point comes first, and every document has the
-  same shape, so nothing is learned twice.
+- **The reader finds what they came for, fast.** The point comes first, and documents share one
+  shape, so nothing is learned twice.
 - **Every reader can use it**: on a phone, in dark mode, through a screen reader, or as an AI agent
   reading the source.
 - **It stays true without upkeep.** Each fact lives in one place, and nothing in the text dates by
@@ -76,17 +76,15 @@ repository may add rules of its own for its notes, such as the fields and types 
 - **Put the point first**: the answer, the rule or the command, then the reasons, so a reader who
   stops early still has what they came for.
 - **Give each document one job.** A tutorial teaches by doing, a guide gets a task done, a reference
-  is looked up, and an explanation says why. Mixed in one document, each gets in the way of the
-  others ([Diátaxis](https://diataxis.fr/)), so a standard states its rules and links to the guide
-  that walks through them.
+  is looked up, and an explanation says why. Mixed together, each hinders the others (Diátaxis), so
+  a standard states its rules and links the guide that walks through them.
 - **Talk to the reader**: "you", the active voice and the present tense. Start each step with its
   verb: "Run `make setup`."
 - **One idea to a sentence**, in fewer than 26 words, and one topic to a paragraph of a few
   sentences.
 - **Be specific**: name the file, the command, the setting and the number.
-- **Define a term where it first appears**, or link it to the
-  [Glossary](../references/Glossary.md). Spell out an abbreviation the first time, unless every
-  reader knows it, such as API or URL.
+- **Define a term at first use**, or link the [Glossary](../references/Glossary.md). Spell out an
+  abbreviation at first use, unless all readers know it, such as API or URL.
 - **Use "they"** for a person whose pronouns you do not know.
 
 ### Plain Words
@@ -101,7 +99,7 @@ none of these appears in a document, a commit message or a pull request:
   conclusion, it's worth noting, it's important to remember.
 - **Habits**: restating the question before answering it; hollow affirmations ("great question",
   "certainly", "absolutely", "of course", "I'd be happy to"); padding before the point; bullets
-  where prose would read better; and language that sounds polished but says nothing specific.
+  where prose would read better; and polished language that says nothing specific.
 
 ### Inclusive Words
 
@@ -195,14 +193,14 @@ inside it is the same.
   `CODE_OF_CONDUCT.md`, `pull_request_template.md`, `ISSUE_TEMPLATE/`, `AGENTS.md`, `_config.yml`,
   and a Python module, which cannot hold a hyphen. Outside those, no name anywhere in a repository
   uses `_` as a space.
-- **A fill-in document lives under `docs/templates/`**, carries `type: template`, and never has
+- **A fill-in document lives in `docs/templates/`**, carries `type: template`, and never has
   "template" in its name: `Implementation-Plan.md`.
-- **The title and Heading 1 are in capitals**: `📝 DOCUMENT STYLING & FORMATTING`. An agent
-  instruction file keeps its title in mixed case: `🤖 Agent Instructions`.
+- **The title and Heading 1 are in capitals**: `🔒 BRANCH PROTECTION`. An agent instruction file uses
+  mixed case: `🤖 Agent Instructions`.
 - **Capitals stop at the title**: no sentence is written in them, and they never mark emphasis.
 - **Every other heading capitalizes each word**: `## 🚀 Quick Start`, `### Writing That Stays True`.
-- **A rename updates every link to the file in the same change**, in every form a link can take:
-  as written, `%20`-encoded, `%26`-encoded and `&amp;`-escaped.
+- **A rename updates every link to it in the same change**, in every form: as written,
+  `%20`-encoded, `%26`-encoded and `&amp;`-escaped.
 
 ---
 
@@ -239,8 +237,8 @@ _A principle that belongs to this document alone._
 
 - **The description and the tagline end in a full stop.** Without one, markdownlint's MD036 takes a
   line of bold or italic text for a heading.
-- **The description stays on one line** because it is read as a masthead: one that wraps turns the
-  centered block into an uneven stack the eye skips.
+- **The description stays on one line**: one that wraps turns the centered block into an uneven
+  stack the eye skips.
 - **No document carries badges.**
 
 ---
@@ -266,7 +264,7 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
 ```
 
 - **The closing line** is the document's point in a few words, unique to it, and ends in a full
-  stop. Never "End of file", and never one shared across documents.
+  stop. Never "End of file".
 - **The credit line** is the same on every page.
 - **Only the root README states the rights**, after the credit: `All rights reserved.` where the
   repository has no license, or `Distributed under the terms in [LICENSE](/LICENSE).` where it has
@@ -306,7 +304,7 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
 - **Every heading is unique in its document**, so its anchor is too. GitHub makes the anchor by
   lowercasing the heading, dropping punctuation and emoji, and turning each space into a hyphen:
   `## 🚀 Quick Start` becomes `#-quick-start`. An emoji written with the variation selector U+FE0F,
-  such as ⚙️ or 🛠️, leaves `%EF%B8%8F` in the anchor, so a heading other pages link to uses an
+  such as ⚙️ or 🛠️, leaves `%EF%B8%8F` in the anchor, so a heading others link to uses an
   emoji without one.
 - **No table of contents is kept by hand.** GitHub draws one from the headings, and one kept by hand
   goes stale.
@@ -317,13 +315,15 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
 - **Link text says where the link goes**, read on its own:
   [Branch Protection](../operations/Branch-Protection.md), never "click here", "this page" or a
   bare address. Two links with the same text go to the same place.
-- **Inside a repository, link relatively**: `../operations/Branch-Protection.md`. A relative link
-  works on every branch, in a fork and after a rename.
+- **Inside a repository, link relatively**: `../operations/Branch-Protection.md`. It works on every
+  branch, in a fork and after a rename.
 - **Into another repository, link with `blob/HEAD/`**, which follows that repository's default
   branch: `https://github.com/tannergolden/.github/blob/HEAD/README.md`. Pin a tag or a commit only
   when the link must never move.
-- **Outside GitHub, link the primary source** over HTTPS: the specification, the project's own
-  documentation, the standard itself.
+- **Link outside rarely**: only where the reader needs the source a rule adopts, and only to a
+  permanent, versioned address, such as an RFC, a W3C Recommendation or a versioned specification.
+  Otherwise name it in words; for GitHub, name the menu path instead.
+- **See Also links related documents only**, never a list of outside sources, which goes stale.
 - **Never link or name a private repository** in a public one.
 
 ### Code
@@ -345,16 +345,27 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
   item has the same three or more attributes. A one-column table is a list, and a list has at least
   two items.
 - **List items share one form**: all sentences, or all fragments.
-- **A table has a header row**, and its first column names the row. Text aligns left and numbers
-  right. A table is never used for layout, and no cell is left empty.
+- **A table has a header row**, its first column names the row, and text aligns left, numbers right.
+  No layout tables, and no empty cells.
 - **A task list (`- [ ]`) in a file cannot be ticked.** GitHub draws its boxes disabled there, and
   lets a reader tick them only in an issue, a pull request or a comment, so a task list in a file is
   a checklist to copy into one of those.
 
+### Short Last Lines
+
+A document is judged as GitHub renders it, not as its source reads. The source wraps at about 100
+characters, but the page wraps at the reader's width, so read the rendered page, in the file view
+or the pull request's rich diff, before it merges.
+
+- **No paragraph or list item ends on a last line of one to six words** at desktop width. Tighten
+  it to lose that line, or lengthen it a little so the last line carries weight, never with filler
+  or by dropping a needed fact.
+- **A list item that runs a few words past one line is tightened to fit on one.**
+
 ### Alerts
 
 GitHub draws five alerts. Use one only where a reader who missed it would be worse off: one or two
-in a document, never two in a row, and never inside another element.
+in a document, never two in a row, and never inside another element, where GitHub cannot draw it.
 
 | Alert          | For                                            |
 | :------------- | :--------------------------------------------- |
@@ -381,10 +392,10 @@ collapse a step a reader must follow, or a rule.
 - **Every image carries alt text** that says what the image tells the reader here, not that it is an
   image. An image that adds nothing takes empty alt text, `![](...)`, so a screen reader skips it.
 - **A chart, a diagram or a screenshot that says more than a sentence can** keeps its alt text short
-  and is described in full in the text beside it.
+  and is described in full beside it.
 - **Text stays text.** A screenshot never holds the only copy of a command, a setting or an error.
-- **An image reads in light and dark mode**: a `<picture>` element with a source for
-  `prefers-color-scheme: dark`, or an image that works on both backgrounds.
+- **An image reads in light and dark mode**: a `<picture>` with a source for
+  `prefers-color-scheme: dark`, or one that works on both.
 - **Nothing moves for more than five seconds, and nothing flashes more than three times a second.**
   An animation stops within five seconds, or the steps are shown as still images.
 - **Images live in the repository**, under `assets/` or beside their document: SVG for drawings and
@@ -423,17 +434,18 @@ is free.
 
 What a tool can check, a tool checks. Before a document merges, it passes:
 
-| Tool                                                       | Checks                                                                                                                                  |
-| :--------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| [Prettier](https://prettier.io/)                           | The formatting. `proseWrap` stays at `preserve`, so every line keeps its wrapping                                                       |
-| [markdownlint](https://github.com/DavidAnson/markdownlint) | The structure: headings, lists and code blocks. Line length (MD013) and inline HTML (MD033) are off, for the centered header and footer |
-| [lychee](https://github.com/lycheeverse/lychee)            | Every link and anchor, resolving `/` from the repository root                                                                           |
-| [typos](https://github.com/crate-ci/typos)                 | The spelling                                                                                                                            |
-| [Vale](https://vale.sh/)                                   | Optionally, the plain words                                                                                                             |
+| Tool         | Checks                                                                                                                                  |
+| :----------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| Prettier     | The formatting. `proseWrap` stays at `preserve`, so every line keeps its wrapping                                                       |
+| markdownlint | The structure: headings, lists and code blocks. Line length (MD013) and inline HTML (MD033) are off, for the centered header and footer |
+| lychee       | Every link and anchor, resolving `/` from the repository root                                                                           |
+| typos        | The spelling                                                                                                                            |
+| Vale         | Optionally, the plain words                                                                                                             |
 
 A person checks the rest in review, reading the document rendered in the rich preview of the pull
 request's changed files: that the description says when to read it, that the writing is plain, that
-the closing line belongs to it alone, and that every claim still holds.
+no paragraph or list item ends on a short last line, that the closing line belongs to it alone, and
+that every claim still holds.
 
 ---
 
@@ -445,18 +457,6 @@ the closing line belongs to it alone, and that every claim still holds.
 - [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md): how a change to
   a document is reviewed.
 - [Glossary](../references/Glossary.md): the terms these documents use.
-
-The sources behind it:
-
-- [Basic Writing And Formatting Syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax):
-  what GitHub renders, and how.
-- [Google Developer Documentation Style Guide](https://developers.google.com/style) and the
-  [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/welcome/).
-- [Google's Technical Writing Courses](https://developers.google.com/tech-writing).
-- [Plain Language Guide](https://digital.gov/guides/plain-language/).
-- [Diátaxis](https://diataxis.fr/): the four kinds of documentation.
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and the
-  [W3C Images Tutorial](https://www.w3.org/WAI/tutorials/images/).
 
 ---
 
