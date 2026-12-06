@@ -200,14 +200,14 @@ asks for every deploy.
   migration, as
   [Mitigate First](../operations/Incident-Response-&-Postmortems.md#mitigate-first) sets out.
 - **Every person and every CI run gets a database of their own**, built by the same migrations;
-  `make dev` brings yours up.
+  the commands the repository's README lists bring yours up.
 
 ---
 
 ## ✅ Testing Migrations
 
-- **`make test` builds its database from empty by running every migration**, so one that fails on
-  an empty database fails the change.
+- **The repository's test command builds its database from empty by running every migration**, so
+  one that fails on an empty database fails the `test` check.
 - **The check fails when the code's model and the migrations disagree**, where the tool can tell.
 - **Test each data migration on old-shaped data**, including the rows that break it: nulls,
   duplicates and rows a constraint rejects.
