@@ -87,6 +87,10 @@ Every secret also follows these rules:
 - **Rotated on a schedule its risk sets**: the more it reaches and the more places hold it, the
   shorter the schedule. Automate rotation where the provider allows it.
 - **Revoked once nothing needs it**, and at once on any suspicion that it leaked.
+- **Kept outside what it recovers, where recovery needs it.** The credentials a disaster recovery
+  uses live apart from the systems and accounts they restore, with an offline copy only the owner
+  can reach, so the disaster that takes production cannot take them.
+  [Performance & Reliability](Performance-&-Reliability.md) sets the recovery plan.
 
 ### Secrets In CI
 
