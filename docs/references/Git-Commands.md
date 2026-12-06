@@ -120,8 +120,9 @@ The setting that makes SHA-256 the default has its own section, next.
 
 Every repository on this account uses SHA-256 object IDs. A repository's hash algorithm is set when
 it is created and never changes, and Git cannot push or fetch between repositories that use
-different ones. Working with them on GitHub needs Git 2.41 or later, the first release that keeps
-the hash algorithm when it clones an empty repository.
+different ones. This account needs Git 2.47 or later, the first release that reads
+`init.defaultObjectFormat` below. GitHub asks less: Git 2.41 is the first release that keeps the
+hash algorithm when it clones an empty repository, and that is GitHub's own floor.
 
 | Task                               | How                                                                     | Note                                                                   |
 | :--------------------------------- | :---------------------------------------------------------------------- | :--------------------------------------------------------------------- |
@@ -310,6 +311,26 @@ git tag -v v<version>
 
 Push a tag by name: `git push --tags` sends every tag in your clone, stray ones included. Without
 `--match`, `git describe` can print a major tag that moved onto the same commit after the release.
+
+### Merging A Hotfix Back
+
+After a hotfix merges into `Release`, bring it to `Development` on a branch of its own, so the pull
+request is up to date with `Development`:
+
+```bash
+git fetch origin
+git switch -c chore/back-merge-<version> origin/Development
+# Merge Release in with your sign-off, and write the message in the editor
+git merge --no-ff --signoff origin/Release
+git push -u origin HEAD
+```
+
+If it conflicts, resolve each file as [Resolving Conflicts](#-resolving-conflicts) shows, where
+ours is `Development` and theirs is `Release`. Then finish with `git commit -s`, since
+`git merge --continue` drops the sign-off. Open the pull request into `Development`, and merge it
+with **Create a merge commit**, as
+[Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md#-hotfixes) sets
+out.
 
 ---
 
