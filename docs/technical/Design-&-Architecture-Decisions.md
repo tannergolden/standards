@@ -178,16 +178,31 @@ Every record carries `type: record`, a `status` and a `date` in its frontmatter,
 | :----------- | :------------------------------------------------------------------ | :-------------------------------------------------------- |
 | `Proposed`   | Under review in an open pull request, and not yet in force          | When the pull request opens                               |
 | `Accepted`   | Agreed, and in force                                                | As the last change before the pull request merges         |
+| `Rejected`   | Decided against, with the reason, so the question is not reopened   | As the last change before the pull request merges         |
 | `Superseded` | Replaced by a later record that answers the same question           | In the pull request that merges its replacement           |
 | `Deprecated` | No longer in force, with nothing in its place: the question is gone | In the pull request that retires what the record governed |
 
-The `date` is the day the decision was accepted, as `YYYY-MM-DD`, or the day it was proposed while
-its pull request is open. A later status leaves the date alone, so it keeps saying when the
-decision was made.
+The `date` is the day the decision was accepted or rejected, as `YYYY-MM-DD`, or the day it was
+proposed while its pull request is open. A later status leaves the date alone, so it keeps saying
+when the decision was made.
+
+This diagram shows the statuses a record moves through, and what moves it.
+
+```mermaid
+stateDiagram-v2
+    accTitle: The statuses of a decision record
+    accDescr: A record starts as Proposed. Review either accepts it, and it becomes Accepted, or decides against it, and it becomes Rejected. An Accepted record becomes Superseded when a later record replaces it, or Deprecated when the question it answered is gone.
+    direction LR
+    [*] --> Proposed
+    Proposed --> Accepted: Agreed
+    Proposed --> Rejected: Decided against
+    Accepted --> Superseded: Replaced
+    Accepted --> Deprecated: Question gone
+```
 
 ### Changing A Decision
 
-An accepted record never changes: a later record supersedes it. In one pull request:
+An accepted or rejected record never changes: a later record supersedes it. In one pull request:
 
 1. **Write the record that replaces it**, with the next free number. Its Context section names the
    record it replaces, and what changed.
@@ -349,7 +364,7 @@ flowchart LR
     payments["Payment provider<br>[Outside software system]<br>Charges cards"]
     mail["Email service<br>[Outside software system]<br>Delivers email"]
     customer -->|Places and tracks orders on the web| service
-    service -->|Charges cards through its API| payments
+    service -->|Charges cards through| payments
     service -->|Sends receipts through| mail
 ```
 
@@ -374,8 +389,7 @@ is reviewed in a pull request of its own, before the code that builds it.
 3. **Mark it ready for review.** Reviewers read the whole document before they comment.
 4. **Merge it once its review is done.**
 
-A proposal turned down is never merged. Close its pull request with the reason in a comment. Where
-the question will come back, record the decision not to do it, with the proposal among its options.
+A proposal turned down still merges, its `status` set to `Rejected` and its reason written in.
 
 ### What A Reviewer Checks
 
