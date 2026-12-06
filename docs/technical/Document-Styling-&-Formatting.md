@@ -61,9 +61,10 @@ frontmatter, header and footer below as this table says, and follow every other 
 | A note in a notes repository                                                                                                                                               | Hidden, as below                  | None, and a Heading 1 in the note's own case                                      |
 | Data: a test fixture, or a file `.gitattributes` marks `-text` or `linguist-generated`                                                                                     | Left exactly as its tool needs it | Left exactly as its tool needs it                                                 |
 
-A notes repository's `README.md` pages, its root `AGENTS.md` and its community health files follow
-this standard in full, and the repository may add rules of its own for its notes, such as the
-fields and types they carry.
+A notes repository's `README.md` pages and its community health files follow this standard in full,
+and its root `AGENTS.md` follows
+[Artificial Intelligence](../introduction/Artificial-Intelligence.md#-agent-instruction-files). The
+repository may add rules of its own for its notes, such as the fields and types they carry.
 
 ---
 
