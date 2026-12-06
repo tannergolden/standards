@@ -81,8 +81,8 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
 ## 📝 The Title & Body
 
 > [!IMPORTANT]
-> The title and body become the squash commit on the base branch. Write them for a reader of the
-> history, who has only the commit, as much as for the reviewer.
+> The title and body become the commit on the base branch, squashed or merged. Write them for a
+> reader of the history, who has only the commit, as much as for the reviewer.
 
 - **The title follows [Conventional Commits](Conventional-Commits.md)** and says what the change
   does: `fix(auth): reject expired reset tokens`, never `fix: bug`.
@@ -158,7 +158,6 @@ Look for these, design first:
 - **Complexity**: can a reader understand it fast, and does it build only what is needed?
 - **Tests**: would they fail if the code broke?
 - **Security**: is each risk the body names handled safely, and did it miss any?
-
 - **Names and comments**: does each name say what it holds, and each comment say why?
 - **Documents**: do they change with the behavior they describe?
 - **Configuration and build files**: did they get the care the code got? Reviews tend to give them
@@ -200,10 +199,8 @@ Start each comment with a label, so the author knows what blocks the merge:
   never answer in anger.
 - **Fix the code, not the thread.** Where a reviewer could not follow the code, make it clearer, or
   add a comment that says why it is there. An answer in the thread helps no later reader.
-- **Push fixes as further commits on the branch**, so the reviewer sees what changed since their
-
-  review. Batch suggestions into one commit.
-
+- **Push fixes as further commits**, so the reviewer sees what changed, and batch accepted
+  suggestions into one commit.
 - **Mark a conversation resolved** once it is settled, and ask for another review after a large
   change.
 - **Disagree with reasons.** Give the trade-off you weighed and ask what the reviewer weighs
@@ -221,9 +218,35 @@ A pull request can merge when its required checks pass, as
 required approvals are in. No request for changes or `issue:` comment is open, and every
 conversation is resolved. The author merges it, or else a maintainer.
 
-- **Squash and merge, and nothing else.** The default squash message is the pull request title and
-  description, so they become the commit. The head branch is deleted on merge, and the rules that
-  block deleting a long-lived branch keep a promotion's head.
+The states a pull request moves through, from its first push to its merge:
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    accTitle: The life of a pull request
+    accDescr: A pull request opens as a draft, or ready for review. Marked ready, it waits in review. A request for changes sends it back to the author, and their fixes return it to review. Once its required checks pass, its approvals are in and every conversation is resolved, it is ready to merge, and a further push returns it to review. It then merges, or it may be closed unmerged from review.
+    [*] --> Draft
+    [*] --> InReview
+    Draft --> InReview: Ready for review
+    InReview --> ChangesRequested: Request changes
+    ChangesRequested --> InReview: Fixes pushed
+    InReview --> ReadyToMerge: Checks, approvals, threads
+    ReadyToMerge --> InReview: Another push
+    ReadyToMerge --> Merged: Squash or merge commit
+    InReview --> Closed: Turned down
+    Merged --> [*]
+    Closed --> [*]
+    InReview: In review
+    ChangesRequested: Changes requested
+    ReadyToMerge: Ready to merge
+```
+
+- **Squash and merge a topic branch**, a hotfix included. The default squash message is the pull
+  request title and description, so they become the commit. Its head branch is deleted on merge.
+- **Merge a promotion or the back-merge with a merge commit**, never a squash. A long-lived branch
+  keeps working after it merges, and a squash would bring its merged commits and conflicts back
+  next time. Its title and description become the merge commit, and the title takes the `chore`
+  type, since the changes it carries keep their own commits. The rulesets keep its head branch.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
   and its commit say the same thing. Before you merge, read them as the commit they become, held
   to the rules of [Conventional Commits](Conventional-Commits.md#-the-body), lines wrapped at 72
@@ -234,7 +257,6 @@ conversation is resolved. The author merges it, or else a maintainer.
   message when you turn it on. A push from someone without write access turns it off.
 - **No merge queue**: GitHub offers one only to repositories organizations own, so
   [Branch Protection](../operations/Branch-Protection.md) keeps branches up to date.
-
 - **Undo a merged pull request with Revert**, which opens a pull request that reverts its commit.
 
 ---
@@ -245,8 +267,8 @@ conversation is resolved. The author merges it, or else a maintainer.
   branch.
 - [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md): topic branches, stacked
   branches, promotions, and the branch each pull request targets.
-- [Branch Protection](../operations/Branch-Protection.md): how the rulesets enforce review and
-  squash merging.
+- [Branch Protection](../operations/Branch-Protection.md): how the rulesets enforce review and each
+  branch's merge method.
 - [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md): the checks a pull
   request must pass.
 - [Testing Strategy](Testing-Strategy.md): the tests a change brings.
