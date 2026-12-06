@@ -270,15 +270,16 @@ window.
 
 Alert when the burn rate passes a threshold over both a long window and a short one. The long window
 shows the spend matters, and the short one ends the alert within minutes of recovery. Start from the
-settings in Google's
-[Site Reliability Engineering workbook](https://sre.google/workbook/alerting-on-slos/), which
-assume a 30-day window:
+burn rates in Google's
+[Site Reliability Engineering workbook](https://sre.google/workbook/alerting-on-slos/). The budget
+each one spends depends on the window, and the column below is for the four-week window
+[Performance & Reliability](Performance-&-Reliability.md) sets:
 
 | Alert           | Budget spent | Long window | Short window | Burn rate | Notifies |
 | :-------------- | -----------: | :---------- | :----------- | --------: | :------- |
-| **Fast burn**   |           2% | 1 hour      | 5 minutes    |      14.4 | Page     |
-| **Steady burn** |           5% | 6 hours     | 30 minutes   |         6 | Page     |
-| **Slow burn**   |          10% | 3 days      | 6 hours      |         1 | Ticket   |
+| **Fast burn**   |         2.1% | 1 hour      | 5 minutes    |      14.4 | Page     |
+| **Steady burn** |         5.4% | 6 hours     | 30 minutes   |         6 | Page     |
+| **Slow burn**   |        10.7% | 3 days      | 6 hours      |         1 | Ticket   |
 
 Tune them to your service: one with little traffic or a low objective can need synthetic traffic or
 longer windows, as the workbook describes.
