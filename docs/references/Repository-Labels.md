@@ -139,8 +139,8 @@ stand, and says when to apply it.
 
 An incident's issue takes `priority: critical` for a SEV-1 and `priority: high` for a SEV-2, the
 levels [Incident Response & Postmortems](../operations/Incident-Response-&-Postmortems.md) defines.
-An accessibility barrier that stops someone finishing a main task takes `priority: high` at least,
-as [Accessibility](../technical/Accessibility.md) sets out.
+An [accessibility](../technical/Accessibility.md) barrier that stops someone finishing a main task
+takes `priority: high` at least.
 
 ### Semantic Versioning
 
