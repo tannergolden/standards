@@ -56,6 +56,8 @@ key or connection string with a password.
 - **In a log, an error message or a test's code.** A test uses a placeholder that works nowhere, or
   a test-only credential kept as a secret.
 - **On a command line**, where other processes and your shell's history can read it.
+- **In a container image**: a build argument, an environment variable or a file in any layer stays
+  readable, even once a later layer deletes it. A build reads a secret through a secret mount.
 - **In a message**: a chat, email, text or AI prompt may stay where you cannot delete it.
   [Artificial Intelligence](../introduction/Artificial-Intelligence.md) sets what AI tools may read.
 
@@ -270,6 +272,9 @@ Personal data, and how it is handled, belongs to
 - **Prefer a design that removes a whole class of flaw** over fixing its instances one by one.
   Parameterized queries guard against SQL injection, templates that encode by default against
   cross-site scripting, and memory-safe languages against memory corruption.
+- **Run each container as a non-root user, from a minimal base image** that holds only what the
+  program needs to run. Pin the base image by its digest, as
+  [Dependency Management](Dependency-Management.md) sets out.
 - **Never write your own cryptography.** Use a maintained, widely used library, a cryptographically
   secure random generator for anything secret, and TLS that checks certificates on every connection.
 
