@@ -81,7 +81,8 @@ make test
 
 Weakening is any edit that lets a test pass without the behavior it checks:
 
-- Skipping it, deleting it, or excluding it from the run.
+- Skipping it, deleting it, or excluding it from the run, except a flaky test quarantined as
+  [Flaky Tests](#-flaky-tests) sets out.
 - Loosening an assertion, or widening a tolerance or a timeout until the failure hides.
 - Changing its inputs to avoid the failure, or special-casing them in the code.
 - Marking it as expected to fail, or adding an automatic retry.
@@ -240,6 +241,23 @@ A flaky test both passes and fails on the same code. It is a bug, in the test or
 tests, and it has an owner. Ignore it, and you ignore what it found: a race that fails a test can
 fail for users too.
 
+This flowchart shows where a failing test can end up; the steps after it say how to get there.
+
+```mermaid
+flowchart LR
+    accTitle: Handling a test that may be flaky
+    accDescr: A test fails. If it is not flaky, fix the defect it found. If it is flaky but never fails on the base branch, fix your change. If it is also flaky on the base branch, open an issue with an owner and quarantine the test. If it is fixed within a week, it returns to the required run; if not, a reliable test of the same behavior replaces it.
+    fail[A test fails] --> flaky{Flaky?}
+    flaky -->|No| defect[Fix the defect]
+    flaky -->|Yes| base{Flaky on the<br>base branch?}
+    base -->|No| change[Fix your change]
+    base -->|Yes| issue[Open an issue<br>with an owner]
+    issue --> quarantine[Quarantine it]
+    quarantine --> week{Fixed within<br>a week?}
+    week -->|Yes| back[Return it to<br>the required run]
+    week -->|No| replace[Replace it with<br>a reliable test]
+```
+
 When a test fails and you suspect it is flaky:
 
 1. **Read the failure.** It is real until shown otherwise, and a re-run is a diagnosis, never a
@@ -249,19 +267,22 @@ When a test fails and you suspect it is flaky:
    time.
 3. **Run it on the base branch too.** If it never fails there, your change made it flaky: fix your
    change.
-4. **Open an issue** with the failure output, the commit and its failure rate. By default its owner
-   is whoever last changed the test or its code.
-5. **Its owner fixes the cause first**, in the test or in the code, and keeps the test's full
+4. **Open an issue** with the failure output, commit and failure rate, owned by default by whoever
+   last changed the test or its code.
+5. **Quarantine it at once**: move it out of the required run into one that still reports it, and
+   link the issue beside the test. Healthy tests then keep their meaning, and work can merge.
+6. **Its owner fixes the cause within a week**, in the test or in the code, at the test's full
    strength ([Never Weaken A Test](#-never-weaken-a-test)). When the change that brought the
    flakiness is known and cannot be fixed promptly, revert it.
-6. **Prove the fix** by running the test many times in a row without a failure.
+7. **Prove the fix** by running the test many times in a row without a failure, then return it to
+   the required run and close the issue.
 
 Whatever the cause:
 
-- **A flaky test stays in `make test` until fixed.** It is never skipped, quarantined, retried to
-  green or deleted: flaky tests find real bugs.
-- **A change may merge on a passing re-run only when the flakiness is shown to predate it and its
-  issue is open.**
+- **Quarantine moves a test out of the required run, never out of sight**: flaky tests find real
+  bugs.
+- **A test still flaky after its week is replaced** by a reliable test of the same behavior, then
+  deleted.
 - **Run every added or changed test many times before it merges.** Most flaky tests are flaky from
   the day they are written.
 
