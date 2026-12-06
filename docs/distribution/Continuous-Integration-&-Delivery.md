@@ -242,6 +242,12 @@ pipeline acts.
   after a failure.
 - **Infrastructure and configuration too** ship from the repository through the pipeline, so version
   control can rebuild any environment.
+- **An infrastructure change shows its plan in its pull request**: what the tool would create,
+  change or destroy. Only the pipeline applies it.
+- **The infrastructure state file never enters Git.** It can hold secrets in plain text, so it lives
+  in a remote store that encrypts it at rest.
+- **Fix drift in code.** Where live infrastructure differs from its code, apply the code again, or
+  change the code to keep what changed.
 - **A person deploys by promoting, publishing or dispatching.** To deploy an earlier release, run
   the deploy workflow by hand (`workflow_dispatch`) on that release's tag. The environment's rules
   still apply.
