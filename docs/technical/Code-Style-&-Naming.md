@@ -96,12 +96,13 @@ review.
 - **Its settings live in a committed file and stay at its defaults**, apart from the indentation
   `.editorconfig` sets. Default output reads the same in every repository, and every option
   reopens the argument the formatter ends. Change one only in a pull request that says why.
-- **Format before you commit**: on save in your editor, or with `make format` where the repository
-  has that target.
-- **`make lint` runs each formatter in check mode, and each linter.** It fails on any file a
-  formatter would change, and CI runs the same target.
-  [Environment & Technologies](../introduction/Environment-&-Technologies.md) sets out the targets,
-  and pins every tool they run.
+- **Format before you commit**: on save in your editor, or by running the formatter yourself.
+- **The repository's lint command runs each formatter in check mode, and each linter, on its
+  code.** It fails on any file a formatter would change, and the `lint` check in CI runs the same
+  command. [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md)
+  sets out the check, and
+  [Environment & Technologies](../introduction/Environment-&-Technologies.md) pins every tool it
+  runs. Documents are checked by the hub's Prose Lint alone, never by this command.
 - **Linters judge the code, and leave layout to the formatter.** Turn off any linter rule about
   layout, which can only disagree with it. Use the language's own linter where it has one, such as
   `go vet` or Clippy. Otherwise pick one in wide use, such as ESLint, Ruff or ShellCheck.
@@ -170,7 +171,7 @@ names:
 - **Some endings carry meaning, so use them only for it.** Go builds a file ending in `_test.go`
   only for its tests, and one ending in `_linux.go` only for Linux. A test file takes the name
   pattern its test runner looks for.
-- **A name a tool fixes keeps its form**, such as `Makefile`, `go.mod` or `Cargo.toml`.
+- **A name a tool fixes keeps its form**, such as `package.json`, `go.mod` or `Cargo.toml`.
 - **Documents follow
   [File Naming & Title Case](Document-Styling-&-Formatting.md#-file-naming--title-case)**, in
   Document Styling & Formatting.
@@ -267,7 +268,7 @@ follow-up live:
 
 ## ✅ Checking Code
 
-`make lint` holds every change to its formatters and linters. Review checks what no tool can
+The `lint` check holds every change to its formatters and linters. Review checks what no tool can
 judge: whether each name says what it holds, each comment says why, and each function does one
 thing. [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets how a
 review comment on style is labeled, and leaves to the checks what a tool enforces.
@@ -278,8 +279,10 @@ review comment on style is labeled, and leaves to the checks what a tool enforce
 
 - [Guiding Principles](../introduction/Guiding-Principles.md): Write For The Next Reader, the
   principle behind this standard.
-- [Environment & Technologies](../introduction/Environment-&-Technologies.md): `make lint`, and the
-  pins for every formatter and linter.
+- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the pins for every
+  formatter and linter.
+- [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md): the
+  `lint` check, and the workflow that runs it.
 - [Repository Hygiene](../operations/Repository-Hygiene.md): `.editorconfig`, and how generated
   files are marked.
 - [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md): review comment
