@@ -29,9 +29,9 @@ and how triage and pull requests use them.
 
 - **The prefix names the family.** `type:` is the kind of work and `status:` is where it stands;
   `priority:`, `risk:`, `size:`, `semver:` and `area:` give its urgency, risk, size, version change
-  and part of the repository. The labels without a prefix are GitHub's defaults and a few more.
-- **The `type:` labels stand in for issue types**, which GitHub offers only to an organization, and
-  this account is a personal one.
+  and area. Unprefixed labels are GitHub's defaults and a few more.
+- **The `type:` labels cover pull requests too.** GitHub's issue types, open to personal accounts,
+  mark issues only.
 - **The tables here are the record.** Where a repository's label differs from its row, the row is
   right: fix the label.
 
@@ -66,10 +66,10 @@ labels on any open issue say what it is, how urgent it is and where it stands.
 
 1. **Find what waits**: open issues that carry `status: needs triage`, and any opened without a
    form, which carry no label at all.
-2. **Close what will not be worked on**, with a comment that says why and the label that says which:
-   `duplicate`, `invalid`, `wontfix` or `question`.
-3. **Ask for what is missing**: swap `status: needs triage` for `status: needs info`, and ask the
-   author. When they answer, swap it back; silence lets it [go stale](#when-an-item-goes-stale).
+2. **Close what will not be worked on**, with a comment that says why and one of `duplicate`,
+   `invalid`, `wontfix` or `question`.
+3. **Ask the author for what is missing**, and swap `status: needs triage` for `status: needs info`
+   until they answer, or it [goes stale](#when-an-item-goes-stale).
 4. **Accept it**: correct its `type:` if the author chose the wrong form, set its `priority:`, and
    add `area:` and `size:` where they help. Then swap `status: needs triage` for `status: ready`.
 5. **Open it to others** with `help wanted` where someone else may take it, and with
@@ -109,7 +109,7 @@ stale and when it closes. The labels follow it:
 - **A stale item takes `status: stale`** with the comment that warns it will close, and loses it
   once its author answers.
 - **`pinned`, `status: blocked` and `status: on hold` keep an item from going stale**: each says it
-  waits on purpose, or on someone other than its author.
+  waits on purpose, or on someone else.
 - **So do `priority: critical` and `priority: high`**, which mark an issue the owner means to work
   on.
 
@@ -117,8 +117,8 @@ stale and when it closes. The labels follow it:
 
 ## 📋 The Shared Labels
 
-Each table gives a label's name, color and description exactly as GitHub holds them, so they can be
-copied as they stand, and says when to apply the label.
+Each table gives a label's name, color and description exactly as GitHub holds them, to copy as they
+stand, and says when to apply it.
 
 - **One value at a time** in `priority:`, `risk:`, `semver:` and `size:`. An item takes every
   `type:` and `area:` that holds.
@@ -194,9 +194,9 @@ longer holds.
 
 ### Size
 
-On a pull request, size counts its changed lines, as
-[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) counts them. On an
-issue, it estimates the same for the pull request that would close it.
+Size counts a pull request's changed lines, as
+[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) does, or estimates
+them for the pull request an issue needs.
 
 | Label               | Color     | Description                                                                         | Apply When                                                          |
 | :------------------ | :-------- | :---------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
@@ -288,8 +288,8 @@ for the same reason. So do the labels Dependabot adds for each ecosystem, such a
 
 ## 🔧 Adding & Changing Labels
 
-GitHub keeps each label in the repository it was made in, and a change there reaches no other. Each
-change is made by hand, in every repository that carries the label.
+A label lives in the repository it was made in, and a change there reaches no other: make the change
+by hand in every repository with it.
 
 - **Add the set when you set a repository up.** It starts with GitHub's defaults alone, and an issue
   form skips any label the repository lacks. Copy the rest from a repository that carries the full
@@ -358,47 +358,6 @@ These find the work triage looks for:
   stale, and when it closes.
 - [Security & Secrets](../operations/Security-&-Secrets.md): how a vulnerability is reported
   privately.
-
-The sources behind it:
-
-- [Managing Labels](https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/managing-labels):
-  the default labels, and who may create, apply, edit and delete a label.
-- [REST API Endpoints For Labels](https://docs.github.com/en/rest/issues/labels) and the
-  [GraphQL Reference For Issues](https://docs.github.com/en/graphql/reference/issues): the
-  100-character description, and a rename that edits the same label.
-- [Syntax For Issue Forms](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms)
-  and
-  [Creating A Default Community Health File](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file):
-  the labels a form sets, and how `.github` serves the forms.
-- [Encouraging Helpful Contributions To Your Project With Labels](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/encouraging-helpful-contributions-to-your-project-with-labels)
-  and
-  [Searching For Repositories](https://docs.github.com/en/search-github/searching-on-github/searching-for-repositories):
-  what GitHub does with `good first issue` and `help wanted`.
-- [Filtering And Searching Issues And Pull Requests](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/filtering-and-searching-issues-and-pull-requests)
-  and
-  [Searching Issues And Pull Requests](https://docs.github.com/en/search-github/searching-on-github/searching-issues-and-pull-requests):
-  the label filters.
-- [Closing An Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/administering-issues/closing-an-issue),
-  [Creating Issue Dependencies](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-issue-dependencies)
-  and
-  [Linking A Pull Request To An Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue):
-  close reasons, blocked-by links, and the merge that closes an issue.
-- [Permission Levels For A Personal Account Repository](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-personal-account-settings/permission-levels-for-a-personal-account-repository):
-  who may label.
-- [Dependabot Options Reference](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference):
-  the labels Dependabot applies and creates.
-- [Automatically Generated Release Notes](https://docs.github.com/en/repositories/releasing-projects-on-github/automatically-generated-release-notes):
-  release notes grouped by label.
-- [GitHub CLI Manual: gh label](https://cli.github.com/manual/gh_label): the commands above.
-- [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html) and
-  [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): the version change
-  each `semver:` label names.
-- [WCAG 2.2 Understanding: Use Of Color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html):
-  why the name, not the color, carries a label's meaning.
-- [Kubernetes Issue Triage Guidelines](https://github.com/kubernetes/community/blob/HEAD/contributors/guide/issue-triage.md)
-  and its
-  [Help Wanted Guidelines](https://github.com/kubernetes/community/blob/HEAD/contributors/guide/help-wanted.md):
-  a large project's triage, which the steps above follow.
 
 ---
 
