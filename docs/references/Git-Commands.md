@@ -27,8 +27,8 @@ This reference holds the commands, and when to use each. The rules they carry ou
 documents, linked where a command depends on one and listed in [See Also](#-see-also).
 
 - **A value in angle brackets is yours to fill in**, such as `<type>/<topic>` for a branch name.
-- **`<default-branch>` is the repository's default branch**, which changes with the repository's
-  phase. A hotfix works from `Release` in its place.
+- **`<default-branch>` is the repository's default branch**, which changes with its phase. A
+  hotfix works from `Release` in its place.
 - **The commands need the Git version that
   [Environment & Technologies](../introduction/Environment-&-Technologies.md) sets.** Run
   `git --version` to see yours.
@@ -78,14 +78,12 @@ gh ssh-key add ~/.ssh/<key-name>.pub --type signing
 
 Without the GitHub CLI, add the public key under **Settings > SSH and GPG keys** as a signing key.
 A key you also use to sign in to GitHub goes on the account twice, once for each use. A GPG key
-works too, set up as GitHub's guide to
-[telling Git about your signing key](https://docs.github.com/en/authentication/managing-commit-signature-verification/telling-git-about-your-signing-key)
-shows.
+works too, set up as GitHub's guide to telling Git about your signing key shows.
 
 ### Verifying Signatures Locally
 
-Git trusts an SSH signature only when its key is listed in an allowed signers file. A signature from
-any other key, or with no file set, fails `git verify-commit` and `git tag -v`.
+Git trusts an SSH signature only from a key in your allowed signers file. Any other key, or no
+file, fails `git verify-commit` and `git tag -v`.
 
 ```bash
 # Trust your own key: one line per signer, with the address, then the public key
@@ -183,8 +181,8 @@ the trailer lands above such a footer instead. How an AI is credited is set in
 git push -u origin HEAD
 ```
 
-The first push creates the branch on GitHub and tracks it; after that, `git push` is enough. With
-`push.autoSetupRemote` set, a plain `git push` does the first one too.
+The first push creates and tracks the branch; then `git push` is enough, as it is from the start
+with `push.autoSetupRemote`.
 
 ### Sync By Rebasing
 
@@ -198,8 +196,8 @@ git push --force-with-lease
 ```
 
 `--force-with-lease` replaces the branch only if GitHub still holds what you last fetched, and
-`push.useForceIfIncludes` adds the check that your branch includes it. Force-push only a topic
-branch of your own: rewriting commits that someone else has built on breaks their work.
+`push.useForceIfIncludes` adds the check that your branch includes it. Force-push only your own
+topic branch: rewriting commits others have built on breaks their work.
 
 ### Fix An Earlier Commit
 
@@ -213,7 +211,7 @@ git commit --fixup=<commit>
 git rebase -i --autosquash origin/<default-branch>
 ```
 
-The rebase opens its plan with each fix-up moved below its target; save the plan to apply it. Then
+The rebase opens its plan with each fix-up moved below its target; save the plan to run it. Then
 push with `git push --force-with-lease`.
 
 ---
@@ -221,7 +219,7 @@ push with `git push --force-with-lease`.
 ## 🩹 Repairing A Sign-Off Or Signature
 
 [Conventional Commits](../distribution/Conventional-Commits.md) requires a sign-off and a signature
-on every commit. Add what is missing, then push with `git push --force-with-lease`:
+on every commit. Add what is missing, then run `git push --force-with-lease`:
 
 | Missing   | On the last commit                                  | On every commit of the branch                                  |
 | :-------- | :-------------------------------------------------- | :------------------------------------------------------------- |
@@ -234,8 +232,8 @@ on every commit. Add what is missing, then push with `git push --force-with-leas
   rebase also brings the branch up to date, as a sync does.
 - **A signed commit that GitHub shows as Unverified** needs its key on your account as a signing
   key, and its committer address verified there. Add what is missing, then sign the commits again.
-- **A commit with the wrong author**: set `user.name` and `user.email`, run
-  `git commit --amend --reset-author`, and correct the sign-off in the editor.
+- **A commit with the wrong author**: set `user.name` and `user.email`, then run
+  `git commit --amend --reset-author` and fix its sign-off.
 
 ---
 
@@ -263,8 +261,8 @@ A rebase stops at each commit that Git cannot replay cleanly on the default bran
 
 ## 🧯 Recovering Work
 
-Your clone's reflog records each move of a branch, such as a commit, a reset or a rebase, so
-committed work can come back. Uncommitted work has no such record.
+Your clone's reflog records each move of a branch, so committed work can come back. Uncommitted
+work has no such record.
 
 | To                                       | Run                                    | What it changes                                           |
 | :--------------------------------------- | :------------------------------------- | :-------------------------------------------------------- |
@@ -279,12 +277,13 @@ committed work can come back. Uncommitted work has no such record.
 | Undo a commit on a shared branch         | `git revert <commit>`                  | Adds a commit that reverses it                            |
 
 `git reset --keep` stops rather than overwrite a file you have changed but not committed. The reflog
-lives only in your clone, so it holds nothing from another machine, and Git expires its entries
-after the time `gc.reflogExpire` sets.
+lives only in your clone, so it holds nothing from another machine. Git expires its entries after
+the time `gc.reflogExpire` sets. Entries for commits the branch no longer holds, such as those an
+amend or a rebase replaced, go sooner, after `gc.reflogExpireUnreachable`.
 
 A squash merge puts a pull request on its base branch as one commit. Run `git revert <commit>` on a
 topic branch to undo the whole pull request, through a pull request of its own. The **Revert**
-button on the merged pull request makes the same revert and opens its pull request for you.
+button on the merged pull request does the same and opens its pull request.
 
 > [!CAUTION]
 > `git restore <file>` and `git reset --hard` overwrite uncommitted changes, which the reflog cannot
@@ -295,7 +294,7 @@ button on the merged pull request makes the same revert and opens its pull reque
 ## 🚀 Tagging A Release
 
 [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets when `Release` is tagged and
-how the tag is named. The commands, on `Release` after the merge that the release ships:
+how the tag is named. Run these on `Release` after the merge you release:
 
 ```bash
 git switch Release
@@ -317,8 +316,8 @@ Push a tag by name: `git push --tags` sends every tag in your clone, stray ones 
 ## 🧹 Cleaning Up Merged Branches
 
 GitHub deletes a topic branch when its pull request merges, as
-[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out. Your clone
-keeps its own copy until you delete it:
+[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out. Delete your
+clone's copy yourself:
 
 ```bash
 git switch <default-branch>
@@ -330,8 +329,8 @@ git branch -D <type>/<topic>
 
 `fetch.prune` makes `git pull` drop the remote-tracking branch, which marks the local one `[gone]`.
 A squash merge puts the branch's changes in a commit of its own, so Git never sees the branch as
-merged. `git branch -d` refuses it for that reason, so delete it with `-D` once its pull request
-shows as merged. To delete a topic branch you abandoned before it merged, run
+merged and `git branch -d` refuses it. Delete it with `-D` once its pull request shows as merged.
+To delete a branch you abandoned unmerged, run
 `git push origin --delete <type>/<topic>`.
 
 ---
@@ -350,28 +349,6 @@ shows as merged. To delete a topic branch you abandoned before it merged, run
   the `make` targets.
 - [Artificial Intelligence](../introduction/Artificial-Intelligence.md): how an AI is credited on a
   commit.
-
-The sources behind it:
-
-- [Pro Git](https://git-scm.com/book/en/v2), by Scott Chacon and Ben Straub, and the
-  [Git reference](https://git-scm.com/docs).
-- GitHub on
-  [adding an SSH key to your account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account),
-  [commit signature verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification),
-  [your commit email address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
-  and the
-  [form of the no-reply address](https://docs.github.com/en/account-and-profile/reference/email-addresses-reference).
-- GitHub on
-  [resolving a merge conflict on the command line](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/resolving-a-merge-conflict-using-the-command-line),
-  [SHA-256 repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories#about-sha-256-repositories)
-  and the
-  [announcement of SHA-256 repositories](https://blog.github.com/changelog/2026-12-03-sha-256-git-repositories-are-now-in-public-preview/).
-- Git's release notes on
-  [cloning an empty SHA-256 repository](https://gitlab.com/git-scm/git/-/blob/HEAD/Documentation/RelNotes/2.41.0.adoc)
-  and on
-  [`init.defaultObjectFormat`](https://gitlab.com/git-scm/git/-/blob/HEAD/Documentation/RelNotes/2.47.0.adoc).
-- OpenSSH's [ssh-keygen manual](https://man.openbsd.org/ssh-keygen#ALLOWED_SIGNERS), on the
-  allowed signers file.
 
 ---
 
