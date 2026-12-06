@@ -111,8 +111,8 @@ idempotent method has the same effect however many times it runs, so a client ma
   caller polls for the status and the result.
 - **Send an `ETag` per resource, and honor `If-Match` on writes**: a stale tag gets `412`, so no
   caller overwrites another's change.
-- **Keep secrets and personal data out of URLs.** Servers, proxies and browsers log and display
-  them.
+- **Keep secrets and personal data out of URLs**, which servers, proxies and browsers log and
+  display. Send them in a header or the body.
 - **Serve HTTPS only**, never plain HTTP.
 - **Name a header of your own without an `X-` prefix**, a convention that causes more problems than
   it solves.
@@ -164,8 +164,9 @@ array or value, so it can gain fields.
   Callers handle values they do not know in an open enum. A closed enum never gains a value within
   a version.
 - **A request may send only the enum values the description lists**, even for an open enum.
-- **Return only the fields a caller needs and may see**: no secret in a `GET`, and personal data
-  only as [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md) allows.
+- **Return only the fields a caller needs and may see**, never a whole record for the client to
+  filter: no secret in a `GET`, and personal data only as
+  [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md) allows.
 
 ---
 
@@ -361,6 +362,24 @@ Sunset: Thu, 01 Jun 2028 00:00:00 GMT
   sunset**, and longer while callers remain. When every caller is code on this account, it may
   retire once usage shows every caller has moved.
 
+The example as a schedule: `v2` ships and `v1` is deprecated on 1 June 2027, and `v1` retires on
+1 June 2028.
+
+```mermaid
+gantt
+    accTitle: Retiring v1 after v2 ships
+    accDescr: A schedule from December 2026 to December 2028. Version 1 serves callers until 1 June 2027, when version 2 ships. From then version 1 is deprecated, with its sunset announced, for 12 months while callers move. On 1 June 2028 version 1 retires and answers 410 Gone, while version 2 keeps serving.
+    dateFormat YYYY-MM-DD
+    axisFormat %b %Y
+    todayMarker off
+    section v1
+    Serving                   : 2026-12-01, 2027-06-01
+    Deprecated, sunset set    : 2027-06-01, 2028-06-01
+    Retired, 410 Gone         : milestone, 2028-06-01, 0d
+    section v2
+    Serving                   : 2027-06-01, 2028-12-01
+```
+
 ---
 
 ## 🪝 Webhooks
@@ -392,6 +411,23 @@ Code on this account that receives webhooks:
 - **Skips an event ID it has already processed**, because a delivery can arrive more than once.
 - **Answers `2xx` at once and does the work afterwards**, from a queue, so slow work never fails a
   delivery.
+
+One delivery, from the event to the work it starts:
+
+```mermaid
+sequenceDiagram
+    accTitle: One webhook delivery
+    accDescr: The sending service posts an event to the receiver, with the webhook-id, webhook-timestamp and webhook-signature headers. The receiver verifies the signature against the raw body, rejects a timestamp outside its tolerance, and skips an event ID it has already processed. It puts the event on a queue and answers 2xx at once. A worker takes the event from the queue and does the work.
+    participant S as Sender
+    participant R as Receiver
+    participant W as Worker
+    S->>R: POST event, signed
+    Note over R: Verify the raw body's signature
+    Note over R: Check timestamp, skip a seen ID
+    R->>W: Queue the event
+    R-->>S: 2xx at once
+    W->>W: Do the work
+```
 
 ---
 
