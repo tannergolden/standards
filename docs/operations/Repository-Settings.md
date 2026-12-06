@@ -23,10 +23,19 @@ _Every switch is set on purpose, for a reason written here._
 
 ## 💡 What It Covers
 
-Every repository on this account carries the settings below, each with its reason beside it. You
-set them by hand in the repository's **Settings**: when you create it, and again whenever this
-document changes. A repository that needs another value says so, and why, in its own documents,
-and that value then wins.
+Every repository on this account carries the settings below, each with its reason beside it. The
+account's [Repository Settings Workflow][workflow], in its `.github` repository, applies them to
+every repository the account owns: run it when you create a repository, and again whenever this
+document changes. It is the one workflow on the account started by hand, since it changes every
+repository at once and a person should read what it would change first.
+
+- **One value for every repository.** A repository that needs another value changes this document
+  first, so the workflow applies the change everywhere and never sets one repository back.
+- **What depends on the repository is read from it**, such as whether it has a license, uses its
+  wiki or runs CodeQL from a workflow of its own.
+- **What GitHub offers no API for is set by hand**, such as the About box, the account's own code
+  security settings and Dependabot malware alerts. The workflow lists these at the end of each
+  run.
 
 These belong to other documents:
 
@@ -62,8 +71,8 @@ Three choices on GitHub's form are costly or impossible to change later, so make
   [Environment & Technologies](../introduction/Environment-&-Technologies.md) sets for every
   repository, and which can never change later.
 
-Then set everything else below before the first pull request, so the first change lands under the
-same rules as every later one.
+Then run the settings workflow, and set what it lists by hand, before the first pull request, so
+the first change lands under the same rules as every later one.
 
 ---
 
@@ -189,7 +198,8 @@ The default branch follows the repository's phase, and you move it by hand, as
    back ([Security & Secrets](Security-&-Secrets.md)).
 2. Delete the workflow runs and artifacts whose logs you would not publish.
 3. Check that the license, the README and the description say what you mean to publish.
-4. Change the visibility, then turn on the settings for every public repository above.
+4. Change the visibility, then run the settings workflow, which turns on the settings for every
+   public repository above.
 
 ### Going Private
 
@@ -221,6 +231,10 @@ rather than delete.
 - [Repository Labels](../references/Repository-Labels.md): the labels every repository carries.
 - [Repository Hygiene](Repository-Hygiene.md): what keeps a repository clean over
   time, archiving included.
+- [Repository Settings Workflow][workflow]: how the account's `.github` repository applies these
+  settings.
+
+[workflow]: https://github.com/tannergolden/.github/blob/HEAD/docs/operations/Repository-Settings-Workflow.md
 
 ---
 
