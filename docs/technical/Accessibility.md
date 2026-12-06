@@ -64,12 +64,26 @@ WCAG 2.1 and 2.0.
 - **Software outside a browser meets the same criteria**, applied as
   [WCAG2ICT](https://www.w3.org/TR/wcag2ict-22/) explains: most apply unchanged or with small
   changes.
-- **The rules below bind as written, even if they ask more than AA**, such as the motion and
-  flashing rules in [Motion & Flashing](#motion--flashing).
 - **Level AAA as a whole is never required of a product.** W3C advises against it, since some
   content cannot meet every AAA criterion. Individual AAA criteria are welcome where they fit.
 - **The edition changes only by a change to this standard.** Drafts of later guidelines may inform
   a design, but never replace this bar.
+
+**The rules below bind as written, even where they ask more than AA.** Each of these asks more than
+WCAG 2.2 AA does on the same point:
+
+| Rule                                                   | Section                                          | What WCAG 2.2 asks                                                                 |
+| :----------------------------------------------------- | :----------------------------------------------- | :--------------------------------------------------------------------------------- |
+| Every page has headings that outline it                | [Native Elements First](#native-elements-first)  | Headings that describe their topic; Section Headings (2.4.10) is AAA               |
+| A link in a paragraph is marked by more than its color | [Color & Contrast](#color--contrast)             | Use of Color (1.4.1) accepts a 3:1 difference in lightness from the text around it |
+| No image of text, except in a logo                     | [Text Alternatives](#text-alternatives)          | Images of Text (1.4.5) also allows one the person can restyle; 1.4.9 is AAA        |
+| Every video should have a transcript                   | [Captions & Transcripts](#captions--transcripts) | Media Alternative (Prerecorded) (1.2.8) is AAA                                     |
+| Motion follows the reduced-motion setting              | [Motion & Flashing](#motion--flashing)           | Animation from Interactions (2.3.3) is AAA                                         |
+| Nothing flashes more than three times in one second    | [Motion & Flashing](#motion--flashing)           | Flashes below set thresholds (2.3.1); Three Flashes (2.3.2) is AAA                 |
+| The controls used most should be 44 by 44 pixels       | [Pointers & Targets](#pointers--targets)         | 24 by 24 pixels (2.5.8); Target Size (Enhanced) (2.5.5) is AAA                     |
+| A failed form lists its errors at the top, with focus  | [Forms & Errors](#forms--errors)                 | Each error identified and described in text (3.3.1, 3.3.3)                         |
+| No puzzle in signing in, object recognition included   | [Signing In](#signing-in)                        | Accessible Authentication (Minimum) (3.3.8) exempts it; 3.3.9 is AAA               |
+| A way in that needs no memory test                     | [Signing In](#signing-in)                        | 3.3.8 also accepts help with the test, such as paste and password managers         |
 
 ### Legal Duties
 
