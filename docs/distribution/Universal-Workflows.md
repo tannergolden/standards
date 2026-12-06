@@ -84,30 +84,40 @@ it meets every rule, so that any repository can call it without setup.
 
 | Workflow                                         | Why it is not universal                                                                                       | Where it lives instead                                                           |
 | :----------------------------------------------- | :------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------- |
-| Lint, test and build through the `make` targets  | Runs the repository's code, with its toolchain                                                                | The repository, as [The Make Targets](#the-make-targets) sets out                |
+| Lint, test and build                             | Runs the repository's code, with its toolchain                                                                | The repository, as [Lint, Test & Build](#lint-test--build) sets out              |
 | Deploy                                           | Needs the repository's artifact, secrets and environments                                                     | The repository, as Continuous Integration & Delivery sets out                    |
 | CodeQL and other code analysis                   | Needs each repository's languages and build steps                                                             | Default setup, or the repository's own workflow, as Repository Settings sets out |
-| Formatting that commits its fixes                | Writes to the repository's branches, with its own formatter set-up                                            | Nowhere: `make lint` reports it, and the author fixes it                         |
+| Formatting that commits its fixes                | Writes to the repository's branches, with its own formatter set-up                                            | Nowhere: the repository's `lint` job reports it, and the author fixes it         |
 | Applying labels, settings and rulesets           | Changes repository settings, which `GITHUB_TOKEN` cannot, so it would need an administrator token as a secret | Nowhere: set by hand, as Repository Settings and Branch Protection set out       |
 | Merging Dependabot's pull requests automatically | Merges into protected branches, which these standards leave to a person                                       | Nowhere: a person merges each update                                             |
 | OpenSSF Scorecard                                | Accepts results only from a workflow in the scored repository itself                                          | The repository, if it runs one                                                   |
 
-### The Make Targets
+### Lint, Test & Build
 
 [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md#what-every-change-runs)
-has every push and pull request run `make setup`, then `make lint`, `make test` and `make build`.
-The workflow that runs them has the same shape in every repository, yet it is repository-specific:
+has every push and pull request run the repository's lint, test and build, each as a job of its
+own: the setup steps, then the command the repository's README lists, as
+[Environment & Technologies](../introduction/Environment-&-Technologies.md#-the-commands-every-repository-lists)
+sets out. The workflow that runs them has the same shape in every repository, yet it is
+repository-specific:
 
-- **`make` runs the repository's code.** The `Makefile` and everything it calls belong to the
-  repository, and a pull request can change them, so a hub workflow that ran them would break the
-  first rule.
-- **Each repository's toolchain is its own.** `make setup` installs what that repository pins, so
-  the run depends on the repository, not on the hub.
+- **It runs the repository's code.** The scripts, build files and dependencies its commands call
+  belong to the repository, and a pull request can change them, so a hub workflow that ran them
+  would break the first rule.
+- **Each repository's toolchain is its own.** Its setup steps install the runtime and dependencies
+  that repository pins, with its ecosystem's own tools, so the run depends on the repository, not
+  on the hub.
 
 So each repository holds its own integration workflow, written from the example in
 [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md#required-checks). Its
 `lint`, `test` and `build` checks sit beside the hub's checks in the same rulesets, as
 [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires.
+
+Its `lint` job checks the repository's code alone: formatters in check mode, linters and type
+checks. The [document checks](../technical/Document-Styling-&-Formatting.md#-checking-a-document)
+(markdownlint, Prettier on Markdown, typos, lychee and the writing rules) run only in the hub's
+Prose Lint workflow, never again in the repository, as
+[What A Repository May Change](#what-a-repository-may-change) sets out.
 
 ---
 
