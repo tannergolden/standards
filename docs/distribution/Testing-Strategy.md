@@ -32,7 +32,7 @@ Tests let you change code without fear. When they pass, the change works as test
 fails, it points at a real defect, close to the change that caused it. Every rule below serves
 three aims:
 
-- **Fast**: `make test` answers in minutes, so it runs before every push.
+- **Fast**: the test command answers in minutes, so it runs before every push.
 - **Reliable**: a failure means a real defect, and a pass can be trusted.
 - **Meaningful**: each test checks a behavior someone relies on, and fails only when that behavior
   breaks.
@@ -55,20 +55,22 @@ the rest:
 
 ## 🚀 Running The Tests
 
-`make test` runs the tests, the same way on your machine and in continuous integration (CI). A
-person, an agent and the pipeline all run that one command, and
-[Environment & Technologies](../introduction/Environment-&-Technologies.md) sets the `make`
-targets.
+The repository's test command runs the tests, the same way on your machine and in continuous
+integration (CI). The README lists it, and the `test` job in the repository's workflow runs that
+same command, so a person, an agent and the pipeline all run one command, as
+[Environment & Technologies](../introduction/Environment-&-Technologies.md#-the-commands-every-repository-lists)
+sets out. When your run and the `test` job disagree, the `test` job's result stands. In a Node.js
+repository, for example:
 
 ```bash
-make test
+npm test
 ```
 
-- **While you work, run the narrowest test that covers your change**, and `make test` before you
-  push.
-- **`make test` should answer within ten minutes**, on your machine and in CI. A slower suite runs
-  less often and catches less, so when it slows, make the slowest tests smaller or run tests in
-  parallel.
+- **While you work, run the narrowest test that covers your change**, and the test command before
+  you push.
+- **The test command should answer within ten minutes**, on your machine and in CI. A slower suite
+  runs less often and catches less, so when it slows, make the slowest tests smaller or run tests
+  in parallel.
 - **A run that finds no tests fails**, so a broken setup can never pass by checking nothing.
 
 ---
@@ -318,9 +320,10 @@ edge cases included.
   was given, in order.
 - **The tool shrinks a failure to a small input**, which becomes a fixed example that runs every
   time, as the bug's regression test.
-- **Generated tests replay.** Each reports its seed or its failing input, so no failure in
-  `make test` is lost.
-- **A long generated run happens outside `make test`**, and what it finds joins the fixed examples.
+- **Generated tests replay.** Each reports its seed or its failing input, so no failure in a test
+  run is lost.
+- **A long generated run happens outside the test command**, and what it finds joins the fixed
+  examples.
 - **Fuzzing runs code on generated inputs to find crashes**, and suits code that reads untrusted
   input ([Security & Secrets](../operations/Security-&-Secrets.md)).
 
@@ -333,7 +336,7 @@ A change is tested when:
 - Each behavior it adds or changes has a test at the smallest size that can catch it.
 - A bug fix carries a test that failed without the fix.
 - Each added or changed test has failed once for the right reason, then passed many runs in a row.
-- `make test` passes, on your machine and in CI.
+- The test command passes on your machine, and the `test` job passes in CI.
 - No test was weakened, and each changed test matches a behavior change the pull request states.
 - Each line it adds that no test runs has been read, and is left untested on purpose.
 
@@ -346,7 +349,8 @@ A change is tested when:
   the pipeline.
 - [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md): how a change and its tests are
   reviewed.
-- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the `make` targets.
+- [Environment & Technologies](../introduction/Environment-&-Technologies.md): the commands every
+  repository lists, the test command among them.
 - [Glossary](../references/Glossary.md): the terms these documents use.
 
 ---
