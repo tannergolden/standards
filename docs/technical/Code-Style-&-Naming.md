@@ -269,16 +269,8 @@ follow-up live:
 
 `make lint` holds every change to its formatters and linters. Review checks what no tool can
 judge: whether each name says what it holds, each comment says why, and each function does one
-thing.
-
-[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets the labels a
-review comment carries. A comment on style takes its label from what it rests on:
-
-- **A break of this standard or the language's guide that the tools missed** is an `issue:`, fixed
-  before the merge.
-- **A preference that neither sets** is a `nit:` at most, and never holds up the merge.
-- **Anything a formatter or linter enforces** is never a review comment: the failing check already
-  says it.
+thing. [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets how a
+review comment on style is labeled, and leaves to the checks what a tool enforces.
 
 ---
 
