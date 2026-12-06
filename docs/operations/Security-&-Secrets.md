@@ -171,7 +171,8 @@ being given write access.
 
 ### Scanning For Flaws
 
-- **Code scanning runs on every pull request**, and on the default branch after each merge.
+- **Code scanning runs on every pull request into the integration branch**, and on the default branch
+  after each merge.
 - **A public repository uses GitHub code scanning**, set up as
   [Repository Settings](Repository-Settings.md) sets out. Default setup skips pull requests from
   forks, so a repository that accepts them needs advanced setup.
@@ -183,9 +184,9 @@ being given write access.
   meets CodeQL only through GitHub's own code scanning.
 - **Fix every alert, or dismiss it with its reason and a comment on why.** A pull request with an
   open high or critical alert never merges.
-- **A public repository's ruleset enforces that** with the rule that requires code scanning results,
-  as [Branch Protection](Branch-Protection.md) sets out. It blocks a merge while a security alert of
-  high severity or higher is open, or while the analysis is missing or still running.
+- **A public repository's integration ruleset enforces that** with the rule that requires code
+  scanning results, as [Branch Protection](Branch-Protection.md) sets out. It blocks a merge while a
+  security alert of high severity or higher is open, or while the analysis is missing or running.
 
 [Dependency Management](Dependency-Management.md) handles vulnerable dependencies, and
 [Branch Protection](Branch-Protection.md) requires the checks a pull request must pass.
