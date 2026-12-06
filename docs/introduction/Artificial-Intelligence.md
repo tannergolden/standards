@@ -398,7 +398,7 @@ and the feature gets a threat model as
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Guiding Principles](Guiding-Principles.md#a-person-answers-for-every-change): the principle this
   standard carries out.
 - [Conventional Commits](../distribution/Conventional-Commits.md) and
