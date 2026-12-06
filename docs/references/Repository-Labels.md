@@ -68,8 +68,9 @@ labels on any open issue say what it is, how urgent it is and where it stands.
    form, which carry no label at all.
 2. **Close what will not be worked on**, with a comment that says why and one of `duplicate`,
    `invalid`, `wontfix` or `question`.
-3. **Ask the author for what is missing**, and swap `status: needs triage` for `status: needs info`
-   until they answer, or it [goes stale](#when-an-item-goes-stale).
+3. **Ask the author for what is missing**, and swap `status: needs triage` for `status: needs info`.
+   Swap it back once they answer. If they stay silent, the issue
+   [goes stale](#when-an-item-goes-stale), and in time it closes.
 4. **Accept it**: correct its `type:` if the author chose the wrong form, set its `priority:`, and
    add `area:` and `size:` where they help. Then swap `status: needs triage` for `status: ready`.
 5. **Open it to others** with `help wanted` where someone else may take it, and with
@@ -78,6 +79,36 @@ labels on any open issue say what it is, how urgent it is and where it stands.
 
 An open issue past triage carries a `type:`, a `priority:` and a `status:` label, so one without a
 `priority:` has not been triaged.
+
+This diagram shows how an issue's `status:` label moves from the day it opens until it closes.
+
+```mermaid
+stateDiagram-v2
+    accTitle: How an issue moves through the status labels
+    accDescr: An issue opens with needs triage. Triage closes it with a reason, asks the author and sets needs info, or accepts it as ready. Needs info returns to needs triage when the author answers, or goes stale and closes. A ready issue goes in progress when work starts, may wait as blocked or on hold, then needs review once its pull request opens. When the fix merges it awaits release, and the label comes off when a release ships.
+    direction LR
+    state "needs triage" as triage
+    state "needs info" as info
+    state "stale" as stale
+    state "ready" as ready
+    state "in progress" as progress
+    state "blocked or on hold" as waiting
+    state "needs review" as review
+    state "awaiting release" as release
+    [*] --> triage: Opens
+    triage --> [*]: Closed
+    triage --> info: Asks
+    info --> triage: Answered
+    info --> stale: Silent
+    stale --> [*]: Closed
+    triage --> ready: Accepted
+    ready --> progress: Started
+    progress --> waiting: Waits
+    waiting --> progress: Resumes
+    progress --> review: Pull request
+    review --> release: Merged
+    release --> [*]: Released
+```
 
 ### Labeling A Pull Request
 
@@ -198,13 +229,13 @@ Size counts a pull request's changed lines, as
 [Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) does, or estimates
 them for the pull request an issue needs.
 
-| Label               | Color     | Description                                                                         | Apply When                                                          |
-| :------------------ | :-------- | :---------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
-| `size: extra small` | `#c2e0c6` | 🐜 Tiny change. Likely a one-line fix, typo correction, or config tweak.            | Fewer than 10 changed lines                                         |
-| `size: small`       | `#0e8a16` | 🔹 Small task. Straightforward work that takes a few hours.                         | 10 to 49 changed lines                                              |
-| `size: medium`      | `#fbca04` | 🔶 Medium task. Standard feature or bug fix taking a few days.                      | 50 to 199 changed lines                                             |
-| `size: large`       | `#d93f0b` | 🟥 Large task. Significant logic changes or new feature implementation.             | 200 changed lines or more, up to the most one pull request may hold |
-| `size: extra large` | `#b60205` | 🦕 Massive task. High complexity; implies the issue should probably be broken down. | More than one pull request may hold: split it                       |
+| Label               | Color     | Description                                                                        | Apply When                                                          |
+| :------------------ | :-------- | :--------------------------------------------------------------------------------- | :------------------------------------------------------------------ |
+| `size: extra small` | `#c2e0c6` | 🐜 Tiny change. Fewer than 10 changed lines, such as a typo or a one-line fix.     | Fewer than 10 changed lines                                         |
+| `size: small`       | `#0e8a16` | 🔹 Small change. 10 to 49 changed lines.                                           | 10 to 49 changed lines                                              |
+| `size: medium`      | `#fbca04` | 🔶 Medium change. 50 to 199 changed lines.                                         | 50 to 199 changed lines                                             |
+| `size: large`       | `#d93f0b` | 🟥 Large change. 200 or more changed lines, within what one pull request may hold. | 200 changed lines or more, up to the most one pull request may hold |
+| `size: extra large` | `#b60205` | 🦕 Too large. More changed lines than one pull request may hold; split it.         | More than one pull request may hold: split it                       |
 
 ### Change Types
 
