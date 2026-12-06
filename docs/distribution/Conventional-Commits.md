@@ -197,10 +197,11 @@ the one key with a space. Git finds trailers only in that last block, so nothing
 | `Refs:`            | The change relates to an issue or undoes commits | `Refs: #142`                                          |
 | `Closes:`          | The change finishes an issue                     | `Closes: #142`                                        |
 | `Co-Authored-By:`  | Someone else helped make this commit             | `Co-Authored-By: <name and address>`                  |
-| `Signed-off-by:`   | Always, as the very last line                    | `Signed-off-by: <your name and no-reply address>`     |
+| `Signed-off-by:`   | Always, as the last line you write               | `Signed-off-by: <your name and no-reply address>`     |
 
-The lines keep the order of the table, and any other trailer, such as one a tool adds, goes above
-the sign-off. GitHub closes an issue named in `Closes:` once the commit reaches the default branch.
+The lines keep the order of the table, and any other trailer goes above the sign-off. Where GitHub
+adds a trailer below it as it merges a pull request, such as `Co-authored-by:`, leave it. GitHub
+closes an issue named in `Closes:` once the commit reaches the default branch.
 
 ### Co-Authors
 
@@ -221,10 +222,14 @@ form before it merges.
 
 ## 🪪 Sign-Off
 
-The last line of every commit is the `Signed-off-by:` of the person who answers for it. With it,
-they certify the Developer Certificate of Origin: that they
-have the right to submit the change. They also agree that a record of it, sign-off included, is
-kept indefinitely.
+The last line of every commit you write is the `Signed-off-by:` of the person who answers for it.
+With it, they certify the Developer Certificate of Origin: that they created the change, or received
+it unchanged from someone who certified it, and have the right to submit it. They also agree that a
+record of it, sign-off included, is kept indefinitely.
+
+The certificate speaks of the open source license a project names. A repository without a license
+names none, so there the sign-off certifies the rest: who made the change, and their right to
+submit it.
 
 - **Only a person can certify it**, so an AI is credited as a co-author and never signs off:
   [Artificial Intelligence](../introduction/Artificial-Intelligence.md) sets out how.
@@ -270,7 +275,6 @@ Each commit does one task, so a reviewer can step through a pull request one tas
   refactor. One change made across many files for one reason, such as a rename, stays one commit.
 - **Formatting, moves and renames each take a commit of their own**, so the diff of the real change
   stays readable. A move changes nothing in the code it moves, so its diff shows only where it went.
-
 - **A title that needs "and" names two tasks**, so the work is two commits.
 - **Nothing secret goes in a commit**, in its changes or its message, and a later commit that
   deletes it does not take it back. [Security & Secrets](../operations/Security-&-Secrets.md) says
