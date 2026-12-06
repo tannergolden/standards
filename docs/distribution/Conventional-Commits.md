@@ -39,8 +39,8 @@ to three rules the specification leaves optional. Every title has a scope, every
 and a breaking change is marked in both the title and a footer. The trailers, the sign-off and the
 signature come from Git and GitHub.
 
-A bot's own commits, such as Dependabot's, take the type and scope its configuration sets. The
-rest of this standard binds the people and agents who write commits.
+A bot's own commits, such as Dependabot's, take the type and scope its configuration sets; the rest
+binds people and agents.
 
 ---
 
@@ -104,19 +104,18 @@ with its number added, such as `(#22)`.
 | `security` | Closes a vulnerability, or hardens the project against one      | 🔒             |
 
 - **A change that fits two types is two changes**, so it is two commits.
-- **The type tells a release tool how the version moves**: `feat`, `fix` and a breaking change move
-  it, and [Releases & Versioning](Releases-&-Versioning.md) sets how.
+- **The type tells a release tool how the version moves**, as
+  [Releases & Versioning](Releases-&-Versioning.md) sets out.
 - **Topic branches take the same types**, named `<type>/<topic>`:
   [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md) sets them out.
 
 ### Scope
 
-- **Every title has a scope**, which the specification leaves optional, so a log of a hundred
-  commits still answers "where?".
-- **The scope is a lowercase, kebab-case noun** naming the area changed, such as a module, a folder
-  or a document's topic: `auth`, `deps`, `conventional-commits`.
-- **An area keeps its scope** from one commit to the next, so the log can be searched by it. A
-  change to the repository as a whole takes `repository`.
+- **Every title has a scope**, so a log of a hundred commits still answers "where?".
+- **The scope is a kebab-case noun** naming the area changed, such as a module, folder or topic:
+  `auth`, `deps`, `conventional-commits`.
+- **An area keeps its scope** across commits, so the log can be searched by it. A change to the
+  whole repository takes `repository`.
 
 ### Subject
 
@@ -124,7 +123,7 @@ with its number added, such as `(#22)`.
   or `adds`.
 - **It is lowercase from its first word**, with no full stop. A name keeps its own capitals, as
   `GitHub` does.
-- **It says what changes**, not which files changed or that work happened:
+- **It says what changes**, not which files or that work happened:
   `match names with a typo`, never `update search.py` or `fix bug`.
 - **One emoji may come first**, then a space, chosen for what the change does. It never stands in
   for a word.
@@ -157,7 +156,7 @@ setting, is marked twice:
   what a user does about it.
 
 The specification asks for either mark. This account asks for both, so neither a one-line log nor
-a changelog can miss the break. Any type can carry one, and `BREAKING CHANGE` is always written in
+a changelog can miss the break. Any type can carry one, and `BREAKING CHANGE` is always in
 capitals. The body explains the rest: why the break is worth it, and how to move across.
 
 ---
@@ -178,11 +177,11 @@ The body says, in this order and as far as each applies:
 
 - **It stands on its own.** Summarize the issue or the discussion it came from, rather than only
   linking to it.
-- **It names another commit by short hash and title**, as
+- **It names another commit by short hash, title and date**, as
   `git show -s --pretty=reference <commit>` prints them.
-- **It is plain text**: paragraphs, and lists with a hyphen where they help. It follows the
-  [Plain Words](../technical/Document-Styling-&-Formatting.md#plain-words) of Document Styling, and
-  never uses an em dash or an en dash.
+- **It is plain text**: paragraphs, and hyphen lists where they help. It follows the
+  [Plain Words](../technical/Document-Styling-&-Formatting.md#plain-words) of Document Styling,
+  with no em or en dash.
 
 ---
 
@@ -223,7 +222,7 @@ form before it merges.
 ## 🪪 Sign-Off
 
 The last line of every commit is the `Signed-off-by:` of the person who answers for it. With it,
-they certify the [Developer Certificate of Origin](https://developercertificate.org/): that they
+they certify the Developer Certificate of Origin: that they
 have the right to submit the change. They also agree that a record of it, sign-off included, is
 kept indefinitely.
 
@@ -234,10 +233,11 @@ kept indefinitely.
   keeps a private inbox out of a history copied into every clone. The ID-based form also survives
   a change of username.
 - **It is made on purpose, every time.** Git has no setting that makes `git commit` add it by
-  default, so that every sign-off is made knowingly. `git commit -s` adds it as the committer,
-  which is you when you make the commit. `git revert -s` does the same for a revert.
+  default, and calls adding one a conscious act. `git commit -s` adds it as the committer, which is
+  you when you make the commit. `git revert -s` does the same for a revert.
 - **GitHub's web interface has no `-s`.** There, the setting **Require contributors to sign off on
-  web-based commits** signs off each edit and merge in its author's name.
+  web-based commits** signs off each commit made there, a merge included, in the name of whoever
+  makes it.
   [Repository Settings](../operations/Repository-Settings.md) turns it on.
 
 ---
@@ -252,7 +252,7 @@ Every commit is signed with an SSH or GPG key, so GitHub shows it as **Verified*
 
 - **GitHub checks a signature against the keys on an account.** Add your public key to your
   account. An SSH key goes in as a **signing key**, so one you already sign in with is added again.
-  The commit's committer address must be a verified address on that same account.
+  Commit with an address verified on that same account.
 - **GitHub signs the commits it makes itself**, a squash merge included, and they show as Verified
   too.
 - **GitHub shows no status for an unsigned commit**, and **Unverified** for a signature it cannot
@@ -264,13 +264,13 @@ Every commit is signed with an SSH or GPG key, so GitHub shows it as **Verified*
 
 ## 🌿 What A Commit Holds
 
-Each commit does one task. A pull request holds one goal, and each task toward it is its own
-commit. A reviewer can then step through the change one task at a time.
+Each commit does one task, so a reviewer can step through a pull request one task at a time.
 
 - **A task is one change a reviewer can judge on its own**: a fix, a step toward a feature, a
-  refactor. One change made across many files for one reason stays one commit.
+  refactor. One change made across many files for one reason, such as a rename, stays one commit.
 - **Formatting, moves and renames each take a commit of their own**, so the diff of the real change
-  stays readable. A move changes nothing in the code it moves.
+  stays readable. A move changes nothing in the code it moves, so its diff shows only where it went.
+
 - **A title that needs "and" names two tasks**, so the work is two commits.
 - **Nothing secret goes in a commit**, in its changes or its message, and a later commit that
   deletes it does not take it back. [Security & Secrets](../operations/Security-&-Secrets.md) says
@@ -305,27 +305,6 @@ commit. A reviewer can then step through the change one task at a time.
   made on the web.
 - [Document Styling & Formatting](../technical/Document-Styling-&-Formatting.md): the plain words a
   message is written in.
-
-The sources behind it:
-
-- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/): the format.
-- [git-commit](https://git-scm.com/docs/git-commit),
-  [git-interpret-trailers](https://git-scm.com/docs/git-interpret-trailers) and
-  [gitfaq](https://git-scm.com/docs/gitfaq): the title, the trailers and the sign-off.
-- [Git's SubmittingPatches](https://git-scm.com/docs/SubmittingPatches), the Linux kernel's
-  [Submitting Patches](https://www.kernel.org/doc/html/latest/process/submitting-patches.html) and
-  [Pro Git on contributing](https://git-scm.com/book/en/v2/Distributed-Git-Contributing-to-a-Project):
-  what a message says, and how work splits into commits.
-- Pro Git's [Rewriting History](https://git-scm.com/book/en/v2/Git-Tools-Rewriting-History): why
-  pushed work is treated as final.
-- The [Developer Certificate of Origin](https://developercertificate.org/), and the kernel's
-  [AI Coding Assistants](https://www.kernel.org/doc/html/latest/process/coding-assistants.html):
-  what a sign-off certifies, and who can make it.
-- GitHub's
-  [Creating A Commit With Multiple Authors](https://docs.github.com/en/pull-requests/how-tos/commit-changes/creating-a-commit-with-multiple-authors),
-  [About Commit Signature Verification](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification)
-  and
-  [Managing The Commit Signoff Policy](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/managing-the-commit-signoff-policy-for-your-repository).
 
 ---
 
