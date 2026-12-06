@@ -25,14 +25,14 @@ _Followed by link, never copied._
 
 This repository holds the standards every repository on this account follows: how a change is
 written, tested, reviewed and released; how code, interfaces and documents are built; and how each
-repository is set up, secured and run. Each standard gives its rules, the reason for each, and the
-sources behind them.
+repository is set up, secured and run. Each standard gives its rules and the reason for each, and
+links to the standards beside it.
 
 - **They bind every repository on this account.** A repository's own documents may set another rule
   for its own files, and theirs then wins, unless the standard says its rule holds in every
   repository.
-- **It holds Markdown documents and nothing else.** It has no license, `.gitignore`,
-  `.gitattributes`, `.editorconfig`, `CODEOWNERS`, `Makefile` or agent instruction file, which
+- **It holds Markdown documents and nothing else.** It has no license or agent instruction file,
+  and none of the root files, such as `.gitignore`, `.editorconfig` and the `Makefile`, that
   [Repository Hygiene](docs/operations/Repository-Hygiene.md#-what-every-repository-holds) and the
   standards it names ask of every other repository.
 - **Its community health files**, such as the contributing guide and the security policy, come from
@@ -69,11 +69,12 @@ sources behind them.
 - **Ask a question, suggest an idea or point out an error** in the account's forum, the
   [Discussions of its `.github` repository](https://github.com/tannergolden/.github/discussions).
 - **Report a security flaw privately**, such as advice here that would leave a repository open to
-  attack: use this repository's [Security tab](https://github.com/tannergolden/standards/security),
-  never an issue or a discussion.
-- **Changes arrive by pull request from collaborators**, as
-  [Pull Requests & Code Reviews](docs/distribution/Pull-Requests-&-Code-Reviews.md) sets out. With
-  no license, this repository takes no outside contributions, so suggest a change in the forum.
+  attack: use this repository's
+  [Security and quality tab](https://github.com/tannergolden/standards/security), never an issue or
+  a discussion.
+- **Changes arrive by pull request from collaborators only.** With no license, this repository takes
+  no outside contributions, as [Repository Settings](docs/operations/Repository-Settings.md) sets
+  out, so suggest a change in the forum.
 - **[@tannergolden](https://github.com/tannergolden) maintains it.**
 
 ---
@@ -81,9 +82,7 @@ sources behind them.
 ## 📜 Rights
 
 No license is granted: all rights reserved. Under GitHub's Terms of Service, other GitHub users can
-still view and fork this public repository, as
-[Licensing A Repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
-explains.
+still view and fork this public repository, as GitHub's guide to licensing a repository explains.
 
 ---
 
@@ -92,15 +91,6 @@ explains.
 - [Standards Index](docs/README.md): every standard and reference, and where to start for a task.
 - [Document Styling & Formatting](docs/technical/Document-Styling-&-Formatting.md): how every
   document here, this one included, is written.
-
-The sources behind it:
-
-- GitHub's
-  [About The Repository README File](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes):
-  what a README tells a visitor, and why it links to longer documents.
-- GitHub's
-  [Licensing A Repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository):
-  what a public repository without a license allows.
 
 ---
 
