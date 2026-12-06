@@ -68,7 +68,7 @@ repository may add rules of its own for its notes, such as the fields and types 
 
 ---
 
-## ✍️ Writing
+## 🪶 Writing
 
 ### Write For The Reader
 
@@ -173,8 +173,8 @@ inside it is the same.
   Nothing nests, and nothing inside contains `-->`, which would end the comment early.
 - **A field one kind of document needs stays on that kind.** A record or a template may add the
   fields its kind needs, each defined once in its template: a decision record carries its `status`
-  as `Proposed`, `Accepted`, `Superseded` or `Deprecated`, with its `date`; a research log carries
-  the date it was `verified`. A copy of a template changes its `type` to its own.
+  as `Proposed`, `Accepted`, `Rejected`, `Superseded` or `Deprecated`, with its `date`; a research
+  log carries the date it was `verified`. A copy of a template changes its `type` to its own.
 - **No field repeats what the path or git already records**: the folder, the author or the date of
   the last change.
 
@@ -403,12 +403,21 @@ collapse a step a reader must follow, or a rule.
 
 ### Diagrams
 
+- **Draw one only where a reader would otherwise build the picture in their head**, such as a
+  process that branches or loops, or the states a thing moves through. Keep to a few in a document,
+  and never redraw a table or a short list.
 - **Draw diagrams in Mermaid**, in a `mermaid` code block, so GitHub renders them and git can diff
   them.
+- **Choose the type that fits the content**: `flowchart` for a process, `sequenceDiagram` for an
+  exchange between parties, `stateDiagram-v2` for states, `gitGraph` for branches and merges,
+  `timeline` or `gantt` for a schedule, `quadrantChart` for two axes and `pie` for a proportion.
+  Never `mindmap`, which cannot carry `accTitle` and `accDescr`.
 - **Every diagram carries `accTitle` and `accDescr`**, and a sentence before it says what it shows.
   A rule never lives only in a diagram.
 - **Flows run left to right (`flowchart LR`), hierarchies top down (`flowchart TD`)**, with the
   standard shapes and no styling of their own.
+- **A formula goes in a `math` code block**, which GitHub renders from LaTeX, rather than in a
+  diagram or an image.
 
 ### Generated Blocks
 
