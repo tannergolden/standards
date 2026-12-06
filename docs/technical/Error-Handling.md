@@ -26,10 +26,10 @@ _Every error reaches someone who can act on it._
 Every repository on this account handles errors as this standard sets out, in every language it
 uses. A repository's own documents may set another rule for its own files, and theirs then wins.
 
-It covers how code finds an error, passes it on, reports it and recovers from it. It carries out
-the principle Never Hide A Failure in [Guiding Principles](../introduction/Guiding-Principles.md).
-The standards under [See Also](#-see-also) own the topics around it: logging, HTTP API errors,
-system-wide resilience, security, personal data, tests and incidents.
+It covers how code finds, passes on, reports and recovers from an error. It applies Never Hide A
+Failure, from [Guiding Principles](../introduction/Guiding-Principles.md). Standards under
+[See Also](#-see-also) own the rest: logging, HTTP API errors, system-wide resilience, security,
+personal data, tests and incidents.
 
 Plain statements bind, and
 [How The Rules Are Worded](Document-Styling-&-Formatting.md#how-the-rules-are-worded) sets out
@@ -49,10 +49,10 @@ once, and visibly, points at the cause.
 - **Reject invalid input with an error that names the field and the rule it broke.** Never carry on
   with data that is only partly valid.
 - **Parse input once, at the boundary, into a type that can hold only valid values.** Code inside
-  then trusts what it receives, and never checks it again.
+  then trusts it, and never checks again.
 - **Check configuration when the program starts.** A missing or invalid setting stops the start,
-  with an error that names the setting and where it was read. Never hide a missing value behind a
-  default.
+  with an error that names the setting and where it was read. Never hide a missing required value
+  behind a default.
 - **Keep in production every check the code relies on**, as ordinary code that raises an error.
   Never make it an assertion the runtime can remove, as Python drops `assert` under `-O`.
 
@@ -78,8 +78,8 @@ Every error is one of two kinds, and code handles each one the way its language 
   them.
 - **Stop where carrying on could do harm**, such as after a broken invariant that guards money,
   access or stored data.
-- **Where state can change between a check and the act, act and handle the failure.** Checking
-  first races: a file or a record can change between the two.
+- **Where state can change after a check, act and handle failure.** Checking first races: a file
+  or record can change in between.
 
 ### Errors Are Part Of The Contract
 
@@ -88,8 +88,8 @@ Every error is one of two kinds, and code handles each one the way its language 
   unavailable, never by where the error was raised.
 - **Test an error by its type or its code, never by its message**, which can be reworded in any
   release.
-- **Never signal failure with an ordinary value**, such as -1, null or an empty string, which a
-  caller can mistake for data. Return an error the caller has to look at.
+- **Never signal failure with a normal value**, such as -1, null or an empty string, which callers
+  can take for data. Return an error instead.
 
 ### In Each Language
 
@@ -122,8 +122,8 @@ shows up somewhere else, with no trail back.
   [handler at the top](#one-handler-at-the-top), which reports what got through.
 - **Keep a `try` block to the lines that raise what it catches**, so it cannot catch a bug by
   accident.
-- **Where ignoring an error is right, ignore that one error alone, and say why** in a comment above
-  it. Ignoring "not found" when you delete a file is one example.
+- **Where ignoring an error is right, ignore that one error alone, and say why** in a comment, such
+  as "not found" when you delete a file.
 - **Wait for every task you start, and collect its errors**: await every promise, and wait for
   every thread, goroutine and async task. By default, Node.js ends the process on a promise
   rejection nobody handles.
@@ -139,8 +139,8 @@ load settings: open settings.toml: no such file or directory
 
 - **Add what the inner error lacks**: the operation, and the values that identify it, such as a
   record's ID. Never repeat what it already says, such as the path a file error carries.
-- **Keep the original error inside yours**, with its type and stack trace, as the table above
-  shows. Never replace it with one that drops them.
+- **Keep the original error inside yours**, with its type and stack trace, as the table shows. Never
+  swap it for one that drops them.
 - **Expose an inner error only where callers may rely on it.** In Go, wrapping with `%w` makes the
   inner error part of your API. Where it is an implementation detail, such as your database
   driver's error, format it with `%v`.
@@ -165,7 +165,7 @@ through.** It logs the error with its stack trace and a reference, such as the r
 shows the user a plain message with that reference, and ends that unit of work.
 
 - **After an uncaught error, carry on only where the runtime isolates the failed work**, as Go's
-  HTTP server does for one request. Otherwise clean up and exit.
+  HTTP server does for one request. Otherwise, clean up and exit the process.
 - **A batch of independent items carries on past a failed item**, records the failure, and reports
   the whole run as failed at the end.
 
@@ -173,8 +173,8 @@ shows the user a plain message with that reference, and ends that unit of work.
 
 ## 💬 Error Messages
 
-Every error has two readers. The user needs to know what to do next, and the operator needs enough
-to find the cause without reproducing it.
+Every error has two readers. The user needs the next step; the operator needs enough to find the
+cause without reproducing it.
 
 ### What The User Sees
 
@@ -182,12 +182,12 @@ to find the cause without reproducing it.
   digits; enter five or nine."
 - **Keep what the user entered**, so they correct it rather than start again.
 - **Stay neutral**: say what to do, never what the user did wrong, and make no jokes.
-- **Show nothing internal**: no stack trace, exception name, query, file path, host name or
-  version. These help an attacker more than they help the user.
+- **Show nothing internal**: no stack trace, exception, query, file path, host name or version.
+  These help an attacker more than the user.
 - **For a failure the user cannot fix, say whether trying again later can help**, and give the
   reference that support can look up.
-- **Where telling two failures apart helps an attacker, show one message for both**, such as for an
-  unknown account and a wrong password.
+- **Where telling two failures apart helps an attacker, show one message**, such as for an unknown
+  account and a wrong password.
 - **A form shows its errors as [Accessibility](Accessibility.md) sets out.**
 
 ### What The Operator Logs
@@ -200,12 +200,13 @@ to find the cause without reproducing it.
 
 ### What Neither Holds
 
-**No error message or log entry holds a secret or personal data.**
-[Security & Secrets](../operations/Security-&-Secrets.md) sets out what counts as a secret, and
-[Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md) what counts as personal data.
+**No error message or log entry holds a secret or personal data**, beyond the one kind of
+identifier a log may carry, as
+[Where Personal Data Never Goes](../operations/Privacy-&-Data-Handling.md#-where-personal-data-never-goes)
+sets out. [Security & Secrets](../operations/Security-&-Secrets.md) sets out what counts as a secret.
 
-- **Check what an error carries before it leaves the code that built it.** Errors often echo
-  input, and a rejected value, a header or a URL can hold a secret or personal data.
+- **Check what an error carries before it leaves the code that built it.** Errors often echo input,
+  and a rejected value, a header or a URL can hold a password, a token or personal data.
 - **Remove or mask such a value where the error is built**, rather than counting on a later step
   to catch it.
 
@@ -224,10 +225,10 @@ every such call, to a service, a database, a cache or a queue, whatever library 
 ### A Timeout On Every Call
 
 - **Give every call a timeout to connect and a timeout for the whole request.** Many clients wait
-  forever by default: Go's `http.Get` has no timeout, and gRPC sets no deadline.
+  forever by default: Go's `http.Get` has no timeout, and gRPC sets no deadline on a call.
 - **Set the timeout from the dependency's measured latency.** To time out one call in a thousand,
-  use its 99.9th percentile, with room for network distance. Too long a timeout holds threads and
-  connections while the dependency is down, and too short a one fails calls that would succeed.
+  use its 99.9th percentile, plus network distance. Too long a timeout holds threads and connections
+  during an outage, and too short a one fails calls that would succeed.
 - **Give each request one deadline, and pass what is left of it to every call it makes.** Go
   carries it in a `context.Context`, and JavaScript in an `AbortSignal`. No layer then works for a
   caller that has given up.
@@ -236,7 +237,7 @@ every such call, to a service, a database, a cache or a queue, whatever library 
 ### Retry Only What Can Succeed
 
 A **transient failure** passes on its own, such as a dropped connection or a busy server, so a
-retry often succeeds. Retrying any other failure adds load, and fails again.
+retry often succeeds. Retrying any other failure adds load to the dependency, and fails again.
 
 - **Retry only a transient failure**: a timeout, a dropped connection, or a `408`, `429`, `500`,
   `502`, `503` or `504` response. An error the dependency marks as retryable counts too. Never
@@ -254,7 +255,7 @@ retry often succeeds. Retrying any other failure adds load, and fails again.
 - **Never retry an error that says the dependency is overloaded and asks for no retry.** Pass it
   up.
 - **Log each failed attempt below error level, and only the final failure as an error.** Count
-  retries too: a rising retry rate is often the first sign of a failing dependency.
+  retries too, since a rising retry rate is often the first sign that a dependency is failing.
 - **Move a queued message that fails its last attempt to a dead-letter queue**, where it waits for
   a person rather than being lost.
 
@@ -293,7 +294,7 @@ instead of waiting on it:
   failure does not block the parts that work.
 - **Stop retrying while the breaker is open.**
 - **Test the open state like any other path.** A breaker adds a mode the system rarely enters, and
-  a path that rarely runs is the one that breaks.
+  a path that rarely runs is what breaks.
 - **Never put a breaker around local work**, such as a lookup in memory, where it only adds cost.
 
 ### Degrade Gracefully
@@ -304,8 +305,8 @@ a wrong answer.
 
 - **Never fall back to a path that loads the system already struggling**, such as reading straight
   from a database when its cache fails.
-- **Make the main path more reliable before you add a fallback.** A fallback that runs only in an
-  outage is rarely tested, and often fails when it is needed.
+- **Make the main path more reliable before adding a fallback.** A fallback used only in outages
+  goes untested and fails when needed.
 - **Run any fallback you keep regularly, in production**, so you know it works.
 - **Alert when a service enters a degraded mode**, so it does not stay there unseen.
 
@@ -326,11 +327,11 @@ connections, transactions and temporary files. Use your language's construct fro
 - **Never let cleanup hide the error in flight.** A `return`, `break` or `continue` inside `finally`
   discards it, and so does an error raised from cleanup. Where cleanup fails too, report both.
 - **Check the error from closing a file you wrote**: a failed write can surface only there.
-- **End a process by returning from `main`, after cleanup has run.** Go's `os.Exit` and `log.Fatal`
+- **End a process by returning from `main`, after cleanup runs.** Go's `os.Exit` and `log.Fatal`
   skip deferred functions, and Rust's `std::process::exit` skips destructors. In Node.js, set
-  `process.exitCode`, because `process.exit()` can cut off output still being written.
+  `process.exitCode`, because `process.exit()` can cut off output being written.
 - **Give cleanup a time limit, and expect to start where cleanup never ran.** A process can be
-  killed at any point, so the next run finds and clears what the last one left.
+  killed at any point, so the next run finds and clears what the last one left behind.
 
 ---
 
@@ -340,12 +341,12 @@ connections, transactions and temporary files. Use your language's construct fro
   error**, so a pipe carries only data.
 - **Exit 0 on success and non-zero on failure.** Use 1 for a failure and 2 for wrong usage, such
   as an unknown flag, as Unix programs generally do. Document any other code a caller may test.
-- **Keep your own exit codes below 126.** Shells report 126 and 127 for a command that cannot run,
-  and codes above 128 for one a signal ended.
+- **Keep your exit codes below 126.** Shells report 126 and 127 for a command that cannot run, and
+  above 128 for one a signal ended.
 - **When some items fail, finish the rest and still exit non-zero**, reporting each failure as it
   happens.
-- **Report an expected error in one line**: what failed, then what to do, such as
-  `cannot write report.csv: permission denied; make the folder writable`.
+- **Report an expected error in one line**: what failed, then the fix:
+  `cannot write a.csv: permission denied; make the folder writable`.
 - **Show a stack trace only for a bug**, with where to report it. Put further detail behind a
   verbose flag or in a file.
 - **Exit promptly on <kbd>Ctrl</kbd>+<kbd>C</kbd>**, and say so before any cleanup starts.
@@ -406,59 +407,6 @@ In review, ask of every change that can fail:
 - [Incident Response & Postmortems](../operations/Incident-Response-&-Postmortems.md): what happens
   when a failure reaches users.
 - [Glossary](../references/Glossary.md): the terms this standard uses.
-
-The sources behind it:
-
-- Amazon Builders' Library:
-  [Timeouts, Retries And Backoff With Jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/),
-  [Avoiding Fallback In Distributed Systems](https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/)
-  and
-  [Making Retries Safe With Idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-apis/).
-- [Exponential Backoff And Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/),
-  from the AWS Architecture Blog, and the AWS SDKs'
-  [Retry Behavior](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html):
-  full jitter, and a retry budget kept as a token bucket.
-- Google's Site Reliability Engineering book:
-  [Addressing Cascading Failures](https://sre.google/sre-book/addressing-cascading-failures/) and
-  [Handling Overload](https://sre.google/sre-book/handling-overload/); and gRPC's
-  [Deadlines](https://grpc.io/docs/guides/deadlines/).
-- Microsoft's cloud design patterns: [Retry](https://learn.microsoft.com/en-us/azure/architecture/patterns/retry),
-  [Circuit Breaker](https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker)
-  and [Transient Fault Handling](https://learn.microsoft.com/en-us/azure/architecture/best-practices/transient-faults).
-- [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html): idempotent methods, `Retry-After` and
-  `503`; [RFC 6585](https://www.rfc-editor.org/rfc/rfc6585.html): `429`; and
-  [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html): problem details.
-- Go: [Working With Errors](https://go.dev/blog/go1.13-errors), the
-  [`errors` package](https://pkg.go.dev/errors), [Effective Go](https://go.dev/doc/effective_go),
-  [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) and Google's
-  [Go Style Best Practices](https://google.github.io/styleguide/go/best-practices).
-- Rust: [Error Handling](https://doc.rust-lang.org/book/ch09-00-error-handling.html), chapter 9 of
-  the Rust book, and [`std::error::Error`](https://doc.rust-lang.org/std/error/trait.Error.html).
-- Python: [Errors And Exceptions](https://docs.python.org/3/tutorial/errors.html),
-  [Built-in Exceptions](https://docs.python.org/3/library/exceptions.html),
-  [PEP 8](https://peps.python.org/pep-0008/) and [PEP 20](https://peps.python.org/pep-0020/).
-- JavaScript: MDN's [`Error` `cause`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error/cause)
-  and [`try...catch`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch),
-  and the Node.js [Errors](https://nodejs.org/api/errors.html) and
-  [Process](https://nodejs.org/api/process.html) documentation.
-- OWASP's [Error Handling](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html),
-  [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html),
-  [Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html)
-  and [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
-  cheat sheets, and MITRE's
-  [CWE-209](https://cwe.mitre.org/data/definitions/209.html) and
-  [CWE-390](https://cwe.mitre.org/data/definitions/390.html).
-- [Command Line Interface Guidelines](https://clig.dev/) and POSIX.1-2024's
-  [Shell Command Language](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html)
-  and [Utility Description Defaults](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap01.html).
-- [Fail Fast](https://martinfowler.com/ieeeSoftware/failFast.pdf), by Jim Shore, and
-  [Parse, Don't Validate](https://lexi-lambda.github.io/blog/2019/11/05/parse-don-t-validate/),
-  by Alexis King.
-- Google's [Writing Helpful Error Messages](https://developers.google.com/tech-writing/error-messages)
-  and Nielsen Norman Group's
-  [Error-Message Guidelines](https://www.nngroup.com/articles/error-message-guidelines/).
-- [Don't Just Check Errors, Handle Them Gracefully](https://dave.cheney.net/2016/04/27/dont-just-check-errors-handle-them-gracefully),
-  by Dave Cheney: handle each error once.
 
 ---
 
