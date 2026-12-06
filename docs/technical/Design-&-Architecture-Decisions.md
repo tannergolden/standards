@@ -73,8 +73,8 @@ write the record. A decision without its reason gets argued again.
 
 ### When A Change Needs One
 
-Write a design document before the code when the right design is not clear, and a wrong choice
-would cost more than the writing. It pays when:
+Write a design document before coding when the right design is unclear, and a wrong choice costs
+more than writing. It pays when:
 
 - You are unsure of the design, and time spent deciding saves rework later.
 - The design is contested, and the people it affects need to agree before work starts.
@@ -105,9 +105,9 @@ Past that, split the problem.
 | Risks and open questions | What could go wrong, and what limits the harm. What is still unknown, and how you will find out                                              | Always                                     |
 | Decisions                | A link to each decision record the design settles                                                                                            | Once accepted                              |
 
-Sketch an interface or a schema only as far as the design's trade-offs need it. Leave out code,
-unless the design rests on an algorithm the project has not used before. Each cross-cutting concern
-has its own standard: [Security & Secrets](../operations/Security-&-Secrets.md),
+Sketch an interface or a schema only as far as its trade-offs need. Leave out code unless the
+design rests on a novel algorithm. Each concern has its own standard:
+[Security & Secrets](../operations/Security-&-Secrets.md),
 [Privacy & Data Handling](../operations/Privacy-&-Data-Handling.md),
 [Accessibility](Accessibility.md), [Observability](../operations/Observability.md) and
 [Performance & Reliability](../operations/Performance-&-Reliability.md).
@@ -123,8 +123,8 @@ has its own standard: [Security & Secrets](../operations/Security-&-Secrets.md),
 
 - **Until the design ships, keep it true.** When building it changes the plan, change the design in
   the same pull request.
-- **Once it ships, it stays as written.** A later change is a decision record or a design of its
-  own that links back, and the original gains a link forward to it.
+- **Once it ships, it stays as written.** A later change gets a record or a design of its own that
+  links back, and the original links forward to it.
 - **A design replaced or retired** becomes `Superseded` or `Deprecated`, as a decision record does.
 
 ---
@@ -135,10 +135,10 @@ has its own standard: [Security & Secrets](../operations/Security-&-Secrets.md),
 
 - **Each record holds one decision.** A decision made in phases, such as a stopgap and then a
   lasting fix, takes a record for each phase.
-- **Keep it to a page or two, with the decision first.** Detail belongs in a design document, which
-  the record links, and the record still makes sense without it.
-- **Write it for a developer who joins later**: full sentences, the active voice, and the decision
-  stated as fact, "We use ...", never "we should".
+- **Keep it to a page or two, with the decision first.** Detail goes in a linked design document,
+  and the record still makes sense without it.
+- **Write it for whoever joins later**: full sentences, active voice, and the decision as fact,
+  "We use ...", never "we should".
 - **Say how sure you are.** A decision made with low confidence says so, and what would change it.
 
 ### When To Write One
@@ -149,7 +149,7 @@ has its own standard: [Security & Secrets](../operations/Security-&-Secrets.md),
   can each be found from the other.
 - **A design document's decisions** are recorded in its pull request, and accepted with it.
 - **A past decision nobody wrote down** gets a record when you find it. Its Context section says
-  when the decision was made, if you know.
+  when it was made, if you know.
 - **Anyone may propose a record**, and whoever opens its pull request answers its review.
 
 ### Where Records Live
@@ -157,13 +157,14 @@ has its own standard: [Security & Secrets](../operations/Security-&-Secrets.md),
 - **In `docs/adrs/`**, one file to a record, in the repository whose code it governs. A decision
   that governs more than one repository lives in the one that owns what they share, and the others
   link it.
-- **Named `ADR-<number>-<Title>.md`**: the number in four digits, then the decision as
+- **Named `ADR-<number>-<Title>.md`**, such as `ADR-0001-Record-Architecture-Decisions.md`: the
+  number in four digits, then the decision as
   [Document Styling's file naming](Document-Styling-&-Formatting.md#-file-naming--title-case) sets
-  out, such as `ADR-0001-Record-Architecture-Decisions.md`.
-- **Numbered in order from `0001`**, and never renumbered or reused. When two pull requests take the
-  same number, the second to merge takes the next free one.
-- **Titled with the decision**, not the question, short enough to read in a folder listing. Its
-  Heading 1 is `📄 ADR-<number>:` and the title in capitals.
+  out.
+- **Numbered in order from `0001`**, never renumbered or reused. If two pull requests clash, the
+  second to merge takes the next number.
+- **Titled with the decision**, not the question, and short enough for a listing. Its Heading 1 is
+  `📄 ADR-<number>:` and the title in capitals.
 - **Indexed by the folder's listing.** The folder is the repository's decision log: the numbers keep
   the order, and the titles say what was decided. A list of the records with their status is kept
   only as a generated block, never by hand.
@@ -201,11 +202,11 @@ An accepted record never changes: a later record supersedes it. In one pull requ
 3. **Leave the old record where it is**, under its number, as the history of what governed the
    work, and for how long.
 
-A record that changes part of an earlier decision supersedes all of it, and restates the part that
+A record that changes part of an earlier decision supersedes all of it, restating the part that
 still holds. Each question then has one record in force. A decision retired with nothing in its
-place becomes `Deprecated`. Its Decision section opens with the same alert, saying why and linking
-the change that retired it. After a record is accepted, only its status, that alert, and fixes that
-keep its meaning, such as a moved link, ever change.
+place becomes `Deprecated`. Its Decision section opens with the same alert, saying why, and linking
+what retired it. After acceptance, only its status, that alert and fixes that keep its meaning, such
+as a moved link, change.
 
 ### The Skeleton
 
@@ -308,11 +309,11 @@ only the levels that add something:
 
 - **System context**: the system as one box, with the people who use it and the systems it talks
   to. Draw one for every system.
-- **Container**: the applications and data stores inside the system, and how they talk to each
-  other. Draw one when the system has more than one.
+- **Container**: the applications and data stores inside the system, and how they talk. Draw one
+  when the system has more than one.
 - **Component**: the parts inside one container. Draw one only where a design or a reader needs it.
 - **Code**: classes, functions and tables. Never draw one by hand: tools generate it on demand, and
-  a hand-drawn one falls out of date as the code changes.
+  a hand-drawn one goes stale.
 
 Where the order of calls matters, a design may add a diagram of the parts at run time, such as a
 Mermaid sequence diagram.
@@ -324,18 +325,20 @@ Draw each in Mermaid, as
 `accTitle` and `accDescr` and a sentence before it, and no rule lives only in the diagram. Then
 follow the C4 notation, so the diagram reads without a narrative:
 
-- **One level to a diagram.** Its `accTitle` and the sentence before it give the level and the
-  scope, such as "System context of the order service".
-- **Every element named, with its type and a short description**: person, software system,
-  container or component, and the technology of each container and component.
+- **One level to a diagram**, whose `accTitle` and lead sentence give the level and scope: "System
+  context of the order service".
+- **Every element named, with a short description and its type**: person, software system,
+  container or component. A container or component also names the technology it uses.
 - **Every arrow one way, and labeled with what it does**, such as "Sends receipts through", never
-  "Uses". An arrow between containers names its protocol, such as HTTPS.
-- **Every abbreviation spelled out**, in the diagram or in the text beside it.
+  "Uses".
+- **Every arrow between containers names its protocol**, such as HTTPS.
+- **Every abbreviation a reader may not know spelled out**, in the diagram or in the text beside
+  it.
 - **A flowchart, not Mermaid's C4 syntax**, which places shapes in the order its statements are
   written rather than laying them out.
 
-This system context diagram shows a hypothetical order service. A customer orders through it, and
-it relies on outside systems to charge cards and send receipts.
+This system context diagram shows an example order service: customers order in it; outside systems
+charge cards and send receipts.
 
 ```mermaid
 flowchart LR
@@ -352,8 +355,8 @@ flowchart LR
 
 ### Where Diagrams Live
 
-- **A diagram of the system as built** lives in the document that describes the system. It changes
-  in the pull request that changes what it shows.
+- **A diagram of the system as built** lives in the system's own document, and changes in the pull
+  request that changes what it shows.
 - **A diagram in a design or a record** shows the design as proposed, and stays as it was, like the
   rest of the document.
 
@@ -369,8 +372,7 @@ is reviewed in a pull request of its own, before the code that builds it.
 2. **Seek advice from everyone the decision affects**, and from someone who knows its area.
    Answer each piece of advice in the document, whether you take it or not.
 3. **Mark it ready for review.** Reviewers read the whole document before they comment.
-4. **Merge it once its review is done**, before the code that builds on it. Its last change sets
-   `status` to `Accepted` and `date` to that day.
+4. **Merge it once its review is done.**
 
 A proposal turned down is never merged. Close its pull request with the reason in a comment. Where
 the question will come back, record the decision not to do it, with the proposal among its options.
@@ -380,8 +382,8 @@ the question will come back, record the decision not to do it, with the proposal
 Review the reasoning before the writing, and send back a document that fails any of these:
 
 - **The problem earns its place**: it is significant, and stated as facts.
-- **Every option is real**: each could work here, at least two are compared, and none a reader would
-  expect is missing. An option made up to lose is no option.
+- **Every option is real**: each could work here, at least two are compared, and no expected one is
+  missing. None is made up to lose.
 - **The reasons hold**: the chosen option solves the problem, and each reason traces back to a goal
   or a force in the context.
 - **The costs are written down**: the bad consequences beside the good, the long-term ones included.
@@ -408,37 +410,6 @@ record is brought in line as it is touched, or through an issue of its own.
   record is reviewed and merged.
 - [API Design & Versioning](API-Design-&-Versioning.md): the rules for an interface a design adds or
   changes.
-
-The sources behind it:
-
-- [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions),
-  by Michael Nygard: the record's form, numbering and superseding, and what makes a decision
-  significant.
-- [Architecture Decision Record](https://martinfowler.com/bliki/ArchitectureDecisionRecord.html),
-  by Martin Fowler: one short record to a decision, its confidence, and where records live.
-- [Scaling The Practice Of Architecture, Conversationally](https://martinfowler.com/articles/scaling-architecture-conversationally.html),
-  by Andrew Harmel-Law: seeking advice from everyone a decision affects, and answering it.
-- [Architectural Decision Records](https://adr.github.io/) and its [MADR](https://adr.github.io/madr/)
-  template: the terms, and the sections of a record.
-- Olaf Zimmermann's
-  [Architectural Significance Criteria](https://ozimmer.ch/practices/2020/09/24/ASRTestECSADecisions.html),
-  [Definition Of Done For Architectural Decisions](https://www.ozimmer.ch/practices/2020/05/22/ADDefinitionOfDone.html),
-  [How To Create ADRs](https://www.ozimmer.ch/practices/2023/04/03/ADRCreation.html) and
-  [How To Review ADRs](https://www.ozimmer.ch/practices/2023/04/05/ADRReview.html).
-- [Maintain An Architecture Decision Record](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record),
-  from Microsoft's Azure Well-Architected Framework: an append-only log of decisions.
-- [Architectural Decision Record Process](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html),
-  from AWS Prescriptive Guidance: proposing, reviewing and accepting a record, and using it in code
-  review.
-- [Design Docs At Google](https://www.industrialempathy.com/posts/design-docs-at-google/), by Malte
-  Ubl: when to write a design document, what it holds, and how it is reviewed.
-- [Companies Using RFCs Or Design Docs And Examples Of These](https://blog.pragmaticengineer.com/rfcs-and-design-docs/),
-  by Gergely Orosz: design documents, which some teams call RFCs, with examples from many companies.
-- [The C4 Model](https://c4model.com/), by Simon Brown: its
-  [Diagrams](https://c4model.com/diagrams) and [Notation](https://c4model.com/diagrams/notation).
-- Mermaid's [Flowchart Syntax](https://mermaid.js.org/syntax/flowchart.html),
-  [C4 Diagrams](https://mermaid.js.org/syntax/c4.html) and
-  [Accessibility Options](https://mermaid.js.org/config/accessibility.html).
 
 ---
 
