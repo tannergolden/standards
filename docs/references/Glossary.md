@@ -498,7 +498,7 @@ Jump to a letter: [A](#a), [B](#b), [C](#c), [D](#d), [E](#e), [F](#f), [G](#g),
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account, and where to start.
+- [Documentation](../README.md): every standard on this account, and where to start.
 - [API Design & Versioning](../technical/API-Design-&-Versioning.md): the terms of HTTP APIs, their
   versions, deprecation and webhooks.
 - [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md): the
