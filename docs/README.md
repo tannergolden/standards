@@ -23,8 +23,7 @@ _Find the rule before you need it._
 
 ## 💡 How To Read These
 
-Each standard sets how every repository on this account works, gives the reason for each rule, and
-names the sources behind it.
+Each standard sets how every repository on this account works, and gives the reason for each rule.
 
 - **They bind every repository on this account.** A repository's own documents may set another rule
   for its own files, and theirs then wins, unless the standard says its rule holds in every
@@ -62,7 +61,7 @@ Why the standards are as they are, and what every repository assumes.
 | Document                                                                 | Covers                                                                                                                       |
 | :----------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------- |
 | [Guiding Principles](introduction/Guiding-Principles.md)                 | The principles behind every standard, why each holds, and the standards that carry it out                                    |
-| [Environment & Technologies](introduction/Environment-&-Technologies.md) | The `make` targets, pinned runtimes, frozen installs, dev containers and Git setup every repository gives a contributor      |
+| [Environment & Technologies](introduction/Environment-&-Technologies.md) | The `make` targets, pinned runtimes, frozen installs, dev containers, configuration and Git version every repository needs   |
 | [Artificial Intelligence](introduction/Artificial-Intelligence.md)       | Who answers for an AI's work, how it is credited, how agents work safely, agent instruction files, and products built on one |
 
 ---
@@ -77,7 +76,7 @@ How a change moves from a branch to a release.
 | [Conventional Commits](distribution/Conventional-Commits.md)                           | How a commit is titled, explained, credited, signed off and signed                                                   |
 | [Testing Strategy](distribution/Testing-Strategy.md)                                   | What is tested, at which size, and how tests stay fast, reliable and meaningful                                      |
 | [Pull Requests & Code Reviews](distribution/Pull-Requests-&-Code-Reviews.md)           | How a change is sized, opened, described, reviewed and merged                                                        |
-| [Continuous Integration & Delivery](distribution/Continuous-Integration-&-Delivery.md) | How each change is checked, built once and deployed only through its pipeline                                        |
+| [Continuous Integration & Delivery](distribution/Continuous-Integration-&-Delivery.md) | How each change is checked, built repeatably and deployed only through its pipeline                                  |
 | [Releases & Versioning](distribution/Releases-&-Versioning.md)                         | How a release is numbered, tagged, described, shipped and rolled back                                                |
 
 ---
@@ -131,16 +130,8 @@ What to look up while you work.
 
 - [Engineering Standards](../README.md): this repository's front page, with where to ask and the
   rights reserved.
-- The account's [`.github` repository](https://github.com/tannergolden/.github):
-  the community health files every repository shares, such as the contributing guide and the
-  security policy.
-
-The sources behind it:
-
-- GitHub's
-  [About The Repository README File](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes):
-  where GitHub looks for a README, which one it shows first, and the outline it draws from the
-  headings.
+- The account's [`.github` repository](https://github.com/tannergolden/.github): the community
+  health files every repository shares.
 
 ---
 
