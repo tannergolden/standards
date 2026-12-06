@@ -54,13 +54,13 @@ links to the standards beside it.
 
 ## 📦 What's Inside
 
-| Folder                                               | Holds                                                                                             |
-| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
-| [`docs/introduction/`](docs/README.md#-introduction) | The principles behind every rule, the environment every repository assumes, and how AI takes part |
-| [`docs/distribution/`](docs/README.md#-distribution) | How a change moves from a branch to a release: commits, tests, pull requests, pipelines, versions |
-| [`docs/technical/`](docs/README.md#-technical)       | How code, interfaces, documents and decisions are written                                         |
-| [`docs/operations/`](docs/README.md#-operations)     | How a repository is set up, protected, kept, secured and run                                      |
-| [`docs/references/`](docs/README.md#-references)     | What to look up while you work: Git commands, labels and terms                                    |
+| Folder                                               | Holds                                                                                                         |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------ |
+| [`docs/introduction/`](docs/README.md#-introduction) | The principles behind every rule, the environment every repository assumes, and how AI takes part             |
+| [`docs/distribution/`](docs/README.md#-distribution) | How a change moves from a branch to a release: commits, tests, pull requests, pipelines, migrations, versions |
+| [`docs/technical/`](docs/README.md#-technical)       | How code, interfaces, documents and decisions are written                                                     |
+| [`docs/operations/`](docs/README.md#-operations)     | How a repository is set up, protected, kept, secured and run                                                  |
+| [`docs/references/`](docs/README.md#-references)     | What to look up while you work: Git commands, labels and terms                                                |
 
 ---
 
