@@ -58,7 +58,7 @@ that says what is missing and how to get it.
 - **macOS or Linux, or Windows through WSL 2** (the Windows Subsystem for Linux). On Windows, clone
   each repository inside the Linux file system, such as under `~`, never under `/mnt/c`, where
   Linux tools run slower.
-- **Git 2.41 or later**, because every repository on this account uses SHA-256 object IDs, as
+- **Git 2.47 or later**, because every repository on this account uses SHA-256 object IDs, as
   [Git For SHA-256 Repositories](#-git-for-sha-256-repositories) explains.
 - **GNU Make.** The older release that macOS ships is enough, because every Makefile works with it.
 - **A tool that installs each runtime from its pin**: a version manager such as asdf or mise, or uv
@@ -71,8 +71,10 @@ that says what is missing and how to get it.
 ## 🌿 Git For SHA-256 Repositories
 
 Every repository on this account uses SHA-256 object IDs, so every machine that works on one runs
-**Git 2.41 or later**:
+**Git 2.47 or later**:
 
+- **Git 2.47 is the first release that reads `init.defaultObjectFormat`**, the setting that makes
+  each repository you start SHA-256. An earlier Git ignores it, and starts a SHA-1 repository.
 - **GitHub needs Git 2.30 or later to work with a SHA-256 repository**, and 2.41 or later to clone
   an empty one.
 - **Git cannot push or fetch between a SHA-1 and a SHA-256 repository.** A clone or a fork keeps
