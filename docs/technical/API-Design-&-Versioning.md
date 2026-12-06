@@ -486,7 +486,7 @@ code, description and callers in step:
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Guiding Principles](../introduction/Guiding-Principles.md): why an interface is a contract,
   under Build For The People Who Use It.
 - [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md): the
