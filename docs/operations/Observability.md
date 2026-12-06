@@ -192,6 +192,26 @@ traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
 After the version, `00`, comes the trace ID, which every span in the trace shares, then the caller's
 span ID. The last field holds flags: `01` means the caller might have recorded the trace.
 
+One trace crosses a call and a queue like this, each hop passing on the same trace ID:
+
+```mermaid
+sequenceDiagram
+    accTitle: One trace across a call and a queue
+    accDescr: A client sends a request to the API service at the public edge, which starts a fresh trace with a server span. The API calls the orders service with a traceparent header that carries the trace ID and the API's client span ID, and the orders service records a server span in the same trace. The orders service puts a message on the queue with a traceparent of its own producer span. A worker takes the message and records a consumer span, still in the same trace.
+    participant C as Client
+    participant A as API
+    participant O as Orders
+    participant Q as Queue
+    participant W as Worker
+    C->>A: Request
+    Note over A: New trace, SERVER span
+    A->>O: Call, with traceparent
+    Note over O: SERVER span, same trace
+    O->>Q: Message, with traceparent
+    Q->>W: Message delivered
+    Note over W: CONSUMER span, same trace
+```
+
 - **Link spans where one operation has many causes**, such as a job that processes a batch of
   messages from many traces.
 - **Name a span for the kind of operation, never one instance**: `GET /users/{id}`, not
@@ -278,9 +298,19 @@ each one spends depends on the window, and the column below is for the four-week
 | **Steady burn** |         5.4% | 6 hours     | 30 minutes   |         6 | Page     |
 | **Slow burn**   |        10.7% | 3 days      | 6 hours      |         1 | Ticket   |
 
+The budget each alert spends, and the burn rate an outage reaches, follow from the objective:
+
+```math
+\text{burn rate} = \frac{\text{error rate}}{1 - \text{objective}}
+\qquad
+\text{budget spent} = \text{burn rate} \times \frac{\text{long window}}{\text{objective's window}}
+```
+
+For the fast burn, 14.4 times 1 hour over the 672 hours of four weeks spends 2.1% of the budget. A
+full outage has an error rate of 1, so below an objective of about 93% it never reaches 14.4.
+
 Tune them to your service, as the workbook describes. One with little traffic can need synthetic
-traffic or longer windows. Below an objective of about 93%, even a full outage never reaches a burn
-rate of 14.4.
+traffic or longer windows.
 
 ### Writing Alerts
 
