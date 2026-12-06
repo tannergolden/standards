@@ -344,7 +344,7 @@ A change is tested when:
 
 ## 🔗 See Also
 
-- [Standards Index](../README.md): every standard on this account.
+- [Documentation](../README.md): every standard on this account.
 - [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md): where the tests run in
   the pipeline.
 - [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md): how a change and its tests are
