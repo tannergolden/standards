@@ -41,8 +41,8 @@ release to [Releases & Versioning](../distribution/Releases-&-Versioning.md), an
 ## 🚨 What Counts As An Incident
 
 **An incident is an unplanned event that breaks or degrades what a repository runs or ships, or
-threatens its users' data or security.** It needs a response before any other work. A fault that
-can wait for planned work is a bug: it gets an issue, with the priority
+threatens its users' data or security.** It comes before any other work. A fault that
+can wait for planned work is a bug: it gets an issue, at the priority
 [Repository Labels](../references/Repository-Labels.md) sets.
 
 ### Severity Levels
@@ -61,8 +61,8 @@ level of its worst impact so far:
 - **Change the level as the impact changes**, and record each change in the timeline.
 - **The higher the level, the bolder the mitigation it justifies**, such as taking a feature
   offline to protect data.
-- **A repository that runs a service makes the levels concrete** in its own documents. It uses
-  numbers taken from its objectives, such as the share of requests failing.
+- **A repository that runs a service makes the levels concrete** with numbers from its objectives,
+  such as the share of requests failing.
 
 ---
 
@@ -73,10 +73,10 @@ which software teams adopted. Each role is a job, not a person:
 
 - **Incident commander**: leads the response and holds its overall state. They set the severity,
   hand out the other roles, decide what to try next and keep the incident's issue current.
-- **Operations lead**: mitigates, which means stopping or limiting the harm, then fixes. They are
-  the only person who changes the system during the incident.
-- **Communications lead**: keeps users and others affected informed, at the interval the severity
-  sets, and answers their questions so responders can work.
+- **Operations lead**: mitigates (stops or limits the harm), then fixes. They alone change the
+  system during the incident.
+- **Communications lead**: keeps everyone affected informed as often as the severity sets, and
+  shields responders from their questions.
 - **Scribe**: keeps the timeline of what was seen, decided and done, and when.
 
 **One person may hold all four.** Whoever declares the incident is its commander. The commander
@@ -100,8 +100,8 @@ their own. A well-meant change that nobody coordinated can turn a bad incident i
 - Fixing it needs someone else: another person, team or provider.
 - An hour of focused work has not fixed it.
 
-**When unsure, declare.** Closing a false alarm costs little, while organizing a response hours
-into a growing problem costs a lot. To declare one:
+**When unsure, declare.** Closing a false alarm costs little; organizing a response hours into a
+growing problem costs a lot. To declare one:
 
 1. **Open an issue** in the affected repository, titled `Incident: <what users see>`, and pin it
    while the incident is open, so users find it. A security incident never gets a public issue, as
@@ -145,18 +145,18 @@ and that the incident goes on.
 - **Give the time of the next update in each one**, with its time zone, such as "next update by
   3:30 pm UTC". When nothing has changed, say what is being tried or give a workaround, rather
   than repeating the last update.
-- **Lead with the impact, in plain words**: what users see and what they can do about it. Leave
-  out guesses about the cause, since first suspicions are often wrong.
-- **Post where users look**: the incident's issue, and any status page or channel the
-  repository's users follow. When unsure whether to tell users, tell them.
+- **Lead with the impact, plainly**: what users see and can do about it. Skip guesses about the
+  cause: first suspicions are often wrong.
+- **Post where users look**: the incident's issue, and any status page or channel its users follow.
+  When unsure, tell them.
 - **End with a final update** as the incident closes: what was restored, anything users must do,
   and that a postmortem will follow.
 
 ### Keep A Timeline
 
 **The scribe records each thing seen, decided and done as it happens.** Each entry has its time in
-UTC and a link to its evidence, such as a graph, a log, a commit or a pull request. Comments on the
-incident's issue make a good timeline, since each carries its own time. The timeline marks:
+UTC and a link to its evidence, such as a graph, log, commit or pull request. Comments on the
+incident's issue make a good timeline: each carries its time. The timeline marks:
 
 - when the impact began, which may be well before anyone noticed;
 - when and how it was detected, and when the incident was declared;
@@ -202,9 +202,9 @@ for, an exploited vulnerability, and a compromised account, token, workflow or d
 follows the response above, with these differences:
 
 - **Keep it private.** Work it where only responders can read, never in a public issue, until the
-  fix ships. [Security & Secrets](Security-&-Secrets.md) sets out how a leaked secret is revoked
-  and a vulnerability fixed in private. The security policy in the account's
-  [`.github` repository](https://github.com/tannergolden/.github) says how to report one.
+  fix ships. [Security & Secrets](Security-&-Secrets.md) sets out how a leaked secret is revoked and
+  a vulnerability fixed in private. The account's
+  [`.github`](https://github.com/tannergolden/.github) security policy says how to report one.
 - **Contain it before you restore.** Revoke what leaked and close the way in first, and keep a copy
   of anything compromised before you replace it. Then check that what you restore is clean, or you
   restore the attacker's access with it.
@@ -222,7 +222,7 @@ it and what will keep it from happening again. It exists to learn, never to puni
 
 ### When One Is Required
 
-Every SEV-1 and SEV-2 needs one, even one that proves smaller than declared, and so does every
+Every SEV-1 and SEV-2 needs one, even one smaller than declared, and so does every
 security incident. So does any incident that:
 
 - lost data of any kind;
@@ -254,19 +254,19 @@ people stop reporting it, and the same failure returns. So:
 - **Give it one owner and many contributors.** The commander names the owner before the incident
   closes, and everyone who responded adds what they saw. Owning it says nothing about blame.
 - **Start it the day the incident closes**, from the incident's timeline, while memory is fresh.
-- **Merge it, reviewed, within five working days of the close.** Details fade every day it waits,
-  and the people affected fill the silence with guesses of their own.
+- **Merge it, reviewed, within five working days of the close.** Details fade daily, and those
+  affected fill the silence with their own guesses.
 
 ### Reviewed Before It Merges
 
-A postmortem is reviewed in its pull request, as
-[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out. A
-maintainer working alone checks it against the same questions before merging:
+Review a postmortem against these questions in its pull request, as
+[Pull Requests & Code Reviews](../distribution/Pull-Requests-&-Code-Reviews.md) sets out, even when
+working alone:
 
 - Is the impact complete, with numbers?
 - Do the contributing factors reach past the trigger, to why the system let it through?
-- Does each action item change the system, with an owner, a due date and an issue? Does at least
-  one keep the incident from happening again?
+- Does each action item change the system, with an owner, a due date and an issue? Does at least one
+  prevent a repeat?
 - Is it blameless and factual?
 - Is it free of secrets and personal data?
 - Have the people affected heard the outcome?
@@ -279,8 +279,8 @@ maintainer working alone checks it against the same questions before merging:
 - **As a `record`**, with the
   [frontmatter](../technical/Document-Styling-&-Formatting.md#-frontmatter-metadata) every
   document carries, and two fields of its own:
-  - `status`: `Draft` while its pull request is open, `Reviewed` as the last change before it
-    merges, and `Closed` once its last action item closes.
+  - `status`: `Draft` while in review, `Reviewed` as the last change before merging, and `Closed`
+    once its action items close.
   - `severity`: the incident's final severity.
 - **Shared as widely as is safe.** Saying openly what went wrong, and what will change, rebuilds
   the trust an incident costs.
@@ -392,10 +392,6 @@ Say what, never who, and link the data behind each claim.>
 - <The incident's issue, and the pull requests that mitigated and fixed it.>
 - <Earlier postmortems of the same kind, and any decision record this one led to.>
 
-The sources behind it:
-
-- <The graphs, logs and reports that the timeline and the factors rest on.>
-
 ---
 
 <div align="center">
@@ -421,7 +417,7 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
   item. Its owner is assigned, its due date is in its description, and the postmortem's table
   links it.
 - **Changes the system, not people**: a test, a check, an alert, a safeguard or a
-  [runbook](#runbooks). Asking people to be more careful is not an action item.
+  [runbook](#runbooks). Asking people to take more care is not one.
 - **Is specific enough to check**: "alert when sign-in errors pass 1% for five minutes", not
   "improve monitoring".
 - **Has a due date.** The item that keeps a SEV-1 from happening again is due within 15 days of the
@@ -429,10 +425,10 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
   review.
 - **Stays open until it works**: until its change merges and, for an alert or a mitigation, until
   a test has shown it working.
-- **Is never dropped quietly.** An overdue item is finished, given a later date with the reason, or
-  closed as not worth doing, with the reason in its issue.
+- **Is never dropped quietly.** An overdue item is finished, given a later date, or closed as not
+  worth doing, with the reason in its issue.
 
-Set the postmortem's `status` to `Closed` when its last action item closes. When an incident
+When an incident
 repeats one whose action items are still open, those items go to the top of the work.
 
 ---
@@ -464,8 +460,8 @@ three times faster than those who improvised.
 
 **Practice the response when nothing is broken**, since the skill fades when it goes unused:
 
-- **Replay a past incident** as a tabletop exercise. One person plays the system from its
-  postmortem, and the rest respond as if it were real.
+- **Replay a past incident** as a tabletop exercise: one person plays the system from its
+  postmortem, the rest respond as if it were live.
 - **Break a test environment on purpose**, and respond with the real tools.
 - **Run a risky planned change**, such as a data migration, as an incident, so the process stays
   familiar.
@@ -493,34 +489,6 @@ take a different role in each drill.
   decision a postmortem leads to.
 - [Document Styling & Formatting](../technical/Document-Styling-&-Formatting.md): how a record is
   laid out.
-
-The sources behind it:
-
-- Google's Site Reliability Engineering book:
-  [Managing Incidents](https://sre.google/sre-book/managing-incidents/),
-  [Postmortem Culture: Learning From Failure](https://sre.google/sre-book/postmortem-culture/), the
-  [Example Incident State Document](https://sre.google/sre-book/incident-document/) and
-  [Example Postmortem](https://sre.google/sre-book/example-postmortem/), and the
-  [Introduction](https://sre.google/sre-book/introduction/), on playbooks.
-- Google's Site Reliability Workbook:
-  [Incident Response](https://sre.google/workbook/incident-response/),
-  [Postmortem Culture: Learning From Failure](https://sre.google/workbook/postmortem-culture/) and
-  the [Example Error Budget Policy](https://sre.google/workbook/error-budget-policy/).
-- PagerDuty's [Incident Response Guide](https://docs.pagerduty.com/ops-guides/incident-response-guide),
-  including its
-  [Severity Levels](https://docs.pagerduty.com/ops-guides/incident-response-guide/severity-levels),
-  [Different Roles](https://docs.pagerduty.com/ops-guides/incident-response-guide/different-roles)
-  and [Postmortem Process](https://docs.pagerduty.com/ops-guides/incident-response-guide/postmortem-process).
-- PagerDuty's [Postmortem Best Practices](https://docs.pagerduty.com/ops-guides/postmortem-best-practices),
-  and its guidance on
-  [how often to update](https://docs.pagerduty.com/ops-guides/stakeholder-comms-guide/frequency).
-- NIST's [SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final): incident response
-  recommendations, including security incidents and recovery.
-- [Regulation (EU) 2016/679](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng), the GDPR, Article
-  33: when the deadline to report a personal data breach starts.
-- GitHub's documentation on
-  [pinning an issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/administering-issues/pinning-an-issue-to-your-repository)
-  and [adding sub-issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues).
 
 ---
 
