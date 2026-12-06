@@ -52,11 +52,13 @@ rules cover every file that follows:
 | `.editorconfig`  | Character set, line endings, final newline, trailing spaces and indentation | Editors, some through a plugin                                |
 | `CODEOWNERS`     | Who reviews changes to each path                                            | GitHub, which asks them to review changes to their paths      |
 
-Other standards add root files of their own.
-[Environment & Technologies](../introduction/Environment-&-Technologies.md) adds the `Makefile`,
-[Dependency Management](Dependency-Management.md) each manifest and lockfile, and
-[Artificial Intelligence](../introduction/Artificial-Intelligence.md) an `AGENTS.md` where a
-repository gives agents instructions.
+Other standards add files of their own.
+[Environment & Technologies](../introduction/Environment-&-Technologies.md) adds the runtime pins
+and any dev container,
+[Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md) the
+workflows in `.github/workflows/`, [Dependency Management](Dependency-Management.md) each manifest
+and lockfile, and [Artificial Intelligence](../introduction/Artificial-Intelligence.md) an
+`AGENTS.md` where a repository gives agents instructions.
 
 ### The README
 
@@ -136,8 +138,8 @@ end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-# make reads a recipe line only when it starts with a tab.
-[Makefile]
+# gofmt indents Go code with tabs.
+[*.go]
 indent_style = tab
 ```
 
