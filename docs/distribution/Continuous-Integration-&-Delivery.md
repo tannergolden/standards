@@ -39,7 +39,8 @@ for building and credentials still hold.
   person deciding.
 - **Artifact**: what a build produces, such as a package, a container image or a folder of static
   files. A release's artifacts are its assets.
-- **Candidate**: what `Preview` holds, deployed and validated before it is promoted into `Release`.
+- **Candidate**: the artifact built once from what `Preview` holds, validated there, and released
+  unchanged.
 - **Environment**: a place an artifact runs, such as `Preview`, and the GitHub setting of that name
   that guards deploys to it.
 
@@ -107,7 +108,8 @@ first stage that can give it what it needs:
 
 ### Required Checks
 
-A pull request into the default branch or `Development` merges only once these checks pass.
+A pull request into the default branch, `Development`, `Preview` or `Release` merges only once these
+checks pass, a hotfix's included.
 [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires each by the name
 its job reports, so rename a job only as it sets out:
 
@@ -123,6 +125,8 @@ repository has no `dependency-review` job.
 
 - **Each check is a job of its own**, so GitHub Actions reports it. A check the workflow's token
   creates through the API can stay Expected after it passes, and block the merge.
+- **The quarantine run is never required.** It still reports the flaky tests moved into it, as
+  [Testing Strategy](Testing-Strategy.md#-flaky-tests) sets out.
 - **A required job that needs another job runs with `if: always()`**, and fails unless each job it
   needs succeeded. Otherwise a failure upstream skips it, and a skipped job may not block the merge.
 
@@ -199,12 +203,12 @@ jobs:
 
 ### From Branch To Environment
 
-| When                                    | The pipeline                                                      | Deploys to            |
-| :-------------------------------------- | :---------------------------------------------------------------- | :-------------------- |
-| A push to any branch, or a pull request | Runs the checks                                                   | No environment        |
-| A promotion merges into `Preview`       | Runs the checks, then builds, deploys and validates the candidate | `Preview`             |
-| A version tag is pushed on `Release`    | Builds the release from the tag, and drafts it                    | No environment        |
-| A person publishes the release          | Deploys the release's assets                                      | `Release`: production |
+| When                                    | The pipeline                                                              | Deploys to            |
+| :-------------------------------------- | :------------------------------------------------------------------------ | :-------------------- |
+| A push to any branch, or a pull request | Runs the checks                                                           | No environment        |
+| A promotion merges into `Preview`       | Runs the checks, then builds, stores, deploys and validates the candidate | `Preview`             |
+| A version tag is pushed on `Release`    | Checks the tag's tree against the candidate, and readies the draft        | No environment        |
+| A person publishes the release          | Deploys the release's assets                                              | `Release`: production |
 
 A repository may give `Development` an environment of its own, deployed the same way as `Preview`.
 
@@ -213,22 +217,42 @@ A repository may give `Development` an environment of its own, deployed the same
 Every build runs from version control on a fresh runner, with every tool, action and dependency
 pinned. The same tree then builds the same artifact every time, as
 [Make Every Build Repeatable](../introduction/Guiding-Principles.md#make-every-build-repeatable)
-asks. That is how what `Preview` validated is what ships: a release is built again from the same
-tree, never carried over from `Preview`.
+asks. Even so, what ships is built only once: DORA and Continuous Delivery both ask for the same
+package in every environment, so what users run is exactly what `Preview` validated.
 
-- **A release builds from its tag.** CI builds the assets from the signed tag on `Release`, as
-  [Releases & Versioning](Releases-&-Versioning.md#-cutting-a-release) sets out step by step.
-- **The tag's tree is the tree `Preview` validated.** A promotion squash-merges `Preview` into
-  `Release`, making a commit of its own with the same files. Before you tag it,
-  `git diff --quiet origin/Preview origin/Release` confirms this by exiting with 0.
-- **A hotfix skips `Preview`.** Its pull request's checks are its validation, as they are for every
-  fix once `Release` is the default branch.
-- **A build that ships nothing is a check.** Outside a deploy or a release, `make build` proves the
-  tree builds, and its output is thrown away.
+- **Build the candidate once.** A promotion into `Preview` builds it from the merged commit, with
+  its SBOMs and attestations. CI stores it on the draft release of its version, and an image in its
+  registry, then deploys that artifact to `Preview` and, once published, to `Release`.
+- **Release only what `Preview` validated.** Once `Release` is tagged, CI compares the tag's tree
+  with the commit the candidate was built from: `git diff --quiet <commit> <tag>` exits with 0 when
+  they match. They differ only when `Release` holds what `Preview` lacks, such as a hotfix not yet
+  promoted, and the release then fails.
+- **A hotfix skips `Preview`**, as does every fix once `Release` is the default: its pull request's
+  checks validate it, and CI builds its release once, from the tag it gets on `Release`.
+- **A build that ships nothing is a check.** Every other `make build` proves the tree builds, and
+  its output is thrown away.
 - **Configuration comes from the environment.** What differs between `Preview` and `Release` is set
   on each environment and read at deploy or run time, never built in.
 - **Deploy from a release or a registry, never from a workflow artifact.** GitHub deletes those
   once the repository's retention period ends, and a rollback may need one later.
+
+The candidate's path from the promotion to production, with the point where each failure stops it:
+
+```mermaid
+flowchart LR
+    accTitle: The candidate's path to production
+    accDescr: A promotion into Preview builds the candidate once and deploys it to Preview. If validation fails, the fix goes to Development and is promoted again. If it passes, Preview is promoted into Release and tagged. If the tag's tree does not match the candidate's commit, the release fails. If it matches, a person publishes the release and the same candidate deploys to production, where a failed smoke test rolls it back.
+    promo[Promote into Preview] --> build[Build once]
+    build --> val{Passes on Preview?}
+    val -->|no| fix[Fix on Development]
+    fix --> promo
+    val -->|yes| tag[Promote and tag]
+    tag --> tree{Same tree?}
+    tree -->|no| stop[Release fails]
+    tree -->|yes| pub[Publish and deploy]
+    pub --> smoke{Smoke test passes?}
+    smoke -->|no| back[Roll back]
+```
 
 ### Deploy Only From The Pipeline
 
@@ -248,6 +272,8 @@ pipeline acts.
   in a remote store that encrypts it at rest.
 - **Fix drift in code.** Where live infrastructure differs from its code, apply the code again, or
   change the code to keep what changed.
+- **A schema change runs in the deploy**, from the artifact being deployed, as
+  [Database Changes & Migrations](Database-Changes-&-Migrations.md) sets out.
 - **A person deploys by promoting, publishing or dispatching.** To deploy an earlier release, run
   the deploy workflow by hand (`workflow_dispatch`) on that release's tag. The environment's rules
   still apply.
@@ -416,9 +442,9 @@ These rules cover how a workflow is written, pinned and given its permissions.
   public repository never uses a self-hosted runner, since anyone can open a pull request.
 - **Build what deploys or ships without a cache.** Candidate and release builds set
   `cache-mode: none`, so no cache can poison them.
-- **Attest in the job that builds.** In a public repository, the release build attests each asset
-  with GitHub's artifact attestations, which meets SLSA Build Level 2. Building in a reusable
-  workflow can meet Level 3.
+- **Attest in the job that builds.** In a public repository, the candidate build, or a hotfix's
+  release build, attests each asset with GitHub's artifact attestations, which meets SLSA Build
+  Level 2. Building in a reusable workflow can meet Level 3.
 - **Check the workflows themselves**: lint them with a checker such as actionlint, and audit them
   with a scanner such as zizmor.
 - **Give the workflow files a code owner once a second maintainer joins**, so no pipeline change
@@ -462,6 +488,8 @@ DORA warns that integrations for precise data might not be worth that first inve
 - [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md): the branches, promotions and
   hotfixes.
 - [Releases & Versioning](Releases-&-Versioning.md): the tags, the release steps and rolling back.
+- [Database Changes & Migrations](Database-Changes-&-Migrations.md): how a deploy runs a schema
+  change.
 - [Conventional Commits](Conventional-Commits.md): the sign-off that the sign-off check reads.
 - [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md): how a pull request merges, and
   code owners.
