@@ -91,6 +91,28 @@ their own. A well-meant change that nobody coordinated can turn a bad incident i
 
 ## 🧯 Responding
 
+An incident, and the postmortem that may follow it, move through these states:
+
+```mermaid
+stateDiagram-v2
+    accTitle: The life of an incident and its postmortem
+    accDescr: An incident is declared, then mitigated once the harm stops. It closes once its fix holds, as its exit criteria set. An incident that needs no postmortem ends there. Otherwise a postmortem is required: it starts as a draft, is reviewed and merged, and is closed once its action items close.
+    direction LR
+    state "Incident closed" as Closed
+    [*] --> Declared
+    Declared --> Mitigated: Harm stopped
+    Mitigated --> Closed: Fix held
+    Closed --> [*]: No postmortem
+    state Postmortem {
+        direction LR
+        state "Closed" as Finished
+        Draft --> Reviewed: Merged
+        Reviewed --> Finished: Actions closed
+    }
+    Closed --> Postmortem: Required
+    Postmortem --> [*]
+```
+
 ### Declare Early
 
 **Declare an incident the moment any of these is true:**
