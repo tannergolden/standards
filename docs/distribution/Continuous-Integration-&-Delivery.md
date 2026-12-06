@@ -337,6 +337,9 @@ follows. The pipeline carries it out:
 - **Roll back through the pipeline.** Turn the flag off, move blue-green traffic back, or run the
   deploy workflow on the previous release's tag, which deploys that release's own assets again.
 - **Never patch a running system by hand.** A fix reaches production the way every change does.
+  During an incident, a change made by hand to stop the harm is recorded, then undone or made
+  permanent through the pipeline, as
+  [Mitigate First](../operations/Incident-Response-&-Postmortems.md#mitigate-first) sets out.
 - **Roll back without waiting, where the platform allows.** A failed smoke test, or a drifting
   canary, undoes its deploy automatically.
 - **Treat a deploy that harmed users as an incident**, as
