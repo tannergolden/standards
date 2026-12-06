@@ -102,6 +102,15 @@ Give each service that users rely on a few indicators, five or fewer, from those
 - **Where you publish an objective to users, keep a stricter one inside**, so you see trouble
   before they do.
 
+A service is down whenever its own code or a critical dependency is down. If those failures are
+independent of each other, the service's availability is at most the product of all of theirs:
+
+```math
+A_{\text{service}} \le A_{\text{own}} \times \prod_{i} A_{\text{dependency}_i}
+```
+
+Code that is 99.9% available, on three critical dependencies at 99.9% each, reaches 99.6% at best.
+
 ### Write Each One Down
 
 A repository that runs a service records each objective in `docs/operations/Reliability.md`, of type
