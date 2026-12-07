@@ -2,7 +2,7 @@
 title: '🧩 UNIVERSAL WORKFLOWS'
 description: 'Which GitHub Actions workflows every repository calls from the shared .github repository, which it keeps in its own, and the rules each kind must meet. Read it before you add, move or change a workflow or a caller.'
 type: standard
-keywords: [reusable workflows, workflow_call, caller workflow, shared ci, central workflows, github actions, .github repository, hub]
+keywords: [reusable workflows, workflow_call, caller workflow, shared ci, central workflows, github actions, .github repository]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -25,18 +25,18 @@ _Share what never runs the code; keep what does._
 
 The standards set the engineering rules for every repository on this account. Some of those rules
 a tool can check the same way in any repository, such as a secret scan or a commit title check. The
-account's [`.github` repository](https://github.com/tannergolden/.github), the hub, holds the
+account's [`.github` repository](https://github.com/tannergolden/.github) holds the
 workflows that check them, once, and every repository calls them. Everything that depends on a
 repository's own code stays in that repository.
 
-This standard sets which workflows belong in the hub, the rules they meet, and how a repository
-calls them. The hub's own `docs/` say how each of its workflows and callers works, and point back
+This standard sets which workflows belong in `.github`, the rules they meet, and how a repository
+calls them. `.github`'s own `docs/` say how each of its workflows and callers works, and point back
 here for the rules. The rules for writing, pinning and securing any workflow are in
 [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md), and hold for both kinds.
 
 ### The Terms
 
-- **Universal workflow**: a reusable workflow in the hub, one that runs on `workflow_call`, which
+- **Universal workflow**: a reusable workflow in `.github`, one that runs on `workflow_call`, which
   checks or tends any repository without knowing its code.
 - **Caller workflow**: a short workflow in a repository that says when each universal workflow runs
   and what it may touch, and holds no logic of its own.
@@ -48,9 +48,9 @@ here for the rules. The rules for writing, pinning and securing any workflow are
 On a personal account, GitHub runs a workflow in a repository only when a file in that repository
 names it. Rulesets that require a central workflow and workflow templates are offered to
 organizations only. Community health files are inherited from `.github`, but workflows are not. So
-the logic lives once in the hub, and each repository holds the small files that call it.
+the logic lives once in `.github`, and each repository holds the small files that call it.
 
-The hub stays public: a public repository can call only a public workflow.
+`.github` stays public: a public repository can call only a public workflow.
 
 ---
 
@@ -58,13 +58,13 @@ The hub stays public: a public repository can call only a public workflow.
 
 | Kind                         | Lives in                              | Named                                                                         |
 | :--------------------------- | :------------------------------------ | :---------------------------------------------------------------------------- |
-| Universal workflow           | The hub's `.github/workflows/`        | For what it does, with no prefix, such as `secret-scan.yml`                   |
-| The hub's own callers        | The hub's `.github/workflows/`        | `.github-<group>.yml`, such as `.github-checks.yml`                           |
+| Universal workflow           | `.github`'s `.github/workflows/`      | For what it does, with no prefix, such as `secret-scan.yml`                   |
+| `.github`'s own callers      | `.github`'s `.github/workflows/`      | `.github-<group>.yml`, such as `.github-checks.yml`                           |
 | A repository's callers       | The repository's `.github/workflows/` | `<group>.yml`: `checks.yml`, `governance.yml`, `triage.yml` and `release.yml` |
 | Repository-specific workflow | The repository's `.github/workflows/` | For what it does, such as `integration.yml` or `deploy.yml`                   |
 
 GitHub reads reusable workflows only from `.github/workflows/` itself, never a folder inside it, so
-names keep the two kinds apart. The hub's own callers start with `.github-`, its name, so no one
+names keep the two kinds apart. `.github`'s own callers start with `.github-`, its name, so no one
 takes one for a workflow to call.
 
 ### Deciding Where A Workflow Goes
@@ -74,23 +74,23 @@ Ask of the workflow, in order:
 1. **Does it build, install or run the repository's code**, or need its toolchain, its secrets or a
    place it deploys to? Then it is repository-specific.
 2. **Does it meet every rule in [The Universal Rules](#-the-universal-rules)?** Then it belongs in
-   the hub, and every repository calls it.
+   `.github`, and every repository calls it.
 3. **Otherwise it is repository-specific**, until it can be rewritten to meet them.
 
-A workflow two repositories need is not universal for that alone. It belongs in the hub only when
+A workflow two repositories need is not universal for that alone. It belongs in `.github` only when
 it meets every rule, so that any repository can call it without setup.
 
-### Kept Out Of The Hub
+### Kept Out
 
-| Workflow                                         | Why it is not universal                                                                                  | Where it lives instead                                                                                         |
-| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| Lint, test and build                             | Runs the repository's code, with its toolchain                                                           | The repository, as [Lint, Test & Build](#lint-test--build) sets out                                            |
-| Deploy                                           | Needs the repository's artifact, secrets and environments                                                | The repository, as Continuous Integration & Delivery sets out                                                  |
-| CodeQL and other code analysis                   | Needs each repository's languages and build steps                                                        | Default setup, or the repository's own workflow, as Repository Settings sets out                               |
-| Formatting that commits its fixes                | Writes to the repository's branches, with its own formatter set-up                                       | Nowhere: the repository's `lint` job reports it, and the author fixes it                                       |
-| Applying labels, settings and rulesets           | Changes repository settings, which `GITHUB_TOKEN` cannot, so it needs an administrator token as a secret | The hub, in its one workflow of its own started by hand, the [Repository Settings Workflow][settings-workflow] |
-| Merging Dependabot's pull requests automatically | Merges into protected branches, which these standards leave to a person                                  | Nowhere: a person merges each update                                                                           |
-| OpenSSF Scorecard                                | Accepts results only from a workflow in the scored repository itself                                     | The repository, if it runs one                                                                                 |
+| Workflow                                         | Why it is not universal                                                                                  | Where it lives instead                                                                                           |
+| :----------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------- |
+| Lint, test and build                             | Runs the repository's code, with its toolchain                                                           | The repository, as [Lint, Test & Build](#lint-test--build) sets out                                              |
+| Deploy                                           | Needs the repository's artifact, secrets and environments                                                | The repository, as Continuous Integration & Delivery sets out                                                    |
+| CodeQL and other code analysis                   | Needs each repository's languages and build steps                                                        | Default setup, or the repository's own workflow, as Repository Settings sets out                                 |
+| Formatting that commits its fixes                | Writes to the repository's branches, with its own formatter set-up                                       | Nowhere: the repository's `lint` job reports it, and the author fixes it                                         |
+| Applying labels, settings and rulesets           | Changes repository settings, which `GITHUB_TOKEN` cannot, so it needs an administrator token as a secret | `.github`, in its one workflow of its own started by hand, the [Repository Settings Workflow][settings-workflow] |
+| Merging Dependabot's pull requests automatically | Merges into protected branches, which these standards leave to a person                                  | Nowhere: a person merges each update                                                                             |
+| OpenSSF Scorecard                                | Accepts results only from a workflow in the scored repository itself                                     | The repository, if it runs one                                                                                   |
 
 ### Lint, Test & Build
 
@@ -102,20 +102,20 @@ sets out. The workflow that runs them has the same shape in every repository, ye
 repository-specific:
 
 - **It runs the repository's code.** The scripts, build files and dependencies its commands call
-  belong to the repository, and a pull request can change them, so a hub workflow that ran them
-  would break the first rule.
+  belong to the repository, and a pull request can change them, so a universal workflow that ran
+  them would break the first rule.
 - **Each repository's toolchain is its own.** Its setup steps install the runtime and dependencies
   that repository pins, with its ecosystem's own tools, so the run depends on the repository, not
-  on the hub.
+  on `.github`.
 
 So each repository holds its own integration workflow, written from the example in
 [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md#required-checks). Its
-`lint`, `test` and `build` checks sit beside the hub's checks in the same rulesets, as
+`lint`, `test` and `build` checks sit beside `.github`'s checks in the same rulesets, as
 [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires.
 
 Its `lint` job checks the repository's code alone: formatters in check mode, linters and type
 checks. The [document checks](../technical/Document-Styling-&-Formatting.md#-checking-a-document)
-(markdownlint, Prettier on Markdown, typos, lychee and the writing rules) run only in the hub's
+(markdownlint, Prettier on Markdown, typos, lychee and the writing rules) run only in `.github`'s
 Prose Lint workflow, never again in the repository, as
 [What A Repository May Change](#what-a-repository-may-change) sets out.
 
@@ -123,7 +123,7 @@ Prose Lint workflow, never again in the repository, as
 
 ## 📏 The Universal Rules
 
-A workflow belongs in the hub only if it meets every one of these. Each follows from what a hub
+A workflow belongs in `.github` only if it meets every one of these. Each follows from what a shared
 workflow is: code that runs in every repository, under that repository's token, without anyone
 there reading it first.
 
@@ -176,13 +176,13 @@ them, and fails only on a real finding:
 ### What A Repository May Change
 
 - **Inputs**, for what differs by design, such as the license a repository expects or the names of
-  its release branches. Everything else takes the hub's defaults.
+  its release branches. Everything else takes `.github`'s defaults.
 - **The tool's own configuration file** in the repository, where the tool reads one, such as
   `.gitleaks.toml` or `_typos.toml`, to narrow or extend a check for that repository. It holds
   settings only: a configuration that loads code, such as a JavaScript file, a plugin or a shared
   package, would run the caller's code, so a universal workflow refuses it and names the file.
 - **Never a copy.** A repository never copies a universal workflow into its own folder to change
-  it. A change every repository needs goes to the hub; one that only this repository needs goes
+  it. A change every repository needs goes to `.github`; one that only this repository needs goes
   through an input or a configuration file, and its own documents say why, as
   [Documentation](../README.md#-how-to-read-these) allows.
 - **Never the same check twice.** A repository-specific workflow never repeats a check a universal
@@ -190,26 +190,26 @@ them, and fails only on a real finding:
 
 ---
 
-## 📞 Calling The Hub
+## 📞 Calling The Universal Workflows
 
-Each repository calls the hub through four caller workflows, grouped by concern, never one per
+Each repository calls `.github` through four caller workflows, grouped by concern, never one per
 universal workflow. A group shares its triggers, so its jobs run together, and the Actions tab shows
 one run per event rather than one per check:
 
-| Group      | A repository's file | The hub's own file       | Runs on                                                           | Holds the workflows that                                                                 |
+| Group      | A repository's file | `.github`'s own file     | Runs on                                                           | Holds the workflows that                                                                 |
 | :--------- | :------------------ | :----------------------- | :---------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
 | Checks     | `checks.yml`        | `.github-checks.yml`     | Every push, every pull request, and a weekly schedule             | Gate a merge, such as the secret scan, dependency review and sign-off                    |
 | Governance | `governance.yml`    | `.github-governance.yml` | Pull requests, title edits and label changes, and a daily sweep   | Hold a pull request to the rules for its title, commits, branch, size and labels         |
 | Triage     | `triage.yml`        | `.github-triage.yml`     | Pushes, pull request, issue and release events, and a daily sweep | Keep issues and pull requests true to their state, such as stale items and status labels |
 | Release    | `release.yml`       | `.github-release.yml`    | A pushed version tag                                              | Check the tag and draft its release                                                      |
 
-The hub's `docs/` list each workflow in its group, with its inputs and the permissions its calling
-job grants. A universal workflow added to the hub joins the group whose triggers it shares.
+`.github`'s `docs/` list each workflow in its group, with its inputs and the permissions its calling
+job grants. A universal workflow added to `.github` joins the group whose triggers it shares.
 
 ### What A Caller Holds
 
 - **Only calling jobs.** Each job holds `uses:`, and where it needs them `if:`, `with:` and
-  `needs:`. A step of its own would be logic outside the hub, unshared and unreviewed there.
+  `needs:`. A step of its own would be logic outside `.github`, unshared and unreviewed there.
 - **`permissions: {}` at the top**, and on each calling job exactly the permissions its called
   workflow lists, each with a comment saying why.
 - **No secrets.** A caller passes none, and never `secrets: inherit`.
@@ -223,9 +223,9 @@ job grants. A universal workflow added to the hub joins the group whose triggers
   later push to a pull request cancels the run it supersedes and nothing else is cancelled. A
   release run never cancels.
 
-### Pinning The Hub
+### Pinning A Release
 
-A repository calls each universal workflow at the commit of a published hub release, with the
+A repository calls each universal workflow at the commit of a published `.github` release, with the
 version in a comment, as
 [Actions From Other Repositories](Continuous-Integration-&-Delivery.md#actions-from-other-repositories)
 requires of every reusable workflow from another repository:
@@ -242,29 +242,31 @@ jobs:
 Here `<release-commit>` is the full commit ID of the release, and `<version>` its tag, such as
 `v1.0.0`.
 
-- **The hub's own callers call by local path**, `./.github/workflows/<file>.yml`, which GitHub
-  resolves to the same commit. A pull request to the hub is then checked by the versions it
-  changes, and a broken workflow fails in the hub before any repository can pin it.
+- **`.github`'s own callers call by local path**, `./.github/workflows/<file>.yml`, which GitHub
+  resolves to the same commit. A pull request to `.github` is then checked by the versions it
+  changes, and a broken workflow fails in `.github` before any repository can pin it.
 - **Dependabot moves the pins.** The `github-actions` entry in each repository's
   `.github/dependabot.yml` covers reusable workflows, and moves the commit and its comment to each
-  hub release, as [Dependency Management](../operations/Dependency-Management.md#github-actions)
-  sets out. A person reviews and merges that pull request like any other.
-- **The workflow audit allows the hub's pins, and only those.** Where zizmor, the workflow auditor,
-  counts only a 40-character ID as a pin, the repository's `.github/zizmor.yml` lets the hub's
-  references through by name, so a reference to any other repository is still checked.
+  `.github` release, as
+  [Dependency Management](../operations/Dependency-Management.md#github-actions) sets out. A
+  person reviews and merges that pull request like any other.
+- **The workflow audit allows `.github`'s pins, and only those.** Where zizmor, the workflow
+  auditor, counts only a 40-character ID as a pin, the repository's `.github/zizmor.yml` lets
+  `.github`'s references through by name, so a reference to any other repository is still
+  checked.
 
 > [!IMPORTANT]
-> The hub is a SHA-256 repository, so its commit IDs are 64 characters. If GitHub does not resolve
-> a 64-character ID in `uses:`, a repository cannot pin the hub by commit. Calling it by the
+> `.github` is a SHA-256 repository, so its commit IDs are 64 characters. If GitHub does not resolve
+> a 64-character ID in `uses:`, a repository cannot pin `.github` by commit. Calling it by the
 > release's version tag instead is an exception to
 > [Actions From Other Repositories](Continuous-Integration-&-Delivery.md#actions-from-other-repositories),
-> which only the account's owner grants, and only for the hub.
+> which only the account's owner grants, and only for `.github`.
 
 ---
 
-## 🔁 Changing The Hub
+## 🔁 Changing A Universal Workflow
 
-The hub releases like any other repository, as
+`.github` releases like any other repository, as
 [Releases & Versioning](Releases-&-Versioning.md) sets out, so a repository moves to a change only
 when its pin does.
 
@@ -273,14 +275,14 @@ when its pin does.
 - **No moving tag, such as `v1`.** A tag that moves changes what every caller of it runs, with
   nothing in the caller to review, and can take away a workflow a caller still names.
 - **A breaking change is marked** as [Conventional Commits](Conventional-Commits.md) sets out, and
-  raises the version as Releases & Versioning sets. For the hub, a change is breaking when it
+  raises the version as Releases & Versioning sets. For `.github`, a change is breaking when it
   removes or renames a workflow, an input, an output or a called job, which renames its check;
   changes a default so a passing repository fails; or asks the caller for more permissions.
 - **A rule changes in its standard first.** The universal workflow that checks it follows, and its
   header comment names the standard it enforces.
 - **A workflow moves when it fits the other kind.** A repository-specific workflow that every
-  repository needs, and that meets every universal rule, moves to the hub, and each copy gives way
-  to a call. A universal workflow that comes to need a repository's code leaves the hub.
+  repository needs, and that meets every universal rule, moves to `.github`, and each copy gives way
+  to a call. A universal workflow that comes to need a repository's code leaves `.github`.
 
 ---
 
@@ -292,12 +294,12 @@ when its pin does.
 - [Branch Protection](../operations/Branch-Protection.md): the rulesets that require the checks
   callers report.
 - [Repository Settings](../operations/Repository-Settings.md): the Actions settings that let a
-  repository call the hub.
+  repository call `.github`.
 - [Dependency Management](../operations/Dependency-Management.md): how Dependabot keeps the pins on
-  actions and the hub current.
+  actions and `.github` current.
 - [Security & Secrets](../operations/Security-&-Secrets.md): the secrets a repository-specific
   workflow may hold, and secret scanning.
-- [Repository Hygiene](../operations/Repository-Hygiene.md): the community health files the hub
+- [Repository Hygiene](../operations/Repository-Hygiene.md): the community health files `.github`
   shares, and closing stale items.
 - [Guiding Principles](../introduction/Guiding-Principles.md): why tools check every change, and
   why every build is repeatable.
