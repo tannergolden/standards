@@ -173,6 +173,11 @@ hotfix. Every change starts on one, whoever makes it, a person or an agent.
 - **`hotfix/<topic>` is the one other prefix**, for a fix cut from `Release` while the repository is
   in development.
 - **The name says what the work is**, never who or which tool made it.
+- **An AI agent names its branch by the same rule**, never with a name its tool makes up, such as
+  `claude/quirky-keller-imeznx`: a tool's prefix and a session's random words say nothing about
+  the work. Where the tool assigns a branch like that, the agent creates a `<type>/<topic>` branch
+  for the work and opens the pull request from it. A branch with a made-up name is never opened as
+  a pull request, and Branch Flow fails one that is, since its prefix is not a commit type.
 - **Set a tool that opens pull requests to follow the rule** where it has a setting for branch
   names, such as Dependabot's prefix
   ([Dependency Management](../operations/Dependency-Management.md)). Otherwise its branch keeps the
