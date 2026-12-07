@@ -40,8 +40,9 @@ These aims decide the rules below:
 
 ## 📦 What Every Repository Holds
 
-Every repository on this account holds these files at its root, from its first commit, so their
-rules cover every file that follows:
+Every repository on this account holds these files at its root from the start: the first pull
+requests after its empty first commit add them, before any other change, so their rules cover
+every file that follows:
 
 | File             | Holds                                                                       | Read by                                                       |
 | :--------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------ |
