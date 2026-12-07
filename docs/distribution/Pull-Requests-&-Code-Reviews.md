@@ -82,8 +82,9 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
 ## 📝 The Title & Body
 
 > [!IMPORTANT]
-> The title and body become the commit on the base branch, squashed or merged. Write them for a
-> reader of the history, who has only the commit, as much as for the reviewer.
+> A squash merge makes the title the whole commit on the base branch, and the number GitHub adds,
+> such as `(#123)`, links it back to the body. Write both for a reader of the history, who starts
+> from that one line, as much as for the reviewer.
 
 - **The title follows [Conventional Commits](Conventional-Commits.md)** and says what the change
   does: `fix(auth): reject expired reset tokens`, never `fix: bug`.
@@ -101,8 +102,9 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
   into any other branch, so there you close the issue by hand.
 - **It marks a breaking change twice**: a `!` right before the title's colon, and a
   `BREAKING CHANGE:` footer at the end of the body, as
-  [Conventional Commits](Conventional-Commits.md#-breaking-changes) sets out. The branch's own
-  commit messages do not land, so both marks go here.
+  [Conventional Commits](Conventional-Commits.md#-breaking-changes) sets out. The squash commit
+  keeps only the title, so the `!` is the mark the history carries, and the footer says what
+  breaks.
 - **It stands on its own.** Put the context in the body rather than behind a link, which a later
   reader may find broken or closed to them.
 
@@ -246,16 +248,17 @@ stateDiagram-v2
 ```
 
 - **Squash and merge a topic branch**, a hotfix included. The default squash message is the pull
-  request title and description, so they become the commit. Its head branch is deleted on merge.
+  request title alone, with its number, so the commit is one line that links back to the
+  description. Its head branch is deleted on merge.
 - **Merge a promotion or the back-merge with a merge commit**, never a squash. A long-lived branch
   keeps working after it merges, and a squash would bring its merged commits and conflicts back
   next time. Its title and description become the merge commit, and the title takes the `chore`
   type, since the changes it carries keep their own commits. The rulesets keep its head branch.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
-  and its commit say the same thing. Before you merge, read them as the commit they become, held
-  to the rules of [Conventional Commits](Conventional-Commits.md#-the-body), lines wrapped at 72
-  included. They describe the final change, and hold nothing the history does not need, such as
-  the template's guidance comments.
+  and its commit say the same thing. Before you merge, read the title as the commit it becomes,
+  and check that the body describes the final change, with the template's guidance comments gone.
+  A merge commit takes the body too, so for a promotion it follows the rules of
+  [Conventional Commits](Conventional-Commits.md#-the-body), lines wrapped at 72 included.
 - **Turn on auto-merge** when all that is left is waiting for checks or approvals, and GitHub
   merges once they pass. Settle the title and body first, because GitHub asks for the commit
   message when you turn it on. A push from someone without write access turns it off.
