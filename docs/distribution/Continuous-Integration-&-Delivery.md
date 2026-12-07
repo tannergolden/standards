@@ -158,7 +158,7 @@ permissions: {}
 concurrency:
   # One group per pull request, so a later push cancels the run it supersedes.
   # Any other run gets a group of its own, so nothing cancels it.
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 defaults:
