@@ -107,7 +107,7 @@ Every repository's README lists the commands that set it up, check it and run it
 - **Lint** runs every static check on the repository's code: formatters in check mode, linters and
   type checks. It changes no file. The
   [document checks](../technical/Document-Styling-&-Formatting.md#-checking-a-document) run only in
-  the hub's Prose Lint workflow, never here, as
+  `.github`'s Prose Lint workflow, never here, as
   [Universal Workflows](../distribution/Universal-Workflows.md#lint-test--build) sets out.
 - **Test** runs the tests that [Testing Strategy](../distribution/Testing-Strategy.md) asks for.
 - **Build** builds what the repository ships.
@@ -154,7 +154,7 @@ setup steps, then the command the README lists. It calls those commands, and nev
 do into steps of its own. The workflow is the source of truth: when a run on your machine and CI
 disagree, CI's result counts.
 
-The checks every repository shares, such as the secret scan, run from the hub through the
+The checks every repository shares, such as the secret scan, run from `.github` through the
 repository's callers, as [Universal Workflows](../distribution/Universal-Workflows.md) sets out. No
 command deploys, and nothing deploys from a workstation: deploys run only from CI.
 [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md) owns the
@@ -282,7 +282,7 @@ nothing: the run changed no tracked file, and left no file that `.gitignore` mis
 - [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md): how CI
   runs these commands, and where deploys run.
 - [Universal Workflows](../distribution/Universal-Workflows.md): the checks every repository calls
-  from the hub, and the lint, test and build it keeps.
+  from `.github`, and the lint, test and build it keeps.
 - [Dependency Management](../operations/Dependency-Management.md): choosing dependencies, and
   keeping every pin current.
 - [Security & Secrets](../operations/Security-&-Secrets.md): secret managers, OIDC, and what to do
