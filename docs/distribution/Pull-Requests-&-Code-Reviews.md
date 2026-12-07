@@ -252,13 +252,12 @@ stateDiagram-v2
   description. Its head branch is deleted on merge.
 - **Merge a promotion or the back-merge with a merge commit**, never a squash. A long-lived branch
   keeps working after it merges, and a squash would bring its merged commits and conflicts back
-  next time. Its title and description become the merge commit, and the title takes the `chore`
-  type, since the changes it carries keep their own commits. The rulesets keep its head branch.
+  next time. The default merge message is its title, as for a squash, and the title takes the
+  `chore` type, since the changes it carries keep their own commits. The rulesets keep its head
+  branch.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
   and its commit say the same thing. Before you merge, read the title as the commit it becomes,
   and check that the body describes the final change, with the template's guidance comments gone.
-  A merge commit takes the body too, so for a promotion it follows the rules of
-  [Conventional Commits](Conventional-Commits.md#-the-body), lines wrapped at 72 included.
 - **Turn on auto-merge** when all that is left is waiting for checks or approvals, and GitHub
   merges once they pass. Settle the title and body first, because GitHub asks for the commit
   message when you turn it on. A push from someone without write access turns it off.
