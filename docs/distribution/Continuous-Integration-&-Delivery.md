@@ -67,7 +67,7 @@ them, and never repeats their work in steps of its own.
   your run and the pipeline's disagree, the pipeline's result stands.
 - **A pull request is checked as merged.** Its checks run on the result of merging it into its base
   branch, not on its branch alone.
-- **The hub adds the checks every repository shares**, such as the secret scan and the document
+- **`.github` adds the checks every repository shares**, such as the secret scan and the document
   checks, through the repository's callers, as [Universal Workflows](Universal-Workflows.md) sets
   out. A repository's own workflows never repeat one. [Required Checks](#required-checks) lists the
   ones a merge needs.
@@ -118,18 +118,18 @@ checks pass, a hotfix's included.
 [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires each by the name
 its job reports, so rename a job only as it sets out:
 
-| Check                | Job                        | What the job runs                                                                                     |
-| :------------------- | :------------------------- | :---------------------------------------------------------------------------------------------------- |
-| Lint, test and build | `lint`, `test` and `build` | The setup steps, then the repository's own lint, test or build command                                |
-| Dependency review    | `dependency-review`        | The hub's dependency review, which fails when the change adds a dependency with a known vulnerability |
-| Secret scanning      | `secret-scan`              | The hub's secret scan, with a scanner such as gitleaks, over every commit the pull request adds       |
-| Sign-off             | `sign-off`                 | The hub's check that every commit the pull request adds ends with its author's `Signed-off-by:`       |
+| Check                | Job                        | What the job runs                                                                                       |
+| :------------------- | :------------------------- | :------------------------------------------------------------------------------------------------------ |
+| Lint, test and build | `lint`, `test` and `build` | The setup steps, then the repository's own lint, test or build command                                  |
+| Dependency review    | `dependency-review`        | `.github`'s dependency review, which fails when the change adds a dependency with a known vulnerability |
+| Secret scanning      | `secret-scan`              | `.github`'s secret scan, with a scanner such as gitleaks, over every commit the pull request adds       |
+| Sign-off             | `sign-off`                 | `.github`'s check that every commit the pull request adds ends with its author's `Signed-off-by:`       |
 
 The repository's own workflow runs `lint`, `test` and `build`. The other three are calling jobs in
-its `checks.yml` caller, which runs each from the hub, as
-[Calling The Hub](Universal-Workflows.md#-calling-the-hub) sets out; a repository never writes its
-own copy. GitHub offers dependency review only to a personal account's public repositories, so a
-private repository's caller has no `dependency-review` job.
+its `checks.yml` caller, which runs each from `.github`, as
+[Calling The Universal Workflows](Universal-Workflows.md#-calling-the-universal-workflows) sets
+out; a repository never writes its own copy. GitHub offers dependency review only to a personal
+account's public repositories, so a private repository's caller has no `dependency-review` job.
 
 - **Each check is a job of its own**, so GitHub Actions reports it. A check the workflow's token
   creates through the API can stay Expected after it passes, and block the merge.
@@ -497,7 +497,7 @@ DORA warns that integrations for precise data might not be worth that first inve
   change has a way back, and delivery is measured.
 - [Environment & Technologies](../introduction/Environment-&-Technologies.md): the commands every
   pipeline runs.
-- [Universal Workflows](Universal-Workflows.md): the checks every repository calls from the hub.
+- [Universal Workflows](Universal-Workflows.md): the checks every repository calls from `.github`.
 - [Testing Strategy](Testing-Strategy.md): the sizes of test, and what to do with a flaky one.
 - [Branch Protection](../operations/Branch-Protection.md): the rulesets that require the checks.
 - [Repository Settings](../operations/Repository-Settings.md): the Actions settings behind these
