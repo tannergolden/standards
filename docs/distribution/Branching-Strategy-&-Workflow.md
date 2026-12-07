@@ -85,8 +85,14 @@ The owner moves the default branch by hand, in the repository's settings, and it
 Protection follows the default branch, so each move also changes which branch the default branch's
 rules hold. Each phase starts like this:
 
-1. **On the first day**, make `Experimental` the default, and cut `Development`, `Preview` and
-   `Release` from its first commit.
+1. **On the first day**, give `Experimental` its first commit, make it the default, and cut
+   `Development`, `Preview` and `Release` from that commit. The first commit is empty, titled
+   `chore(repository): 🌱 start the experimental branch`, and its body says why: a branch needs a
+   commit before it can exist, and every file after it arrives by a pull request. In a new
+   repository, make that commit. In one whose first commit is anything else, such as the README
+   GitHub can add when it creates a repository, rewrite its history so the empty commit comes
+   first, before anyone else builds on it.
+   [Git Commands](../references/Git-Commands.md#-the-first-commit) shows both.
 2. **Into development**, promote `Experimental` into `Development` by pull request, so `Development`
    starts from everything built so far. Make `Development` the default, then retarget every pull
    request still open against `Experimental`.
