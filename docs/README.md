@@ -72,16 +72,16 @@ Why the standards are as they are, and what every repository assumes.
 
 How a change moves from a branch to a release.
 
-| Document                                                                               | Covers                                                                                                               |
-| :------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| [Branching Strategy & Workflow](distribution/Branching-Strategy-&-Workflow.md)         | The long-lived branches, the default branch in each phase, and how topic branches, promotions and hotfixes move work |
-| [Conventional Commits](distribution/Conventional-Commits.md)                           | How a commit is titled, explained, credited, signed off and signed                                                   |
-| [Testing Strategy](distribution/Testing-Strategy.md)                                   | What is tested, at which size, and how tests stay fast, reliable and meaningful                                      |
-| [Pull Requests & Code Reviews](distribution/Pull-Requests-&-Code-Reviews.md)           | How a change is sized, opened, described, reviewed and merged                                                        |
-| [Continuous Integration & Delivery](distribution/Continuous-Integration-&-Delivery.md) | How each change is checked, built once, promoted and deployed only through its pipeline                              |
-| [Universal Workflows](distribution/Universal-Workflows.md)                             | Which workflows every repository calls from the `.github` hub, which it keeps for itself, and the rules for each     |
-| [Database Changes & Migrations](distribution/Database-Changes-&-Migrations.md)         | How a schema or its data changes, from writing a migration to running it in each environment                         |
-| [Releases & Versioning](distribution/Releases-&-Versioning.md)                         | How a release is numbered, tagged, described, shipped and rolled back                                                |
+| Document                                                                               | Covers                                                                                                                  |
+| :------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- |
+| [Branching Strategy & Workflow](distribution/Branching-Strategy-&-Workflow.md)         | The long-lived branches, the default branch in each phase, and how topic branches, promotions and hotfixes move work    |
+| [Conventional Commits](distribution/Conventional-Commits.md)                           | How a commit is titled, explained, credited, signed off and signed                                                      |
+| [Testing Strategy](distribution/Testing-Strategy.md)                                   | What is tested, at which size, and how tests stay fast, reliable and meaningful                                         |
+| [Pull Requests & Code Reviews](distribution/Pull-Requests-&-Code-Reviews.md)           | How a change is sized, opened, described, reviewed and merged                                                           |
+| [Continuous Integration & Delivery](distribution/Continuous-Integration-&-Delivery.md) | How each change is checked, built once, promoted and deployed only through its pipeline                                 |
+| [Universal Workflows](distribution/Universal-Workflows.md)                             | Which workflows every repository calls from the `.github` repository, which it keeps for itself, and the rules for each |
+| [Database Changes & Migrations](distribution/Database-Changes-&-Migrations.md)         | How a schema or its data changes, from writing a migration to running it in each environment                            |
+| [Releases & Versioning](distribution/Releases-&-Versioning.md)                         | How a release is numbered, tagged, described, shipped and rolled back                                                   |
 
 ---
 
