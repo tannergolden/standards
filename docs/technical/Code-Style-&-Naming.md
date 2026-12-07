@@ -102,7 +102,7 @@ review.
   command. [Continuous Integration & Delivery](../distribution/Continuous-Integration-&-Delivery.md)
   sets out the check, and
   [Environment & Technologies](../introduction/Environment-&-Technologies.md) pins every tool it
-  runs. Documents are checked by the hub's Prose Lint alone, never by this command.
+  runs. Documents are checked by `.github`'s Prose Lint alone, never by this command.
 - **Linters judge the code, and leave layout to the formatter.** Turn off any linter rule about
   layout, which can only disagree with it. Use the language's own linter where it has one, such as
   `go vet` or Clippy. Otherwise pick one in wide use, such as ESLint, Ruff or ShellCheck.
