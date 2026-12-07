@@ -91,7 +91,7 @@ trailers and their order; this section sets how they work for AI.
   [Git Commands](../references/Git-Commands.md#commit-with-a-sign-off) shows how to add the line.
 - **The credit stays with the commits.** The pull request keeps the branch's commits, each with
   its `Co-Authored-By:` line, and the squash commit's number, such as `(#123)`, links to it. The
-  pull request's description does not repeat them.
+  description's Footers name each AI again, as the pull request template asks.
 - **Outside this account, the project's own AI policy wins.** Read its contributing guide and AI
   policy before you send it AI-assisted work, and send none where it bars AI. Disclose AI help in
   the form it asks for, such as the tools you used and how you tested the result, and in the pull
