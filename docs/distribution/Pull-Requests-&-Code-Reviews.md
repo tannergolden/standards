@@ -69,12 +69,15 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
 
 1. **Agree on a large change before you build it**, in the issue it will close. A change nobody
    wanted wastes most when turned down late.
-2. **Open it from a topic branch** into the base branch that Branching Strategy & Workflow names.
+2. **Never open a duplicate.** Search the open and merged pull requests for the same change first.
+   If one holds it, push to its branch, or reopen it if it closed unmerged. Change a merged one's
+   labels or body on it, never through a new pull request.
+3. **Open it from a topic branch** into the base branch that Branching Strategy & Workflow names.
    Open it as a draft while it is not ready: a draft cannot be merged, and GitHub asks no code
    owner to review it.
-3. **Review it yourself before anyone else does.** Read the whole diff as a reviewer would, take out
+4. **Review it yourself before anyone else does.** Read the whole diff as a reviewer would, take out
    accidental changes, and run the repository's lint and test commands, the ones CI runs.
-4. **Ask for review.** Select **Ready for review**, which requests the code owners' review, and
+5. **Ask for review.** Select **Ready for review**, which requests the code owners' review, and
    request any other reviewer the change needs.
 
 ---
