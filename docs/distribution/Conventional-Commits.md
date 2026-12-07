@@ -258,9 +258,9 @@ submit it.
   `Signed-off-by: dependabot[bot] <support@github.com>`, as its commits show; GitHub's
   documentation does not describe it. A workflow that commits signs off with the identity it
   commits as.
-- **A person certifies everything that lands.** A bot's or a workflow's commit reaches a
-  long-lived branch only through its pull request's squash merge, which the web sign-off setting
-  above signs off in the name of the person who merges.
+- **A person answers for everything that lands.** A bot's or a workflow's commit reaches a
+  long-lived branch only through its pull request's squash merge, which a person with write
+  access reviews and merges.
 
 ---
 
@@ -312,8 +312,8 @@ Each commit does one task, so a reviewer can step through a pull request one tas
 
 ## 🔗 See Also
 
-- [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md): the title and body that a
-  squash merge turns into a commit.
+- [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md): the title that a squash
+  merge turns into a commit, and the body it links to.
 - [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md): topic branches, named with the
   same types.
 - [Releases & Versioning](Releases-&-Versioning.md): how types and breaking changes set the version
