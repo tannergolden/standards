@@ -1,8 +1,8 @@
 <!--
 title: '💻 GIT COMMANDS'
-description: 'The Git commands that carry out the branching, commit and release standards of this account, and when to use each. Read it to set up Git, start a SHA-256 repository, work on a topic branch, repair a commit, resolve a conflict, recover work, tag a release or clean up after a merge.'
+description: 'The Git commands that carry out the branching, commit and release standards of this account, and when to use each. Read it to set up Git, start a SHA-256 repository and its first commit, work on a topic branch, repair a commit, resolve a conflict, recover work, tag a release or clean up after a merge.'
 type: reference
-keywords: [git cheat sheet, ssh signing, sign-off, force-with-lease, rebase, merge conflict, reflog, sha-256]
+keywords: [git cheat sheet, ssh signing, sign-off, force-with-lease, rebase, merge conflict, reflog, sha-256, empty commit]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -134,6 +134,52 @@ hash algorithm when it clones an empty repository, and that is GitHub's own floo
 | Check a repository on GitHub       | `gh api repos/<owner>/<repository>/hash-algorithm --jq .hash_algorithm` | Asks GitHub's REST API                                                 |
 
 Judge a repository's format by these checks, never by the length of its object IDs.
+
+---
+
+## 🌱 The First Commit
+
+Every repository's history starts with one empty commit on `Experimental`, as
+[Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md#-the-default-branch-by-phase)
+sets out. Write its message to a file first:
+
+```text
+chore(repository): 🌱 start the experimental branch
+
+A branch needs a commit before it can exist, and Experimental is the
+default branch from the first day, so every branch starts from this
+empty commit. It holds no files, so each file after it arrives on a
+topic branch, by a pull request of its own.
+```
+
+In a new repository, cloned while it is still empty, make the commit on `Experimental` and cut the
+other long-lived branches from it:
+
+```bash
+# Name the unborn branch Experimental, whatever name the clone gave it
+git switch --orphan Experimental
+git commit --allow-empty -s -F <message-file>
+git push -u origin Experimental
+git push origin Experimental:Development Experimental:Preview Experimental:Release
+```
+
+In a repository whose first commit is anything else, rewrite the history so the empty commit comes
+first. Every later commit is replayed on it and gets a new ID, so do it before anyone else builds
+on the branch, then push it with `git push --force-with-lease`. The rulesets block that push, so
+make it before the settings workflow first runs, or have the owner lift the rule for that one push:
+
+```bash
+# Start a branch with no history and no files, and make the empty commit on it
+git switch --orphan new-root
+git commit --allow-empty -s -F <message-file>
+# Replay every commit of Experimental on top of it, the old first commit included
+git rebase --onto new-root --root Experimental
+git branch -D new-root
+```
+
+Where the old first commit only holds files GitHub added when it created the repository, such as a
+README, skip the rebase: run `git switch Experimental` and `git reset --hard new-root` in its
+place, and bring those files back on a topic branch.
 
 ---
 
