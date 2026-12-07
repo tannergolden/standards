@@ -127,8 +127,10 @@ and works the way a person does.
 - **It runs the commands the README and `AGENTS.md` list**, the same ones people run and
   continuous integration (CI) calls, in the repository's dev container where there is one
   ([The Same Commands Everywhere](Environment-&-Technologies.md#the-same-commands-everywhere)).
-- **It works on a topic branch**, like every change
-  ([Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md)).
+- **It works on a topic branch named `<type>/<topic>`**, like every change, never on a name its
+  tool makes up, such as `claude/quirky-keller-imeznx`. Where its tool assigns a branch like that,
+  it moves the work to a `<type>/<topic>` branch before review, and never opens a pull request
+  from the assigned one ([Naming](../distribution/Branching-Strategy-&-Workflow.md#naming)).
 - **It runs the checks before it calls work done**, and reports each result: what failed, what it
   skipped and what it could not check.
 - **It never weakens a test, or any other check, to make a change pass**, as
