@@ -275,9 +275,10 @@ integration ruleset moves with it, because it targets the default branch rather 
 - **To archive**, the owner pushes the last changes to an `Archived` branch, which no ruleset
   targets yet. The owner sets the Preview, Release and experimental rulesets to **Disabled** first,
   since GitHub would refuse to move the default off `Release` while the Release ruleset holds it.
-  Making `Archived` the default then brings it under the integration ruleset. The owner deletes the
-  other long-lived branches, `Development` through the bypass. The release tags ruleset stays, since
-  the tags outlive the branches.
+  Making `Archived` the default then brings it under the integration ruleset, and the settings
+  workflow leaves the disabled rulesets as they are. The owner deletes the other long-lived
+  branches, `Development` through the bypass. The release tags ruleset stays, since the tags outlive
+  the branches.
 
 ---
 
@@ -286,8 +287,12 @@ integration ruleset moves with it, because it targets the default branch rather 
 The account's [Repository Settings Workflow][settings-workflow], in its `.github` repository,
 creates each ruleset this standard sets in every repository the account owns, and corrects one that
 differs. It names each repository's required checks as the workflows on its default branch report
-them, and sets the approvals by how many maintainers it has. It keeps what a repository adds, such
-as another rule or required check, and reports a required check no workflow reports.
+them, leaving out a workflow whose pull request trigger is filtered by branch or path, and sets the
+approvals by how many maintainers it has. It keeps what a repository adds, such as another rule or
+required check, and reports a required check no workflow reports. It removes a rule this standard
+rules out: linear history from any ruleset, code scanning from the Preview and Release rulesets,
+and anything but deletion from the experimental ruleset. While `Archived` is the default branch, it
+leaves the Preview, Release and experimental rulesets disabled, as archiving left them.
 
 1. Change this standard first, in a pull request.
 2. Run the settings workflow without applying it, and read what it would change.
