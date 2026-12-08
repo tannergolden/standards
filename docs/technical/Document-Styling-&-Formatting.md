@@ -354,17 +354,6 @@ Built with ❤️ by [@tannergolden](https://github.com/tannergolden).
   lets a reader tick them only in an issue, a pull request or a comment, so a task list in a file is
   a checklist to copy into one of those.
 
-### Short Last Lines
-
-A document is judged as GitHub renders it, not as its source reads. The source wraps at about 100
-characters, but the page wraps at the reader's width, so read the rendered page, in the file view
-or the pull request's rich diff, before it merges.
-
-- **No paragraph or list item ends on a last line of one to six words** at desktop width. Tighten
-  it to lose that line, or lengthen it a little so the last line carries weight, never with filler
-  or by dropping a needed fact.
-- **A list item that runs a few words past one line is tightened to fit on one.**
-
 ### Alerts
 
 GitHub draws five alerts. Use one only where a reader who missed it would be worse off: one or two
@@ -456,8 +445,7 @@ What a tool can check, a tool checks. Before a document merges, it passes:
 
 A person checks the rest in review, reading the document rendered in the rich preview of the pull
 request's changed files: that the description says when to read it, that the writing is plain, that
-no paragraph or list item ends on a short last line, that the closing line belongs to it alone, and
-that every claim still holds.
+the closing line belongs to it alone, and that every claim still holds.
 
 ---
 
