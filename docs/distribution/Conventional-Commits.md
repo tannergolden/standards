@@ -222,6 +222,10 @@ closes an issue named in `Closes:` once the commit reaches the default branch.
 - **A person is named with their agreement**, and with the address they want used. An address on
   their GitHub account credits them with the contribution, and their GitHub no-reply address keeps
   a private one out of the history.
+- **An AI is credited by its `Co-Authored-By:` line alone.** No line in the message links the
+  agent's session, chat or run, such as a `Claude-Session:` trailer or a session URL. Readers
+  cannot open that private record, and the history keeps the link after the session ends, so turn
+  off any tool setting that adds one.
 
 ### Reverts
 
