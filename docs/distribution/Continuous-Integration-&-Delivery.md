@@ -55,8 +55,8 @@ deploys to `Release` once a person publishes it, as
 
 ### What Every Change Runs
 
-Every push to any branch, and every pull request, runs the repository's lint, test and build, each
-as a job of its own: the setup steps, then the command the README lists for it. The setup steps
+Every pull request, and every push to a long-lived branch, runs the repository's lint, test and
+build, each as a job of its own: the setup steps, then the command the README lists for it. The setup steps
 install the runtime from its pin file, and the dependencies with a frozen install of the lockfile.
 [Environment & Technologies](../introduction/Environment-&-Technologies.md#-the-commands-every-repository-lists)
 defines these commands, so a person, an agent and the pipeline run the same ones. A workflow calls
@@ -67,6 +67,9 @@ them, and never repeats their work in steps of its own.
   your run and the pipeline's disagree, the pipeline's result stands.
 - **A pull request is checked as merged.** Its checks run on the result of merging it into its base
   branch, not on its branch alone.
+- **A topic branch is checked through its pull request**, never on a push of its own. A run on both
+  lists each check twice on the pull request, so a push runs the checks only on a long-lived branch
+  [Branching Strategy & Workflow](Branching-Strategy-&-Workflow.md) names.
 - **`.github` adds the checks every repository shares**, such as the secret scan and the document
   checks, through the repository's callers, as [Universal Workflows](Universal-Workflows.md) sets
   out. A repository's own workflows never repeat one. [Required Checks](#required-checks) lists the
@@ -95,12 +98,12 @@ mind.
 [Testing Strategy](Testing-Strategy.md) sizes each test by what it may use. Each size runs at the
 first stage that can give it what it needs:
 
-| Stage                       | Where it runs                         | What it runs                                                                                      |
-| :-------------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------ |
-| Every push and pull request | A fresh runner                        | The `test` job: the small and medium tests, and the large tests that need no deployed environment |
-| Each deploy to `Preview`    | Against the deployed `Preview`        | The smoke test, then the large tests that need a deployed environment, given its address          |
-| Each deploy to `Release`    | Against production                    | The smoke test, then a watch on the service level objectives                                      |
-| On a schedule               | The default branch, on a fresh runner | What takes too long for the `test` job, such as a long generated run                              |
+| Stage                    | Where it runs                         | What it runs                                                                                      |
+| :----------------------- | :------------------------------------ | :------------------------------------------------------------------------------------------------ |
+| Every run of the checks  | A fresh runner                        | The `test` job: the small and medium tests, and the large tests that need no deployed environment |
+| Each deploy to `Preview` | Against the deployed `Preview`        | The smoke test, then the large tests that need a deployed environment, given its address          |
+| Each deploy to `Release` | Against production                    | The smoke test, then a watch on the service level objectives                                      |
+| On a schedule            | The default branch, on a fresh runner | What takes too long for the `test` job, such as a long generated run                              |
 
 ### When A Check Fails
 
@@ -126,7 +129,7 @@ its job reports, so rename a job only as it sets out:
 | Sign-off             | `sign-off`                 | `.github`'s check that every commit the pull request adds ends with its author's `Signed-off-by:`       |
 
 The repository's own workflow runs `lint`, `test` and `build`. The other three are calling jobs in
-its `checks.yml` caller, which runs each from `.github`, as
+its `pull-request.yml` caller, which runs each from `.github`, as
 [Calling The Universal Workflows](Universal-Workflows.md#-calling-the-universal-workflows) sets
 out; a repository never writes its own copy. GitHub offers dependency review only to a personal
 account's public repositories, so a private repository's caller has no `dependency-review` job.
@@ -149,7 +152,9 @@ pin file and commands:
 name: Integration
 
 on:
+  # A topic branch is checked through its pull request, so a push runs only on a long-lived branch.
   push:
+    branches: [Experimental, Development, Preview, Release]
   pull_request:
 
 # Grant nothing by default: each job asks for what it needs.
@@ -204,12 +209,12 @@ jobs:
 
 ### From Branch To Environment
 
-| When                                    | The pipeline                                                              | Deploys to            |
-| :-------------------------------------- | :------------------------------------------------------------------------ | :-------------------- |
-| A push to any branch, or a pull request | Runs the checks                                                           | No environment        |
-| A promotion merges into `Preview`       | Runs the checks, then builds, stores, deploys and validates the candidate | `Preview`             |
-| A version tag is pushed on `Release`    | Checks the tag's tree against the candidate, and readies the draft        | No environment        |
-| A person publishes the release          | Deploys the release's assets                                              | `Release`: production |
+| When                                             | The pipeline                                                              | Deploys to            |
+| :----------------------------------------------- | :------------------------------------------------------------------------ | :-------------------- |
+| A pull request, or a push to a long-lived branch | Runs the checks                                                           | No environment        |
+| A promotion merges into `Preview`                | Runs the checks, then builds, stores, deploys and validates the candidate | `Preview`             |
+| A version tag is pushed on `Release`             | Checks the tag's tree against the candidate, and readies the draft        | No environment        |
+| A person publishes the release                   | Deploys the release's assets                                              | `Release`: production |
 
 A repository may give `Development` an environment of its own, deployed the same way as `Preview`.
 
