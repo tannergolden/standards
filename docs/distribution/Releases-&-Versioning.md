@@ -53,12 +53,12 @@ Anything others depend on follows [Semantic Versioning 2.0.0](https://semver.org
 The changes since the previous release set the next version, and their
 [Conventional Commits](Conventional-Commits.md) say which is which:
 
-| Change since the previous release                                                        | Bump       | Example                                      |
-| :--------------------------------------------------------------------------------------- | :--------- | :------------------------------------------- |
-| A breaking change: `!` after the type or scope, or a `BREAKING CHANGE:` footer, any type | MAJOR      | `feat(api)!: require a token on every route` |
-| A feature (`feat`), or anything in the public API marked deprecated                      | MINOR      | `feat(search): add date filters`             |
-| Any other change to what ships, such as `fix`, `perf` or `refactor`                      | PATCH      | `fix(auth): refresh expired tokens`          |
-| Nothing that ships, such as `docs`, `test` or `ci` alone                                 | No release | `ci(build): cache the toolchain`             |
+| Change since the previous release                                                        | Bump       | Example                                         |
+| :--------------------------------------------------------------------------------------- | :--------- | :---------------------------------------------- |
+| A breaking change: `!` after the type or scope, or a `BREAKING CHANGE:` footer, any type | MAJOR      | `feat(api)!: ✨ require a token on every route` |
+| A feature (`feat`), or anything in the public API marked deprecated                      | MINOR      | `feat(search): ✨ add date filters`             |
+| Any other change to what ships, such as `fix`, `perf` or `refactor`                      | PATCH      | `fix(auth): 🐛 refresh expired tokens`          |
+| Nothing that ships, such as `docs`, `test` or `ci` alone                                 | No release | `ci(build): ⚙️ cache the toolchain`             |
 
 The largest bump wins. A MINOR resets PATCH to `0`, and a MAJOR resets both. A dependency update
 counts as what it changes for your users: a fix is a PATCH, a feature a MINOR and a break a MAJOR.
