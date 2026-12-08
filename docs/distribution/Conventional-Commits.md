@@ -44,7 +44,9 @@ A tool meets every rule here as a person does: the title's format and type, the 
 why, the trailers and the sign-off. Configure each tool to meet them. Dependabot's `commit-message`
 setting, with `prefix: 'build'` and `include: 'scope'`, gives titles such as
 `build(deps): bump <dependency> from <old> to <new>`, as
-[Dependency Management](../operations/Dependency-Management.md) sets out. A workflow that commits
+[Dependency Management](../operations/Dependency-Management.md) sets out. Dependabot has no setting
+for the emoji, so its pull request's title gets one, such as `build(deps): 📦 bump …`, before the
+squash merge makes that title the commit's. A workflow that commits
 writes its whole message to this standard. Where a tool has no setting for a rule, its work is
 brought in line before it merges, as
 [Guiding Principles](../introduction/Guiding-Principles.md#a-person-answers-for-every-change) sets
@@ -64,7 +66,7 @@ A message has three parts, with one blank line between each:
 <footers and trailers, one to a line, with Signed-off-by: last>
 ```
 
-The emoji is optional. A whole commit reads like this:
+Every title carries one emoji. A whole commit reads like this:
 
 ```text
 fix(auth): 🐛 accept sign-in tokens from clocks that run ahead
@@ -87,8 +89,8 @@ Signed-off-by: <your name and no-reply address>
 ## 🪧 The Title
 
 Git treats the text up to the first blank line as the commit's title, and uses it throughout. So
-the title is one line: `<type>(<scope>): <subject>`. An emoji may come before the subject, and a
-breaking change puts a `!` before the colon.
+the title is one line: `<type>(<scope>): <emoji> <subject>`, and a breaking change puts a `!`
+before the colon.
 
 A pull request's title follows this format too, since a squash merge makes it the commit's title,
 with its number added, such as `(#22)`.
@@ -133,8 +135,9 @@ with its number added, such as `(#22)`.
   `GitHub` does.
 - **It says what changes**, not which files or that work happened:
   `match names with a typo`, never `update search.py` or `fix bug`.
-- **One emoji may come first**, then a space, chosen for what the change does. It never stands in
-  for a word.
+- **It starts with one emoji**, then a space, chosen for what the change does, such as the one
+  beside its type in the table above. It never stands in for a word, so the title reads the same
+  without it.
 
 ### Length
 
@@ -143,13 +146,14 @@ the title is often all a reader sees, in `git log --oneline` and in a list of pu
 
 ### Titles, Good And Bad
 
-| Title                                               | What is wrong                          | Written well                                                       |
-| :-------------------------------------------------- | :------------------------------------- | :----------------------------------------------------------------- |
-| `fix(auth): fix login bug`                          | Says nothing the type did not          | `fix(auth): accept tokens from clocks that run ahead`              |
-| `feat(search): Added fuzzy matching.`               | Past tense, a capital and a full stop  | `feat(search): match names with a typo in them`                    |
-| `docs: update readme`                               | No scope, and "update" says nothing    | `docs(readme): list the tools the setup installs`                  |
-| `fix!(api): reject requests with no content type`   | The `!` belongs right before the colon | `fix(api)!: reject requests with no content type`                  |
-| `build(deps): bump the parser and fix the date bug` | Two changes in one commit              | `build(deps): bump the parser`, then `fix(dates): read week dates` |
+| Title                                                  | What is wrong                          | Written well                                                             |
+| :----------------------------------------------------- | :------------------------------------- | :----------------------------------------------------------------------- |
+| `fix(auth): 🐛 fix login bug`                          | Says nothing the type did not          | `fix(auth): 🐛 accept tokens from clocks that run ahead`                 |
+| `feat(search): ✨ Added fuzzy matching.`               | Past tense, a capital and a full stop  | `feat(search): ✨ match names with a typo in them`                       |
+| `docs: 📝 update readme`                               | No scope, and "update" says nothing    | `docs(readme): 📝 list the tools the setup installs`                     |
+| `docs(readme): list the tools the setup installs`      | No emoji                               | `docs(readme): 📝 list the tools the setup installs`                     |
+| `fix!(api): 🐛 reject requests with no content type`   | The `!` belongs right before the colon | `fix(api)!: 🐛 reject requests with no content type`                     |
+| `build(deps): 📦 bump the parser and fix the date bug` | Two changes in one commit              | `build(deps): 📦 bump the parser`, then `fix(dates): 🐛 read week dates` |
 
 ---
 
@@ -158,7 +162,7 @@ the title is often all a reader sees, in `git log --oneline` and in a list of pu
 A change that breaks what others rely on, such as an interface, a command, a file path or a
 setting, is marked twice:
 
-- **A `!` right before the colon** of the title, as in `feat(api)!: drop the v1 endpoints`, which
+- **A `!` right before the colon** of the title, as in `feat(api)!: ✨ drop the v1 endpoints`, which
   shows wherever the title does.
 - **A `BREAKING CHANGE:` footer**, the first footer, saying in a sentence or two what breaks and
   what a user does about it.
