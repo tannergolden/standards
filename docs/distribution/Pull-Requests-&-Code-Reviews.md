@@ -89,8 +89,8 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
 > such as `(#123)`, links it back to the body. Write both for a reader of the history, who starts
 > from that one line, as much as for the reviewer.
 
-- **The title follows [Conventional Commits](Conventional-Commits.md)** and says what the change
-  does: `fix(auth): reject expired reset tokens`, never `fix: bug`.
+- **The title follows [Conventional Commits](Conventional-Commits.md)**, its emoji included, and
+  says what the change does: `fix(auth): 🐛 reject expired reset tokens`, never `fix: bug`.
 - **The title stays within 65 characters.** The squash merge adds the pull request's number, such
   as `(#123)`, and the result must fit in 72.
 - **The body says what changed and why**: the problem, why this approach, what it leaves out, and
