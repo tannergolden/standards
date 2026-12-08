@@ -25,9 +25,10 @@ _Every switch is set on purpose, for a reason written here._
 
 Every repository on this account carries the settings below, each with its reason beside it. The
 account's [Repository Settings Workflow][workflow], in its `.github` repository, applies them to
-every repository the account owns: run it when you create a repository, and again whenever this
-document changes. It is the one workflow on the account started by hand, since it changes every
-repository at once and a person should read what it would change first.
+every repository the account owns, except an archived one, which is read-only, and a fork, which
+keeps its upstream project's settings so it can still sync: run it when you create a repository,
+and again whenever this document changes. It is the one workflow on the account started by hand,
+since it changes every repository at once and a person should read what it would change first.
 
 - **One value for every repository.** A repository that needs another value changes this document
   first, so the workflow applies the change everywhere and never sets one repository back.
@@ -161,7 +162,10 @@ the scans in [Security & Secrets](Security-&-Secrets.md).
 | **CodeQL analysis**                 | Default setup | GitHub's recommended start, which picks the languages and queries itself and needs no workflow file. Where the repository holds no language CodeQL reads, it runs nothing until one arrives |
 
 Use advanced setup, a CodeQL workflow in the repository, only for a need default setup cannot meet.
-The two never run side by side: turning default setup on disables that workflow.
+One such need is common: default setup skips pull requests from forks, so a repository that takes
+outside contributions, as every licensed one does, needs a CodeQL workflow for those pull requests
+to be scanned before they merge. The two never run side by side: turning default setup on disables
+that workflow, and the settings workflow leaves default setup off wherever the repository has one.
 
 ---
 
