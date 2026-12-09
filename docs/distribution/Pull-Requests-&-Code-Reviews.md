@@ -260,8 +260,9 @@ stateDiagram-v2
   leave its description blank, so write the commit's body in the merge box: what the merge brings,
   such as the pull requests it carries by number, and why now, as
   [Conventional Commits](Conventional-Commits.md#-the-body) sets out, then a `Co-Authored-By:` line
-  for each AI that shaped it and your `Signed-off-by:` line last, as for any commit. The rulesets
-  keep its head branch.
+  for each AI that shaped it and your `Signed-off-by:` line last, as for any commit.
+  [The Merge Commit's Message](Branching-Strategy-&-Workflow.md#the-merge-commits-message) shows
+  one. The rulesets keep its head branch.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
   and its commit say the same thing. The one exception is a merge commit's body, as above. Before
   you merge, read the title as the commit it becomes, and check that the body describes the final
