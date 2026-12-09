@@ -121,14 +121,20 @@ checks pass, a hotfix's included.
 [Branch Protection](../operations/Branch-Protection.md#-required-checks) requires each by the name
 its job reports, so rename a job only as it sets out:
 
-| Check                | Job                        | What the job runs                                                                                       |
-| :------------------- | :------------------------- | :------------------------------------------------------------------------------------------------------ |
-| Lint, test and build | `lint`, `test` and `build` | The setup steps, then the repository's own lint, test or build command                                  |
-| Dependency review    | `dependency-review`        | `.github`'s dependency review, which fails when the change adds a dependency with a known vulnerability |
-| Secret scanning      | `secret-scan`              | `.github`'s secret scan, with a scanner such as gitleaks, over every commit the pull request adds       |
-| Sign-off             | `sign-off`                 | `.github`'s check that every commit the pull request adds ends with its author's `Signed-off-by:`       |
+| Check                | Job                        | What the job runs                                                                                            |
+| :------------------- | :------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| Lint, test and build | `lint`, `test` and `build` | The setup steps, then the repository's own lint, test or build command                                       |
+| Dependency review    | `dependency-review`        | `.github`'s dependency review, which fails when the change adds a dependency with a known vulnerability      |
+| Secret scanning      | `secret-scan`              | `.github`'s secret scan, with a scanner such as gitleaks, over every commit the pull request adds            |
+| Sign-off             | `sign-off`                 | `.github`'s check that every commit the pull request adds ends with its author's `Signed-off-by:`            |
+| Commit lint          | `commit-lint`              | `.github`'s check that the title, description and every commit, merges included, follow Conventional Commits |
+| Workflow lint        | `workflow-lint`            | `.github`'s workflow parser and security audit, over every workflow                                          |
+| Prose lint           | `prose-lint`               | `.github`'s Markdown format, style and link checks                                                           |
+| License check        | `license-check`            | `.github`'s check that the license is the one the owner chose                                                |
+| Hygiene              | `hygiene`                  | `.github`'s check of the root files, line endings and tracked files                                          |
+| Branch flow          | `branch-flow`              | `.github`'s check that the pull request goes from and to the branches Branching Strategy & Workflow allows   |
 
-The repository's own workflow runs `lint`, `test` and `build`. The other three are calling jobs in
+The repository's own workflow runs `lint`, `test` and `build`. The others are calling jobs in
 its `pull-request.yml` caller, which runs each from `.github`, as
 [Calling The Universal Workflows](Universal-Workflows.md#-calling-the-universal-workflows) sets
 out; a repository never writes its own copy. GitHub offers dependency review only to a personal
