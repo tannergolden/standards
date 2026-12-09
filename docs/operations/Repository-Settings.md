@@ -28,7 +28,8 @@ account's [Repository Settings Workflow][workflow], in its `.github` repository,
 every repository the account owns, except an archived one, which is read-only, and a fork, which
 keeps its upstream project's settings so it can still sync: run it when you create a repository,
 and again whenever this document changes. It is the one workflow on the account started by hand,
-since it changes every repository at once and a person should read what it would change first.
+since it changes every repository at once and a person should read what it would change first. A
+run can be limited to the repositories it names, to try a change on one repository first.
 
 - **One value for every repository.** A repository that needs another value changes this document
   first, so the workflow applies the change everywhere and never sets one repository back.
