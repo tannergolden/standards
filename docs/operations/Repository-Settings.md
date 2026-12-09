@@ -32,7 +32,9 @@ since it changes every repository at once and a person should read what it would
 run can be limited to the repositories it names, to try a change on one repository first.
 
 - **One value for every repository.** A repository that needs another value changes this document
-  first, so the workflow applies the change everywhere and never sets one repository back.
+  first, so the workflow applies the change everywhere and never sets one repository back. The one
+  exception is who may open issues and pull requests, which the owner opens by hand, as
+  [Features](#-features) sets out.
 - **What depends on the repository is read from it**, such as whether it has a license, uses its
   wiki or runs CodeQL from a workflow of its own.
 - **What GitHub offers no API for is set by hand**, such as the About box, the account's own code
@@ -100,14 +102,21 @@ The **About** box on the repository's page describes it to someone who has not o
 ## 📑 Features
 
 Turn on only the tabs the repository uses, so every tab a visitor opens has something in it.
+Issues and pull requests start limited to collaborators, so a repository takes nothing from the
+public until the owner chooses to.
 
-| Feature           | Setting                                                                                              | Why                                                                                                                                                                                         |
-| :---------------- | :--------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Issues**        | On, for everyone who can see the repository                                                          | Bugs and requests arrive here, through the account's shared issue forms                                                                                                                     |
-| **Pull requests** | On: open to everyone where the repository has a license, and to collaborators only where it has none | Every change arrives by pull request. GitHub's terms license a contribution only under a license the repository shows, so a repository without one takes no outside code                    |
-| **Discussions**   | Off, unless the repository runs a forum of its own                                                   | Questions and ideas go to the account's forum, in the Discussions of its `.github` repository                                                                                               |
-| **Wikis**         | Off, unless the repository uses one                                                                  | Documentation lives in the repository, where it changes in the same pull request as the code and is reviewed with it. A wiki takes edits outside review, and search engines index few wikis |
-| **Projects**      | Off, unless a project is linked to the repository                                                    | A project belongs to the account, not the repository, so the tab shows nothing until one is linked                                                                                          |
+| Feature           | Setting                                            | Why                                                                                                                                                                                         |
+| :---------------- | :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Issues**        | On, for collaborators only                         | Issues track the work, through the account's shared issue forms. Anyone else reaches the owner through the account's forum                                                                  |
+| **Pull requests** | On, for collaborators only                         | Every change arrives by pull request. A repository opened to everyone needs a license first: GitHub's terms license a contribution only under a license the repository shows                |
+| **Discussions**   | Off, unless the repository runs a forum of its own | Questions and ideas go to the account's forum, in the Discussions of its `.github` repository                                                                                               |
+| **Wikis**         | Off, unless the repository uses one                | Documentation lives in the repository, where it changes in the same pull request as the code and is reviewed with it. A wiki takes edits outside review, and search engines index few wikis |
+| **Projects**      | Off, unless a project is linked to the repository  | A project belongs to the account, not the repository, so the tab shows nothing until one is linked                                                                                          |
+
+To open a repository's issues or pull requests to everyone, change it by hand in the repository's
+settings. The workflow limits both to collaborators the first time it sets a repository up, while
+the repository holds none of its rulesets, and afterwards leaves an opening as the owner made it,
+noting it in each run.
 
 ---
 
@@ -163,9 +172,9 @@ the scans in [Security & Secrets](Security-&-Secrets.md).
 | **CodeQL analysis**                 | Default setup | GitHub's recommended start, which picks the languages and queries itself and needs no workflow file. Where the repository holds no language CodeQL reads, it runs nothing until one arrives |
 
 Use advanced setup, a CodeQL workflow in the repository, only for a need default setup cannot meet.
-One such need is common: default setup skips pull requests from forks, so a repository that takes
-outside contributions, as every licensed one does, needs a CodeQL workflow for those pull requests
-to be scanned before they merge. The two never run side by side: turning default setup on disables
+One such need is common: default setup skips pull requests from forks, so a repository opened to
+pull requests from everyone needs a CodeQL workflow for those pull requests to be scanned before
+they merge. The two never run side by side: turning default setup on disables
 that workflow, and the settings workflow leaves default setup off wherever the repository has one.
 
 ---
