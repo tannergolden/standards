@@ -222,6 +222,9 @@ whoever makes it, a person or an agent.
 - **Keep few branches open at once**, and rebase the rest as each one merges.
 - **Sync it by rebasing onto the tip of its base**, before review and whenever it falls behind or
   conflicts. Resolve conflicts on the topic branch, and run the checks again before you push.
+- **Never sync with the Update branch button.** Its merge commit carries GitHub's `Merge branch ...`
+  message, which Commit Lint fails, and its **Update with rebase** rewrites the commits without a
+  signature GitHub can verify, which the signed-commits rule blocks.
 - **Push a rebased branch with `--force-with-lease`**, never `--force`, which can drop commits
   someone else pushed.
 - **Rebase only a branch no one else has built on.** Rewriting commits others have based work on
