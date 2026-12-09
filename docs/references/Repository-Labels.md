@@ -47,7 +47,7 @@ pull request. Anyone else's issue gets its first labels from the issue form it w
 | :----------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **An issue form**                    | `status: needs triage`, with the form's own `type:` label                                                                                                        | As the issue opens. GitHub skips a form's label the repository lacks                                                                                                                                                                 |
 | **Dependabot**                       | `dependencies`, with a label for the ecosystem, such as `github_actions`                                                                                         | On each pull request it opens, creating either label if it is missing                                                                                                                                                                |
-| **The Pull Request Labels workflow** | The `type:` a pull request's title names, and one `semver:` label                                                                                                | As the pull request opens or changes. A new title swaps the `type:` label it set. A promotion is not labeled                                                                                                                         |
+| **The Pull Request Labels workflow** | The `type:` a pull request's title names, and one `semver:` label                                                                                                | As the pull request opens or changes. A new title swaps the `type:` label it set. A promotion takes only `type: release`, which keeps it out of the release notes                                                                    |
 | **The Pull Request Size workflow**   | One `size:` label, from the lines a person reads                                                                                                                 | As the pull request opens or changes, replacing any other `size:` label. A promotion is not sized                                                                                                                                    |
 | **The Merge Conflict workflow**      | `status: conflict`                                                                                                                                               | When a pull request's branch conflicts with its base, checked on each push to the base. It comes off once resolved                                                                                                                   |
 | **The Issue Status workflow**        | On an issue a pull request closes, the `status:` label for where that pull request stands, in place of any other                                                 | `status: needs review` while it waits for review, `status: in progress` while it is a draft or once it closes unmerged, and `status: awaiting release` once it merges. A published release that ships the change takes the label off |
@@ -55,7 +55,7 @@ pull request. Anyone else's issue gets its first labels from the issue form it w
 | **The Stale workflow**               | `status: stale`, on an item waiting on its author, then closes it                                                                                                | Daily, at the times [Repository Hygiene](../operations/Repository-Hygiene.md) sets                                                                                                                                                   |
 | **The CI Failure workflow**          | `ci: failure`, on the issue it opens for a workflow failing on a long-lived branch                                                                               | At the first failed run. The first passing run closes the issue                                                                                                                                                                      |
 | **The person triaging**              | Every other label an issue carries                                                                                                                               | At triage, and each time the issue's status changes in a way no workflow sees                                                                                                                                                        |
-| **A pull request's author**          | `area:` and `risk:` where they help, and `type: deprecation` or `type: security` where its title's type does not show it                                         | As it opens. The reviewer adds them before merging when the author cannot                                                                                                                                                            |
+| **A pull request's author**          | `area:` and `risk:` where they help, and `type: deprecation`, `type: security` or `type: accessibility` where its title's type does not show it                  | As it opens. The reviewer adds them before merging when the author cannot                                                                                                                                                            |
 
 The issue forms and the workflows come from the account's `.github` repository. It serves the forms
 to every repository that has no issue templates of its own, and the workflows run in each repository
@@ -125,26 +125,36 @@ stateDiagram-v2
 ### Labeling A Pull Request
 
 A pull request carries the `type:` its title names, one `semver:` label and one `size:` label before
-it merges. It also takes `type: deprecation` when it deprecates something, and `type: security` when
-it fixes a vulnerability, whatever its title's type. It adds an `area:` for each part it touches,
-and a `risk:` when it could break more than its diff shows. Workflows set the `type:` its title
-names, the `semver:` label and the `size:` label, as [Who Applies Which](#-who-applies-which) sets
-out, and the author adds the rest.
+it merges. It also takes `type: deprecation` when it deprecates something, `type: security` when it
+fixes a vulnerability, and `type: accessibility` when it removes an accessibility barrier, whatever
+its title's type. It adds an `area:` for each part it touches, and a `risk:` when it could break
+more than its diff shows. Workflows set the `type:` its title names, the `semver:` label and the
+`size:` label, as [Who Applies Which](#-who-applies-which) sets out, and the author adds the rest.
 
 The labels also sort it into the groups of a release's notes, which
 [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets out. GitHub's generated notes
 can do the sorting. A pull request goes in the first row whose label it carries:
 
-| Group In The Notes             | Labels                                                                     |
-| :----------------------------- | :------------------------------------------------------------------------- |
-| Breaking changes               | `semver: major`                                                            |
-| Deprecations                   | `type: deprecation`                                                        |
-| Security fixes                 | `type: security`                                                           |
-| Features                       | `type: feature`                                                            |
-| Fixes                          | `type: bug`                                                                |
-| Performance                    | `type: performance`                                                        |
-| Left out of the notes          | `type: tests`, `type: ci`, `type: style` or `type: refactor`               |
-| Everything else a user can see | Any other, such as `type: revert`, `type: documentation` or `dependencies` |
+| Group In The Notes    | Labels                                                       |
+| :-------------------- | :----------------------------------------------------------- |
+| Left out of the notes | `type: release`, which every promotion takes, in every group |
+| Breaking changes      | `semver: major`                                              |
+| Security fixes        | `type: security`                                             |
+| Deprecations          | `type: deprecation`                                          |
+| Accessibility         | `type: accessibility`                                        |
+| Features              | `type: feature`                                              |
+| Fixes                 | `type: bug`                                                  |
+| Performance           | `type: performance`                                          |
+| Reverts               | `type: revert`                                               |
+| Documentation         | `type: documentation`                                        |
+| Dependencies          | `dependencies`                                               |
+| Maintenance           | `type: build` or `type: chore`                               |
+| Left out of the notes | `type: tests`, `type: ci`, `type: style` or `type: refactor` |
+| Other changes         | Any other                                                    |
+
+The labels an author adds come before the `type:` label a title sets, so they decide the group:
+an accessibility fix titled `fix` goes under Accessibility. `dependencies` comes before
+`type: build` for the same reason, since Dependabot's `build(deps):` pull requests carry both.
 
 ### When An Item Goes Stale
 
@@ -265,7 +275,7 @@ sets the label and triage corrects it.
 | `type: refactor`      | `#c5def5` | ♻️ Code changes that improve structure or quality without changing behavior.                 | A `refactor` title                                                                                                                                                                                                     |
 | `type: performance`   | `#fbca04` | ⚡ Improvements to speed, memory usage, or resource optimization.                            | The Performance Report form, or a `perf` title                                                                                                                                                                         |
 | `type: discussion`    | `#d4c5f9` | 💬 Requires conversation or a decision before coding begins.                                 | An issue that needs a decision before anyone writes code                                                                                                                                                               |
-| `type: release`       | `#5319e7` | 🚀 Tasks specifically related to shipping a new version or deploying.                        | Work to ship a version or deploy it                                                                                                                                                                                    |
+| `type: release`       | `#5319e7` | 🚀 Tasks specifically related to shipping a new version or deploying.                        | A promotion, which the Pull Request Labels workflow labels, or other work to ship a version or deploy it                                                                                                               |
 | `type: accessibility` | `#006b75` | ♿ Fixes or features to ensure A11y compliance.                                              | The Accessibility Report form: a barrier for someone using a screen reader, a keyboard alone or other assistive technology, or the fix for one                                                                         |
 | `type: bug`           | `#d73a4a` | 🐛 An unexpected problem or unintended behavior in the code.                                 | The Bug Report form, or a `fix` title                                                                                                                                                                                  |
 | `type: feature`       | `#1d76db` | ✨ A request for new functionality or capability.                                            | The Feature Request form, or a `feat` title                                                                                                                                                                            |
