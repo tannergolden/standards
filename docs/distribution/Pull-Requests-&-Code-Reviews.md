@@ -256,11 +256,16 @@ stateDiagram-v2
 - **Merge a promotion or the back-merge with a merge commit**, never a squash. A long-lived branch
   keeps working after it merges, and a squash would bring its merged commits and conflicts back
   next time. The default merge message is its title, as for a squash, and the title takes the
-  `chore` type, since the changes it carries keep their own commits. The rulesets keep its head
-  branch.
+  `chore` type, since the changes it carries keep their own commits. The repository's settings
+  leave its description blank, so write the commit's body in the merge box: what the merge brings,
+  such as the pull requests it carries by number, and why now, as
+  [Conventional Commits](Conventional-Commits.md#-the-body) sets out, then a `Co-Authored-By:` line
+  for each AI that shaped it and your `Signed-off-by:` line last, as for any commit. The rulesets
+  keep its head branch.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
-  and its commit say the same thing. Before you merge, read the title as the commit it becomes,
-  and check that the body describes the final change, with the template's guidance comments gone.
+  and its commit say the same thing. The one exception is a merge commit's body, as above. Before
+  you merge, read the title as the commit it becomes, and check that the body describes the final
+  change, with the template's guidance comments gone.
 - **Turn on auto-merge** when all that is left is waiting for checks or approvals, and GitHub
   merges once they pass. Settle the title and body first, because GitHub asks for the commit
   message when you turn it on. A push from someone without write access turns it off.
