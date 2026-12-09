@@ -153,17 +153,19 @@ write it for them, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Review
 Promotions land by merge commit, so every one of those commits reaches `Release` between two tags.
 
 The notes open with a summary a person writes: what changed for the reader, whether to upgrade, and
-anything they must do. The changes follow, grouped by kind, in this order:
+anything they must do. The changes follow, grouped by kind, most urgent first:
 
-1. **Breaking changes**, each with the steps to move.
-2. **Deprecations**, each with its replacement and the MAJOR that removes it.
-3. **Security fixes**, each linked to its security advisory
-   ([Security & Secrets](../operations/Security-&-Secrets.md)).
-4. **Features**, then **fixes**, then **performance**: `feat`, `fix` and `perf`.
-5. **Everything else a user can see**, such as reverts, documentation and dependency updates.
+1. **What the reader must act on:** **breaking changes**, each with the steps to move, then
+   **security fixes**, each linked to its security advisory
+   ([Security & Secrets](../operations/Security-&-Secrets.md)), then **deprecations**, each with its
+   replacement and the MAJOR that removes it.
+2. **What changed for them:** **accessibility** fixes, then **features**, **fixes**,
+   **performance** and **reverts**.
+3. **What supports the work:** **documentation**, then **dependency updates**, then
+   **maintenance** (`build` and `chore`), then anything else a user can see.
 
 An empty group is left out, and so are changes no user can see: tests, CI, formatting and
-refactoring.
+refactoring. So are promotions, whose pull requests are listed already.
 
 A tool gathers the changes: a changelog tool that reads the Conventional Commits, or GitHub's
 generated release notes. GitHub's list the merged pull requests, credit the contributors and link
