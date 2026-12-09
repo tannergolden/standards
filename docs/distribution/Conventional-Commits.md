@@ -178,7 +178,8 @@ capitals. The body explains the rest: why the break is worth it, and how to move
 Every commit has a body, however small the change: the diff already shows what changed, and only
 the body can say why. It starts after one blank line, and its lines wrap at 72 characters.
 `git log` indents a message by four spaces, so each line still fits in 80 columns. A URL or a line
-of output that cannot break may run longer.
+of output that cannot break may run longer. A merge commit has a body too: the repository's
+settings leave it blank, so write it in the merge box.
 
 The body says, in this order and as far as each applies:
 
