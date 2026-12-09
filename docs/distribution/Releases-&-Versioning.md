@@ -99,8 +99,8 @@ the tag's name; the version is `1.4.0`, which is what manifests and registries c
   commits, and GitHub shows it as Verified. Annotated tags are Git's tags for releases, and
   `git describe` skips lightweight ones by default.
 - **On `Release`, after the merge.** Tag the commit that the merge left on `Release`: the merge
-  commit of a promotion from `Preview`, a hotfix, or a fix once `Release` is the default branch. A
-  pre-release tag goes on the `Preview` commit it was built from.
+  commit of a promotion from `Preview`, or the squash commit of a hotfix. A pre-release tag goes on
+  the `Preview` commit it was built from.
 - **Nothing but the version.** No branch name, date or commit hash goes in a tag: the release
   records them.
 - **The version is set before the build.** A candidate is built once, before its tag exists, so a
