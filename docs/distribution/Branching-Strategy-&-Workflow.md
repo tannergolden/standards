@@ -86,9 +86,8 @@ Protection follows the default branch, so each move also changes which branch th
 rules hold. Each phase starts like this:
 
 1. **On the first day**, give `Experimental` its first commit, make it the default, and cut
-   `Development`, `Preview` and `Release` from that commit. The first commit is empty, titled
-   `chore(repository): 🌱 start the experimental branch`, and its body says why: a branch needs a
-   commit before it can exist, and every file after it arrives by a pull request. In a new
+   `Development`, `Preview` and `Release` from that commit. The first commit is empty, with the
+   message [The First Commit's Message](#the-first-commits-message) shows. In a new
    repository, make that commit. In one whose first commit is anything else, such as the README
    GitHub can add when it creates a repository, rewrite its history so the empty commit comes
    first, before anyone else builds on it.
@@ -106,6 +105,30 @@ rules hold. Each phase starts like this:
 Once development starts, `Experimental` is a sandbox for spikes. It takes direct pushes and
 rewrites, and is never promoted again. An idea proved there reaches `Development` on a topic branch
 cut from `Development`, never from `Experimental`, whose history can be rewritten.
+
+### The First Commit's Message
+
+Every repository's first commit has the same message, so its history starts the same way:
+
+```text
+chore(repository): 🌱 start the experimental branch
+
+A branch needs a commit before it can exist, and Experimental is the
+default branch from the first day, so every branch starts from this
+empty commit. It holds no files, so each file after it arrives on a
+topic branch, by a pull request of its own.
+
+Co-Authored-By: <name and address of each AI that shaped it>
+Signed-off-by: <your name and no-reply address>
+```
+
+- **The title is the same in every repository**, with the `chore` type, since the commit changes
+  no file.
+- **The body says why the commit exists**: a branch needs one, and it holds no files, so every file
+  after it arrives by pull request. It wraps at 72 characters, as
+  [Conventional Commits](Conventional-Commits.md#-the-body) sets out.
+- **The trailers come last**: a `Co-Authored-By:` line for each AI that shaped the commit, then
+  your sign-off, which `git commit -s` adds.
 
 ---
 
@@ -132,7 +155,7 @@ own guidance warns. A merge commit also keeps each topic's commit in the history
 release notes and the version read every change since the last tag.
 
 A merge commit says why it was made, like any other commit: its body names what it brings and why
-now, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets out for merging.
+now, as [The Merge Commit's Message](#the-merge-commits-message) shows.
 
 This history shows one release and one hotfix while the repository is in development:
 
@@ -243,6 +266,39 @@ Four rules keep the tiers matched:
   set there, never in a tier.
 - **Work keeps landing on `Development` while `Preview` is validated**, so nothing freezes for a
   release.
+
+### The Merge Commit's Message
+
+A promotion lands as a merge commit whose message follows the same shape as the first commit's. The
+repository's settings leave a merge commit's description blank, so write its body and trailers in
+the merge box, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets out. A
+repository's first promotion, from its pull request 17, reads:
+
+```text
+chore(promotion): 🚀 promote Experimental to Development (#17)
+
+Development starts from everything built on Experimental so far, as
+the move into development in Branching Strategy & Workflow sets out.
+This merge brings in the 16 changes merged there, #1 to #16, and keeps
+each as its own commit. Development becomes the default branch next,
+so topic branches start from it and merge into it.
+
+Co-Authored-By: <name and address of each AI that shaped it>
+Signed-off-by: <your name and no-reply address>
+```
+
+- **The title is the pull request's**, which GitHub fills in with its number:
+  `chore(promotion): 🚀 promote <tier> to <tier above>`, with the `chore` type, since the changes it
+  carries keep their own commits.
+- **The body says what the merge brings and why now**: the pull requests merged into the lower tier
+  since its last promotion, by number, and the reason to promote, such as development starting,
+  changes worth releasing, or a candidate that passed validation. It ends with what follows, such
+  as a new default branch or a release tag.
+- **The trailers come last**, as on the first commit: a `Co-Authored-By:` line for each AI that
+  shaped it, then your sign-off, written in the box.
+
+The back-merge after a hotfix takes the same shape, naming the hotfix it brings back into
+`Development`.
 
 ---
 
