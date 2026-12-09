@@ -292,12 +292,13 @@ integration ruleset moves with it, because it targets the default branch rather 
 
 - **In every phase**, the integration ruleset holds `Experimental` and `Development` by name:
   changes arrive by pull request with passing checks, and only the owner may push or force-push.
-- **Once `Release` is the default**, the integration and Release rulesets both hold it, and every
-  rule of both applies. The Release ruleset names nobody in its bypass list, so even the owner
-  cannot push to `Release` directly, force-push it or delete it.
+- **`Release` is never the default.** `Development` stays the default until the repository is
+  archived, so the Release ruleset alone holds `Release`, and only promotions and hotfixes reach it.
+  It names nobody in its bypass list, so even the owner cannot push to `Release` directly,
+  force-push it or delete it.
 - **To archive**, the owner pushes the last changes to an `Archived` branch, which no ruleset
   targets yet. The owner sets the Preview, Release and experimental rulesets to **Disabled** first,
-  since GitHub would refuse to move the default off `Release` while the Release ruleset holds it.
+  since they block deleting their branches and name nobody who may bypass them.
   Making `Archived` the default then brings it under the integration ruleset, and the settings
   workflow leaves the disabled rulesets as they are. The owner deletes the other long-lived
   branches, `Development` and `Experimental` through the bypass. The release tags ruleset stays,
