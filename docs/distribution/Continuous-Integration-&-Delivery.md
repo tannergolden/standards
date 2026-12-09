@@ -239,8 +239,8 @@ package in every environment, so what users run is exactly what `Preview` valida
   with the commit the candidate was built from: `git diff --quiet <commit> <tag>` exits with 0 when
   they match. They differ only when `Release` holds what `Preview` lacks, such as a hotfix not yet
   promoted, and the release then fails.
-- **A hotfix skips `Preview`**, as does every fix once `Release` is the default: its pull request's
-  checks validate it, and CI builds its release once, from the tag it gets on `Release`.
+- **A hotfix skips `Preview`**, the one change that does: its pull request's checks validate it,
+  and CI builds its release once, from the tag it gets on `Release`.
 - **A build that ships nothing is a check.** Every other run of the `build` job proves the tree
   builds, and its output is thrown away.
 - **Configuration comes from the environment.** What differs between `Preview` and `Release` is set
