@@ -53,7 +53,7 @@ Every repository has the four tiers from its first day, and `Archived` at the en
 
 | Branch         | Holds                                                        | Takes changes from                                                                   |
 | :------------- | :----------------------------------------------------------- | :----------------------------------------------------------------------------------- |
-| `Experimental` | The first work, until development starts; after that, spikes | Topic branches while it is the default; after that, direct pushes                    |
+| `Experimental` | The first work, until development starts; after that, spikes | Topic branches, by pull request, in every phase                                      |
 | `Development`  | Everything integrated toward the next release                | Topic branches, the promotion from `Experimental`, and the back-merge from `Release` |
 | `Preview`      | The release candidate, validated before it reaches users     | Promotion from `Development`                                                         |
 | `Release`      | What users run, tagged at each release                       | Promotion from `Preview`, hotfixes, and every fix once the project is completed      |
@@ -63,8 +63,8 @@ Every repository has the four tiers from its first day, and `Archived` at the en
   any letter case.
 - **No other branch lives long.** A feature branch ends with its pull request, and tags on
   `Release`, not branches, mark each release.
-- **Protection holds them**: no direct push to a long-lived branch, except `Experimental` once it is
-  not the default, and the one push that creates `Archived`.
+- **Protection holds them**: no direct push to a long-lived branch, `Experimental` included, except
+  the one push that creates `Archived`.
   [Branch Protection](../operations/Branch-Protection.md) sets the full rules for each branch.
 
 ---
@@ -102,9 +102,10 @@ rules hold. Each phase starts like this:
    requests. Lift the rules that block moving the default and deleting branches, as Branch
    Protection sets out. Make `Archived` the default, then delete every branch but `Archived`.
 
-Once development starts, `Experimental` is a sandbox for spikes. It takes direct pushes and
-rewrites, and is never promoted again. An idea proved there reaches `Development` on a topic branch
-cut from `Development`, never from `Experimental`, whose history can be rewritten.
+Once development starts, `Experimental` holds spikes. A spike reaches it like any other change, on
+a topic branch cut from `Experimental` and merged by pull request, and `Experimental` is never
+promoted again. An idea proved there reaches `Development` on a topic branch cut from
+`Development`, never from `Experimental`, which holds other spikes `Development` never takes.
 
 ### The First Commit's Message
 
@@ -140,6 +141,7 @@ as one squashed commit; a long-lived branch lands by a merge commit, which keeps
 | From             | Into               | When                                                          | Lands as     |
 | :--------------- | :----------------- | :------------------------------------------------------------ | :----------- |
 | A topic branch   | The default branch | Every change, in every phase but Archived                     | A squash     |
+| A topic branch   | `Experimental`     | A spike, once `Experimental` is not the default               | A squash     |
 | `Experimental`   | `Development`      | A promotion, once, as development starts                      | Merge commit |
 | `Development`    | `Preview`          | A promotion: `Development` holds changes worth releasing      | Merge commit |
 | `Preview`        | `Release`          | A promotion: the candidate passed validation                  | Merge commit |
@@ -189,8 +191,9 @@ gitGraph
 
 ## 🍃 Topic Branches
 
-A topic branch carries one change, by pull request, into the default branch, or into `Release` for a
-hotfix. Every change starts on one, whoever makes it, a person or an agent.
+A topic branch carries one change, by pull request, into the default branch, into `Experimental`
+for a spike once development starts, or into `Release` for a hotfix. Every change starts on one,
+whoever makes it, a person or an agent.
 
 ### Naming
 
@@ -211,7 +214,8 @@ hotfix. Every change starts on one, whoever makes it, a person or an agent.
 
 ### Life Of A Topic Branch
 
-- **Start from the tip of the default branch**, fetched first so it is up to date.
+- **Start from the tip of the branch it merges into**, fetched first so it is up to date: the
+  default branch, or `Experimental` for a spike.
 - **Hold one goal**, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets out.
 - **Merge it within a day or two**, counting the time in review. Larger work lands in steps that
   each work on their own.
