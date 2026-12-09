@@ -30,8 +30,8 @@ GitHub enforces on the branches or tags it targets.
 branch is for; this standard sets out what holds it, and why.
 
 - **Every change is recorded and checked.** A long-lived branch takes changes by pull request, and
-  its rulesets check each one before it merges. The only direct pushes go to a non-default
-  `Experimental` or create `Archived`; the owner force-pushes to repair history.
+  its rulesets check each one before it merges. The only direct push creates `Archived`; the owner
+  force-pushes to repair history.
 - **Shared history never moves.** Force pushes and deletions are blocked, so commits others build
   on and pinned release tags stay put.
 - **GitHub enforces the rules, so nobody has to remember them.** A rule kept by habit fails the day
@@ -67,18 +67,21 @@ same; only the enforcement is missing.
 Every repository carries these rulesets, named for their purpose and set **Active**. The table shows
 what the branch rulesets hold; the sections after it say why, and describe the tag ruleset.
 
-| Rule               | Integration                           | Preview           | Release                  | Experimental          |
-| :----------------- | :------------------------------------ | :---------------- | :----------------------- | :-------------------- |
-| **Targets**        | The default branch, and `Development` | `Preview`         | `Release`                | `Experimental`        |
-| **Pull request**   | Required                              | Required          | Required                 | Not required          |
-| **Merge methods**  | Squash, and merge commit              | Merge commit only | Merge commit, and squash | Any: no pull request  |
-| **Status checks**  | Required, on an up-to-date branch     | Required          | Required                 | Not required          |
-| **Code scanning**  | Required if public                    | Not required      | Not required             | Not required          |
-| **Signed commits** | Required                              | Required          | Required                 | Not required          |
-| **Approvals**      | Zero while one maintainer works alone | As Integration    | As Integration           | None: no pull request |
-| **Force pushes**   | Blocked                               | Blocked           | Blocked                  | Open to write access  |
-| **Deletion**       | Blocked                               | Blocked           | Blocked                  | Blocked               |
-| **Bypass list**    | The repository admin role: the owner  | Empty             | Empty                    | Empty                 |
+| Rule               | Integration                                          | Preview           | Release                  | Experimental   |
+| :----------------- | :--------------------------------------------------- | :---------------- | :----------------------- | :------------- |
+| **Targets**        | The default branch, `Development` and `Experimental` | `Preview`         | `Release`                | `Experimental` |
+| **Pull request**   | Required                                             | Required          | Required                 | As Integration |
+| **Merge methods**  | Squash, and merge commit                             | Merge commit only | Merge commit, and squash | As Integration |
+| **Status checks**  | Required, on an up-to-date branch                    | Required          | Required                 | As Integration |
+| **Code scanning**  | Required if public                                   | Not required      | Not required             | As Integration |
+| **Signed commits** | Required                                             | Required          | Required                 | As Integration |
+| **Approvals**      | Zero while one maintainer works alone                | As Integration    | As Integration           | As Integration |
+| **Force pushes**   | Blocked                                              | Blocked           | Blocked                  | Blocked        |
+| **Deletion**       | Blocked                                              | Blocked           | Blocked                  | Blocked        |
+| **Bypass list**    | The repository admin role: the owner                 | Empty             | Empty                    | Empty          |
+
+The experimental ruleset itself only blocks deletion: the rest of its column comes from the
+integration ruleset, which targets `Experimental` too.
 
 Each branch takes the merge method its pull requests need. A topic branch, a hotfix included, lands
 by squash. A promotion and the back-merge of `Release` into `Development` land by merge commit, so
@@ -88,8 +91,9 @@ No ruleset requires linear history, which would refuse those merge commits.
 
 ### The Integration Ruleset
 
-The integration ruleset holds the branch that topic branches merge into. It targets `Development` by
-name, and the default branch as such, so it follows the default through each phase.
+The integration ruleset holds the branches that topic branches merge into. It targets `Development`
+and `Experimental` by name, and the default branch as such, so it follows the default through each
+phase and holds `Experimental` in every one.
 
 - **Require a pull request before merging**, with squash and merge commits as its merge methods.
 - **Require status checks to pass before merging**, with **Require branches to be up to date before
@@ -139,9 +143,11 @@ The experimental ruleset holds `Experimental` and blocks its deletion, with an e
 Automatic branch deletion would otherwise remove it when the pull request that promotes it into
 `Development` merges.
 
-Once `Experimental` is not the default, deletion is its only protection: anyone with write access
-may push and force-push to it. Its work reaches `Development` only by a pull request, which the
-integration ruleset checks.
+The integration ruleset holds `Experimental` too, in every phase, so it takes changes only as every
+other branch does: by pull request from a topic branch, with passing checks and signed commits, and
+no push or force-push but the owner's, to repair history. Once `Experimental` is not the default,
+it holds spikes, which never reach `Development`: a proved idea reaches it on a topic branch of its
+own.
 
 ### The Release Tags Ruleset
 
@@ -266,9 +272,8 @@ The default branch moves with the repository's phase, as
 [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md) sets out. The
 integration ruleset moves with it, because it targets the default branch rather than a name.
 
-- **While `Experimental` is the default**, the integration ruleset holds it like `Development`:
+- **In every phase**, the integration ruleset holds `Experimental` and `Development` by name:
   changes arrive by pull request with passing checks, and only the owner may push or force-push.
-- **Once `Development` is the default**, `Experimental` keeps only its own ruleset.
 - **Once `Release` is the default**, the integration and Release rulesets both hold it, and every
   rule of both applies. The Release ruleset names nobody in its bypass list, so even the owner
   cannot push to `Release` directly, force-push it or delete it.
@@ -277,8 +282,8 @@ integration ruleset moves with it, because it targets the default branch rather 
   since GitHub would refuse to move the default off `Release` while the Release ruleset holds it.
   Making `Archived` the default then brings it under the integration ruleset, and the settings
   workflow leaves the disabled rulesets as they are. The owner deletes the other long-lived
-  branches, `Development` through the bypass. The release tags ruleset stays, since the tags outlive
-  the branches.
+  branches, `Development` and `Experimental` through the bypass. The release tags ruleset stays,
+  since the tags outlive the branches.
 
 ---
 
