@@ -141,16 +141,9 @@ Judge a repository's format by these checks, never by the length of its object I
 
 Every repository's history starts with one empty commit on `Experimental`, as
 [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md#-the-default-branch-by-phase)
-sets out. Write its message to a file first:
-
-```text
-chore(repository): 🌱 start the experimental branch
-
-A branch needs a commit before it can exist, and Experimental is the
-default branch from the first day, so every branch starts from this
-empty commit. It holds no files, so each file after it arrives on a
-topic branch, by a pull request of its own.
-```
+sets out. Write the message
+[The First Commit's Message](../distribution/Branching-Strategy-&-Workflow.md#the-first-commits-message)
+shows to a file first, without the `Signed-off-by:` line, which `-s` adds.
 
 In a new repository, cloned while it is still empty, make the commit on `Experimental` and cut the
 other long-lived branches from it:
