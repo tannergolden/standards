@@ -122,13 +122,14 @@ Every token, key and account gets the least access, and the shortest life, that 
 
 ### Tokens
 
-| Task                                    | Use                                                               | Why                                                                             |
-| :-------------------------------------- | :---------------------------------------------------------------- | :------------------------------------------------------------------------------ |
-| A workflow acting on its own repository | `GITHUB_TOKEN`, with only the permissions the job needs           | GitHub creates it for each job, and it expires when the job ends                |
-| Automation across repositories          | A GitHub App                                                      | Its permissions are fine-grained, its tokens short-lived, and no person owns it |
-| A script you run as yourself            | A fine-grained personal access token, with an expiry              | It reaches only the repositories and permissions you choose                     |
-| A server that reads one repository      | A read-only deploy key                                            | It reaches one repository, but never expires, so remove it once unused          |
-| Git and the GitHub API on your machine  | GitHub CLI, or a credential helper such as Git Credential Manager | They sign you in and keep the credential, so you never paste a token            |
+| Task                                                  | Use                                                                                 | Why                                                                             |
+| :---------------------------------------------------- | :---------------------------------------------------------------------------------- | :------------------------------------------------------------------------------ |
+| A workflow acting on its own repository               | `GITHUB_TOKEN`, with only the permissions the job needs                             | GitHub creates it for each job, and it expires when the job ends                |
+| Automation across repositories that runs on its own   | A GitHub App                                                                        | Its permissions are fine-grained, its tokens short-lived, and no person owns it |
+| Automation across repositories that you start by hand | A fine-grained personal access token, with an expiry, held as an environment secret | It runs only when you start it, and its expiry ends a leaked copy without you   |
+| A script you run as yourself                          | A fine-grained personal access token, with an expiry                                | It reaches only the repositories and permissions you choose                     |
+| A server that reads one repository                    | A read-only deploy key                                                              | It reaches one repository, but never expires, so remove it once unused          |
+| Git and the GitHub API on your machine                | GitHub CLI, or a credential helper such as Git Credential Manager                   | They sign you in and keep the credential, so you never paste a token            |
 
 - **Give every token the fewest permissions and repositories that work, and an expiry.**
 - **Use a classic personal access token only where no other kind works.** It reaches every
