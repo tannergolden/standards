@@ -131,6 +131,9 @@ pull request would carry commits already merged, and resolve the same conflicts 
 own guidance warns. A merge commit also keeps each topic's commit in the history of `Release`, so
 release notes and the version read every change since the last tag.
 
+A merge commit says why it was made, like any other commit: its body names what it brings and why
+now, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets out for merging.
+
 This history shows one release and one hotfix while the repository is in development:
 
 ```mermaid
