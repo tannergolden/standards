@@ -72,7 +72,7 @@ what the branch rulesets hold; the sections after it say why, and describe the t
 | **Targets**        | The default branch, `Development` and `Experimental` | `Preview`         | `Release`                | `Experimental` |
 | **Pull request**   | Required                                             | Required          | Required                 | As Integration |
 | **Merge methods**  | Squash, and merge commit                             | Merge commit only | Merge commit, and squash | As Integration |
-| **Status checks**  | Required, on an up-to-date branch                    | Required          | Required                 | As Integration |
+| **Status checks**  | Required                                             | Required          | Required                 | As Integration |
 | **Code scanning**  | Required if public                                   | Not required      | Not required             | As Integration |
 | **Signed commits** | Required                                             | Required          | Required                 | As Integration |
 | **Approvals**      | Zero while one maintainer works alone                | As Integration    | As Integration           | As Integration |
@@ -96,8 +96,8 @@ and `Experimental` by name, and the default branch as such, so it follows the de
 phase and holds `Experimental` in every one.
 
 - **Require a pull request before merging**, with squash and merge commits as its merge methods.
-- **Require status checks to pass before merging**, with **Require branches to be up to date before
-  merging**, as [Required Checks](#-required-checks) sets out.
+- **Require status checks to pass before merging**, without **Require branches to be up to date
+  before merging**, as [Required Checks](#-required-checks) sets out.
 - **Require code scanning results** on a public repository, as [Code Scanning](#code-scanning) sets
   out.
 - **Require signed commits**, as [Signed Commits](#-signed-commits) sets out.
@@ -181,6 +181,21 @@ each one and the job that reports it.
   out.
 - **The sign-off check**: every commit carries its author's `Signed-off-by:` trailer, as
   [Conventional Commits](../distribution/Conventional-Commits.md) sets out.
+- **Commit lint**: the pull request's title and description, and every commit it adds, merges
+  included, follow [Conventional Commits](../distribution/Conventional-Commits.md).
+- **Workflow lint**: every workflow parses and passes its security audit.
+- **Prose lint**: every Markdown file meets [Document Styling](../technical/Document-Styling-&-Formatting.md)
+  and its links resolve.
+- **License check**: the license is the one the owner chose, or there is none and the README says
+  so.
+- **Hygiene**: the files every repository holds at its root are present, with LF line endings, and
+  no ignored, oversized or never-committed file is tracked.
+- **Branch flow**: the pull request moves along
+  [Branching Strategy & Workflow](../distribution/Branching-Strategy-&-Workflow.md): a topic branch
+  into the default branch, a promotion one tier up, a hotfix into `Release`.
+
+The checks that only set labels, such as a pull request's size, are never required: they describe
+a change rather than judge it.
 
 Each ruleset requires them this way:
 
@@ -192,12 +207,15 @@ Each ruleset requires them this way:
 - **The ruleset names each check exactly as it reports.** A job reports under its job name, and a
   job in a reusable workflow as `<job name> / <reusable job name>`. Required checks ignore which
   workflow, matrix entry or event reported them, so no two jobs share a name.
-- **Checks pass on the pull request's last commit**, which the integration ruleset also holds up to
-  date with its base.
+- **Checks pass on the pull request's last commit**, and no ruleset requires that commit to be up
+  to date with its base. The required checks judge only what the pull request brings, so updating
+  the branch would run them again for the same answer. The pushes to each long-lived branch check
+  the merged result, a promotion's checks run on the exact commit it promotes, and GitHub still
+  refuses a pull request that conflicts with its base.
 
 A merge queue would test the merged result without updating each branch by hand. GitHub offers one
-only to repositories owned by an organization, so this account uses the up-to-date rule in its
-place.
+only to repositories owned by an organization, so this account relies on the checks each push to a
+long-lived branch runs, and on each promotion's checks, in its place.
 
 A repository with no workflows, such as one of documents only, has no job to report a check, so its
 rulesets leave out the status checks rule, and keep every other rule this standard sets.
