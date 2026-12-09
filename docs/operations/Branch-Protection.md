@@ -308,6 +308,10 @@ The next run of the settings workflow reports the old name, which you then remov
 A disabled ruleset leaves its branches open while it is off. The **Rule Insights** page lists each
 push and merge the rulesets checked, and whether it passed, failed or was bypassed.
 
+When a ruleset is itself wrong, such as one that requires a check nothing reports, the settings
+workflow can delete the five rulesets it creates, in every repository or only in those it names.
+Correct this standard or the repository before its next run, which creates them again.
+
 ---
 
 ## 🧯 When A Rule Blocks You
