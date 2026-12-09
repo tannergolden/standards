@@ -263,15 +263,21 @@ stateDiagram-v2
   for each AI that shaped it and your `Signed-off-by:` line last, as for any commit.
   [The Merge Commit's Message](Branching-Strategy-&-Workflow.md#the-merge-commits-message) shows
   one. The rulesets keep its head branch.
+- **Merge in the order the pull requests were opened**, oldest first, into each branch, so its
+  history lists them in the same order as their numbers. When the oldest merges, rebase the next
+  onto its base if it conflicts, then merge it. A draft is not in the line: it takes its place by
+  its number once it is marked ready, and holds back only those opened after it.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
   and its commit say the same thing. The one exception is a merge commit's body, as above. Before
   you merge, read the title as the commit it becomes, and check that the body describes the final
   change, with the template's guidance comments gone.
 - **Turn on auto-merge** when all that is left is waiting for checks or approvals, and GitHub
-  merges once they pass. Settle the title and body first, because GitHub asks for the commit
+  merges once they pass. Turn it on only for the oldest open pull request into its base, so it
+  cannot merge ahead of one opened earlier. Settle the title and body first, because GitHub asks for the commit
   message when you turn it on. A push from someone without write access turns it off.
-- **No merge queue**: GitHub offers one only to repositories organizations own, so
-  [Branch Protection](../operations/Branch-Protection.md) keeps branches up to date.
+- **No merge queue**: GitHub offers one only to repositories organizations own. The required checks
+  judge each pull request, and the pushes to each long-lived branch check the merged result, as
+  [Branch Protection](../operations/Branch-Protection.md) sets out.
 - **Undo a merged pull request with Revert**, which opens a pull request that reverts its commit.
 
 ---
