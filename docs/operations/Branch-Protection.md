@@ -153,12 +153,18 @@ own.
 
 A tag ruleset targets the pattern `v*.*.*`. It names all three parts of a version, so it matches
 every release, pre-releases included, and no shorter tag such as `v1`. Its rules are
-**Restrict updates**, **Restrict deletions** and **Block force pushes**, with an empty bypass list.
+**Restrict updates**, **Restrict deletions** and **Block force pushes**. Its bypass list holds the
+repository admin role, set to **Always allow**.
 
-Once a release tag exists, nobody moves or deletes it, the owner included. A version names one
-commit for good, so whoever pins it gets the same code every time. Deletion is blocked too, because
-a tag deleted and created again could name another commit. Creating one stays open to anyone with
-write access, since each release adds one.
+Once a release tag exists, nobody moves it, the owner included. A version names one commit for good,
+so whoever pins it gets the same code every time. Deletion is blocked too, because a tag deleted and
+created again could name another commit. Creating one stays open to anyone with write access, since
+each release adds one.
+
+The owner uses the bypass for one thing: to delete a tag the release check refused, which never had
+a release and so was never pinned, and tag that version again on the right commit. Leaving it in
+place works too, since the next tag moves past its number. A published release's tag can't be
+deleted even through the bypass: release immutability holds it.
 
 [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets the tag names. Release
 immutability, which [Repository Settings](Repository-Settings.md) turns on, also locks a published
