@@ -62,6 +62,12 @@ The changes since the previous release set the next version, and their
 
 The largest bump wins. A MINOR resets PATCH to `0`, and a MAJOR resets both. A dependency update
 counts as what it changes for your users: a fix is a PATCH, a feature a MINOR and a break a MAJOR.
+A `docs` or `ci` change to a file that ships, such as a reusable workflow or a script it runs, is a
+PATCH at least.
+
+Each pull request carries its bump as a `semver:` label, set from its title, as
+[Repository Labels](../references/Repository-Labels.md) describes, so the release counts what each
+merged pull request says. A commit no pull request merged counts by its own title.
 
 ### Initial Development
 
@@ -70,11 +76,20 @@ Major version zero is for initial development, and anything in it may change at 
 npm and Cargo read a `0.y.z` range. Release `1.0.0` once anyone runs it in production or builds on
 its public API.
 
+The first version is chosen, never counted from the changes before it: no one held a release those
+changes could break, and a count measures how the work was split, not how settled it is.
+
 ### Pre-Releases
 
 A candidate others test before the release may carry a pre-release version: `1.4.0-rc.1`, then
 `1.4.0-rc.2`. It sorts before `1.4.0`, promises no compatibility, and is marked as a pre-release on
-GitHub.
+GitHub. Candidates count up from `rc.1`, a refused one included, and the release ships the code of
+its last candidate.
+
+A candidate for a MINOR or MAJOR runs where real users run it, and soaks for a time the README
+states, such as three days, with no new problem before its release. A problem means a fix and a new
+candidate, which starts the time again. A count of candidates says nothing about readiness; a real
+run over a stated time does.
 
 ### Calendar Versions
 
@@ -108,7 +123,9 @@ the tag's name; the version is `1.4.0`, which is what manifests and registries c
   promotion into `Preview`. A check fails the release when the tag and that version differ.
 - **Protected.** Release immutability locks the tag of a published release
   ([What A Release Ships](#-what-a-release-ships)), and a tag ruleset on `v*.*.*` blocks updating
-  and deleting every version tag ([Branch Protection](../operations/Branch-Protection.md)).
+  and deleting every version tag ([Branch Protection](../operations/Branch-Protection.md)). Only a
+  repository admin may bypass it, to delete a tag the release check refused, which never had a
+  release ([Repository Settings](../operations/Repository-Settings.md)).
 
 Tag from an up-to-date `Release`, then push that one tag. Never push with `--tags`, which pushes
 every tag in your clone:
@@ -131,9 +148,11 @@ gh release create v<version> --verify-tag --draft --generate-notes
 not `Release`, during development.
 
 > [!CAUTION]
-> A pushed version tag never moves, and is never deleted or reused. Git never changes a tag
+> A released version's tag never moves, and is never deleted or reused. Git never changes a tag
 > someone has already fetched, so two people would hold different code under one version. A wrong
-> tag is answered with the next version.
+> release is answered with the next version. A tag the release check refused never had a release:
+> leave it, and the next tag moves past its number, or delete it through the ruleset's bypass to
+> tag that version again on the right commit.
 
 A repository that publishes a GitHub Action may also keep a major tag, such as `v2`, tied to no
 release. It moves to each release in its line, as GitHub's guide for actions describes. Move it with
@@ -187,8 +206,9 @@ Release often, in small batches: the fewer changes a release carries, the cheape
 back.
 
 1. **Choose the version** from the changes on `Development` since the previous tag, by the
-   [bump table](#-version-numbers). A tool that reads Conventional Commits may propose it, and a
-   person confirms it. A pull request sets it where the build reads it.
+   [bump table](#-version-numbers). A check on each promotion pull request comments the version its
+   merged pull requests' labels lead to, and a person confirms it. A pull request sets it where the
+   build reads it.
 2. **Promote** `Development` into `Preview` by pull request. CI builds the candidate once, attaches
    its assets, SBOMs and attestations to a draft release of that version, and deploys it.
 3. **Validate** the candidate on `Preview`, as
@@ -199,6 +219,8 @@ back.
 6. **Check**: CI confirms that the tag's tree matches the commit the candidate was built from, and
    fails the release if not. The draft's generated notes list the merged pull requests.
 7. **Publish**: write the summary, check every group and every asset, then publish the draft.
+   Where Discussions is on, publishing starts the release's discussion in Announcements, where
+   users ask about it.
 8. **Watch** the release where it runs, ready to roll it back.
 
 A person signs the tag and publishes the release, and CI builds and drafts, so no signing key ever
@@ -279,16 +301,25 @@ out. A publish that fails fails the release, and never passes quietly.
 
 ---
 
+## 🛟 Support
+
+Only the newest release gets fixes, unless the README names other lines it supports and for how
+long. A fix ships as the next PATCH or MINOR, and a new MAJOR ends fixes for the one before. A user
+moves forward to get a fix, which is why every break is a MAJOR and every deprecation gives notice.
+
+---
+
 ## ⏳ Deprecation
 
 Nothing in a public API disappears without warning. To retire part of it:
 
 1. **Ship the replacement first**, or in the same release.
-2. **Mark the old part deprecated in a MINOR release**, as SemVer requires. The notes and the
-   documentation name its replacement and the MAJOR that removes it. Where the language or tool
-   allows, using it shows a warning.
-3. **Keep both for at least one MINOR release**, and longer for anything widely used, so users move
-   in their own time.
+2. **Mark the old part deprecated in a MINOR release**, as SemVer requires: its pull request takes
+   the `type: deprecation` label. The notes and the documentation name its replacement and the MAJOR
+   that removes it. Where the language or tool allows, using it shows a warning: a reusable
+   workflow's input starts its description with `Deprecated:` and warns any caller that sets it.
+3. **Keep both for at least one MINOR release and 90 days**, whichever is longer, and longer for
+   anything widely used, so users move in their own time.
 4. **Remove it only in a MAJOR release**, listed under breaking changes with the steps to move.
 
 A repository on CalVer has no MAJOR to wait for: its README states a notice period, and removal
@@ -320,8 +351,11 @@ Then:
 
 1. **Fix the cause**: revert the pull request that caused it, or fix it, and release the next
    version.
-2. **Mark the broken version** with a warning at the top of its notes. Yank or deprecate it in its
-   package registry, so installers skip it or warn about it. A `CHANGELOG.md` marks it `[YANKED]`.
+2. **Mark the broken version**: start its title and notes with `Do not use`, the reason and the
+   version that fixes it, and check that the latest release is the fix. Never delete or re-tag it.
+   Yank or deprecate it in its package registry, so installers skip it or warn about it. A
+   `CHANGELOG.md` marks it `[YANKED]`, and the README or the releases page lists it as a known bad
+   release.
 3. **Undo a misnumbered break.** When a MINOR or PATCH broke something, release a version that
    restores compatibility once you see it, and save the break for the next MAJOR.
 
