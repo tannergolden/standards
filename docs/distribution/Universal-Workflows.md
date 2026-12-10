@@ -2,7 +2,7 @@
 title: '🧩 UNIVERSAL WORKFLOWS'
 description: 'Which GitHub Actions workflows every repository calls from the shared .github repository, which it keeps in its own, and the rules each kind must meet. Read it before you add, move or change a workflow or a caller.'
 type: standard
-keywords: [reusable workflows, workflow_call, caller workflow, shared ci, central workflows, github actions, .github repository]
+keywords: [reusable workflows, workflow_call, caller workflow, shared ci, central workflows, github actions, .github repository, workflow groups, actions list, workflow names]
 -->
 
 <!-- markdownlint-disable MD041 -->
@@ -56,16 +56,32 @@ the logic lives once in `.github`, and each repository holds the small files tha
 
 ## 🧭 Where Each Workflow Lives
 
-| Kind                         | Lives in                              | Named                                                       |
-| :--------------------------- | :------------------------------------ | :---------------------------------------------------------- |
-| Universal workflow           | `.github`'s `.github/workflows/`      | For what it does, with no prefix, such as `secret-scan.yml` |
-| `.github`'s own callers      | `.github`'s `.github/workflows/`      | `.github-<event>.yml`, such as `.github-pull-request.yml`   |
-| A repository's callers       | The repository's `.github/workflows/` | `<event>.yml`, such as `pull-request.yml` and `push.yml`    |
-| Repository-specific workflow | The repository's `.github/workflows/` | For what it does, such as `integration.yml` or `deploy.yml` |
+| Kind                         | Lives in                              | File                                                                  | Name in the Actions list                                   |
+| :--------------------------- | :------------------------------------ | :-------------------------------------------------------------------- | :--------------------------------------------------------- |
+| Universal workflow           | `.github`'s `.github/workflows/`      | For the jobs it groups, with no prefix, such as `baseline-checks.yml` | Plain, such as `Baseline Checks`                           |
+| `.github`'s own callers      | `.github`'s `.github/workflows/`      | `.github-<caller>.yml`, such as `.github-pull-request.yml`            | An emoji of its own, then plain, such as `🔀 Pull Request` |
+| A repository's callers       | The repository's `.github/workflows/` | `<caller>.yml`, such as `pull-request.yml` and `push.yml`             | The same as `.github`'s, such as `🔀 Pull Request`         |
+| Repository-specific workflow | The repository's `.github/workflows/` | For what it does, such as `integration.yml` or `deploy.yml`           | Plain, such as `Integration`                               |
 
 GitHub reads reusable workflows only from `.github/workflows/` itself, never a folder inside it, so
 names keep the two kinds apart. `.github`'s own callers start with `.github-`, its name, so no one
 takes one for a workflow to call.
+
+### Names In The Actions List
+
+GitHub's Actions list shows every workflow file in `.github/workflows/`, by its `name:`, the
+reusable ones included. So the names say which workflows start runs:
+
+- **Only a caller's name starts with an emoji**, one of its own, then a plain name in title case,
+  such as `🔀 Pull Request` or `⏰ Schedule`. The emoji marks the workflows a reader opens to see
+  what ran on an event.
+- **Every other workflow has a plain name**: a universal workflow, which only runs when a caller
+  calls it, and a repository-specific workflow. Its name says what it does, such as
+  `Baseline Checks` or `Integration`.
+- **`.github`'s settings workflow is the one exception**, as `⚙️ Settings`, since it is the one
+  workflow a person starts by hand, by picking it from the list.
+- **A caller keeps the same name and emoji in every repository**, so the list reads the same
+  everywhere.
 
 ### Deciding Where A Workflow Goes
 
@@ -116,7 +132,7 @@ So each repository holds its own integration workflow, written from the example 
 Its `lint` job checks the repository's code alone: formatters in check mode, linters and type
 checks. The [document checks](../technical/Document-Styling-&-Formatting.md#-checking-a-document)
 (markdownlint, Prettier on Markdown, typos, lychee and the writing rules) run only in `.github`'s
-Prose Lint workflow, never again in the repository, as
+Prose Lint job, never again in the repository, as
 [What A Repository May Change](#what-a-repository-may-change) sets out.
 
 ---
@@ -192,25 +208,54 @@ them, and fails only on a real finding:
 
 ## 📞 Calling The Universal Workflows
 
-Each repository calls `.github` through one caller workflow for each event, never one per
+Each repository calls `.github` through six callers, one for each kind of event, never one per
 universal workflow. Every job in a caller runs on every event that starts it, so a pull request
 lists each check once, and none as skipped:
 
-| Caller              | A repository's file       | Runs on                                                               | Holds the workflows that                                                     |
-| :------------------ | :------------------------ | :-------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| Pull Request        | `pull-request.yml`        | A pull request opened, reopened, pushed to, edited or relabeled       | Gate a merge, such as the secret scan and sign-off, and hold it to the rules |
-| Pull Request State  | `pull-request-state.yml`  | A pull request opened, reopened, marked ready, made a draft or closed | Keep the status label of each issue it closes                                |
-| Pull Request Closed | `pull-request-closed.yml` | A pull request closed                                                 | Delete the branch of one closed unmerged                                     |
-| Push                | `push.yml`                | A push to a long-lived branch                                         | Check what merged, and track a failing branch in an issue                    |
-| Schedule            | `schedule.yml`            | A daily schedule                                                      | Sweep for stale items, wrong labels, and new findings on an unchanged tree   |
-| Issues              | `issues.yml`              | An issue closed                                                       | Keep its status label true                                                   |
-| Release Published   | `release-published.yml`   | A release published                                                   | Clear the status label of each issue it ships                                |
-| Release             | `release.yml`             | A pushed version tag                                                  | Check the tag and draft its release                                          |
+| Caller                 | A repository's file       | Runs on                                                                                                        | Holds the workflows that                                                     |
+| :--------------------- | :------------------------ | :------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| 🔀 Pull Request        | `pull-request.yml`        | A pull request opened, reopened, pushed to, edited or relabeled                                                | Gate a merge, such as the secret scan and sign-off, and hold it to the rules |
+| 🏁 Pull Request Closed | `pull-request-closed.yml` | A pull request closed                                                                                          | Delete the branch of one closed unmerged                                     |
+| 📤 Push                | `push.yml`                | A push to a long-lived branch                                                                                  | Check what merged, and track a failing branch in an issue                    |
+| ⏰ Schedule            | `schedule.yml`            | A daily schedule                                                                                               | Sweep for stale items, wrong labels, and new findings on an unchanged tree   |
+| 🔔 Tracking            | `tracking.yml`            | An issue closed, a pull request opened, reopened, marked ready, made a draft or closed, or a release published | Keep the status label of each issue true as its work moves                   |
+| 🏷️ Release Tag         | `release-tag.yml`         | A pushed version tag                                                                                           | Check the tag and draft its release                                          |
 
-`.github`'s own callers are the same eight, named `.github-<event>.yml`. Its `docs/` list each
-workflow in its callers, with its inputs and the permissions its calling job grants. A universal
-workflow added to `.github` joins the caller of each event it acts on, never with an `if:` that
-skips it on some of that caller's events: GitHub lists a skipped job as a check.
+`.github`'s own callers are the same six, named `.github-<caller>.yml`. Its `docs/` list each
+workflow in its callers, with its inputs and the permissions its calling job grants. A caller that
+runs on more than one event, as Tracking does, keys its concurrency group on the event and the
+item, so one event's run never cancels another's.
+
+### Grouping Shared Jobs By Event
+
+The Actions list shows each reusable workflow as well as each caller, so one file per check would
+crowd it. So `.github` groups its jobs: the jobs that run on exactly the same events share one
+reusable workflow, and each caller calls the groups for its events.
+
+| Group               | Holds                                          | Runs on                                |
+| :------------------ | :--------------------------------------------- | :------------------------------------- |
+| Baseline Checks     | Secret Scan, Workflow Lint, Repository Hygiene | Pull requests, pushes and the schedule |
+| Content Checks      | Prose Lint, License Check, Merge Conflict      | Pull requests and pushes               |
+| Pull Request Checks | Sign-off, Commit Lint, Branch Flow             | Pull requests                          |
+| Pull Request Triage | Pull Request Size, Pull Request Labels         | Pull requests and the schedule         |
+| Daily Upkeep        | Needs Info then Stale, Bot Pull Requests       | The schedule                           |
+
+- **A group holds only jobs that run on all of its events.** A job that would skip on one of them
+  lists as a skipped check on every such run, so it goes to the group for its own events instead.
+  A job with nothing to do on one event, such as Merge Conflict on Dependabot's pull request, runs
+  and passes with a note saying why, rather than skip.
+- **A job whose events match no group starts one of its own**, called from the caller of each of
+  its events, never from a caller of its own. A job alone in its group, such as Issue Status or
+  Release, keeps its own file.
+- **A job a repository may leave out stays alone**, such as Dependency Review, which a private
+  repository's caller drops, so leaving it out drops nothing else.
+- **Each job keeps its own ID and name inside the group.** Its check reports as
+  `<group> / <job name>`, such as `baseline-checks / Gitleaks`, and its inputs pass through the
+  group, named for the job where two jobs would share a name, such as `sign-off-exempt-authors`.
+- **A group's calling job grants every permission its jobs need**, and each job inside asks only
+  for its own.
+- **Jobs in one group may depend on each other**, as Stale runs after Needs Info with
+  `if: always()`, since a run of the group holds them all.
 
 ### What A Caller Holds
 
@@ -238,11 +283,11 @@ requires of every reusable workflow from another repository:
 
 ```yaml
 jobs:
-  secret-scan:
-    name: secret-scan
+  baseline-checks:
+    name: baseline-checks
     permissions:
       contents: read # check out the repository
-    uses: tannergolden/.github/.github/workflows/secret-scan.yml@<release-commit> # <version>
+    uses: tannergolden/.github/.github/workflows/baseline-checks.yml@<release-commit> # <version>
 ```
 
 Here `<release-commit>` is the full commit ID of the release, and `<version>` its tag, such as
@@ -283,6 +328,7 @@ when its pin does.
 - **A breaking change is marked** as [Conventional Commits](Conventional-Commits.md) sets out, and
   raises the version as Releases & Versioning sets. For `.github`, a change is breaking when it
   removes or renames a workflow, an input, an output or a called job, which renames its check;
+  moves a job to another group, which renames its check too;
   changes a default so a passing repository fails; or asks the caller for more permissions.
 - **A rule changes in its standard first.** The universal workflow that checks it follows, and its
   header comment names the standard it enforces.
