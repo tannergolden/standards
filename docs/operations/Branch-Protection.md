@@ -161,10 +161,11 @@ so whoever pins it gets the same code every time. Deletion is blocked too, becau
 created again could name another commit. Creating one stays open to anyone with write access, since
 each release adds one.
 
-The owner uses the bypass for one thing: to delete a tag the release check refused, which never had
-a release and so was never pinned, and tag that version again on the right commit. Leaving it in
-place works too, since the next tag moves past its number. A published release's tag can't be
-deleted even through the bypass: release immutability holds it.
+The bypass exempts an admin from all three rules, moving a tag included, so the owner uses it for
+one thing: to delete a tag the release check refused, which never had a release and so was never
+pinned, and tag that version again on the right commit. Leaving it in place works too, since the
+next tag moves past its number. A published release's tag can't be deleted even through the bypass:
+release immutability holds it.
 
 [Releases & Versioning](../distribution/Releases-&-Versioning.md) sets the tag names. Release
 immutability, which [Repository Settings](Repository-Settings.md) turns on, also locks a published
