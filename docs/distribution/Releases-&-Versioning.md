@@ -125,7 +125,7 @@ the tag's name; the version is `1.4.0`, which is what manifests and registries c
   ([What A Release Ships](#-what-a-release-ships)), and a tag ruleset on `v*.*.*` blocks updating
   and deleting every version tag ([Branch Protection](../operations/Branch-Protection.md)). Only a
   repository admin may bypass it, to delete a tag the release check refused, which never had a
-  release ([Repository Settings](../operations/Repository-Settings.md)).
+  release ([Branch Protection](../operations/Branch-Protection.md#the-release-tags-ruleset)).
 
 Tag from an up-to-date `Release`, then push that one tag. Never push with `--tags`, which pushes
 every tag in your clone:
