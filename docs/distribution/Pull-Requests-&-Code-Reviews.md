@@ -94,7 +94,7 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
 - **The title stays within 65 characters.** The squash merge adds the pull request's number, such
   as `(#123)`, and the result must fit in 72.
 - **The body says what changed and why**: the problem, why this approach, what it leaves out, and
-  where a reviewer should start.
+  where a reviewer should start, in a Summary laid out as [The Summary](#the-summary) sets out.
 - **It says how the change was tested**: the tests, steps a reviewer can follow, and screenshots or
   clips of a visual change with alt text.
 - **It names the risk**: who or what the change affects, what could break, any step after it
@@ -117,6 +117,37 @@ repository without its own template. Every pull request follows its repository's
 included. Where a bot cannot fill it in, as Dependabot cannot, the Bot Pull Requests workflow from
 that `.github` repository lays the bot's description out in it, and the reviewer checks the result
 as they would anyone's.
+
+### The Summary
+
+Every pull request's Summary takes the same shape, so a reader learns why before what, and can
+match each part of the diff to the commit that made it:
+
+1. **One opening paragraph on why.** Give the problem as a chain of cause and effect, the decision
+   it leads to, and what changes as a result. End it by counting the commits, such as "Three
+   commits:".
+2. **One bullet per commit, in the order they land.** Start each with the commit's emoji and its
+   `type(scope)` as code, then say in prose what the commit does and why. Where a commit does
+   several things, give each its own nested bullet.
+3. **Where to start the review**, said in the bullet of the commit to read first, such as "Start the
+   review here."
+4. **A closing line that starts `Left out:`**, naming what the change leaves alone on purpose and
+   why, or "Left out: nothing." when it leaves nothing.
+
+```markdown
+Every repository's releases start a discussion in its Announcements category, but GitHub starts one
+only where Discussions is on, and the settings run turned it off everywhere but `.github`. So each
+repository now keeps Discussions on and runs its own forum. Two commits:
+
+- 💬 `feat(settings)` has the settings run turn Discussions on in every repository, so it stops
+  counting discussions. Start the review here.
+- 💬 `docs(defaults)` points the defaults at the repository's own discussions:
+  - The support guide and the security policy say "this repository's discussions".
+  - The discussion forms lose their Repository field, which a forum of one repository does not
+    need.
+
+Left out: the Polls category, which takes no form.
+```
 
 ---
 
