@@ -66,15 +66,15 @@ links to the standards beside it.
 
 ## 💬 Getting Help
 
-- **Ask a question, suggest an idea or point out an error** in the account's forum, the
-  [Discussions of its `.github` repository](https://github.com/tannergolden/.github/discussions).
+- **Ask a question, suggest an idea or point out an error** in this repository's
+  [Discussions](https://github.com/tannergolden/standards/discussions).
 - **Report a security flaw privately**, such as advice here that would leave a repository open to
   attack: use this repository's
   [Security and quality tab](https://github.com/tannergolden/standards/security), never an issue or
   a discussion.
 - **Changes arrive by pull request from collaborators only.** With no license, this repository takes
   no outside contributions, as [Repository Settings](docs/operations/Repository-Settings.md) sets
-  out, so suggest a change in the forum.
+  out, so suggest a change in its discussions.
 - **[@tannergolden](https://github.com/tannergolden) maintains it.**
 
 ---
