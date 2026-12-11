@@ -37,9 +37,9 @@ run can be limited to the repositories it names, to try a change on one reposito
   [Features](#-features) sets out.
 - **What depends on the repository is read from it**, such as whether it has a license, uses its
   wiki or runs CodeQL from a workflow of its own.
-- **What GitHub offers no API for is set by hand**, such as the About box, the account's own code
-  security settings and Dependabot malware alerts. The workflow lists these at the end of each
-  run.
+- **What GitHub offers no API for is set by hand**, such as the About box, a Discussions category no
+  form serves, the account's own code security settings and Dependabot malware alerts. The workflow
+  lists these at the end of each run.
 
 These belong to other documents:
 
@@ -105,13 +105,13 @@ Turn on only the tabs the repository uses, so every tab a visitor opens has some
 Issues and pull requests start limited to collaborators, so a repository takes nothing from the
 public until the owner chooses to.
 
-| Feature           | Setting                                            | Why                                                                                                                                                                                         |
-| :---------------- | :------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Issues**        | On, for collaborators only                         | Issues track the work, through the account's shared issue forms. Anyone else reaches the owner through the account's forum                                                                  |
-| **Pull requests** | On, for collaborators only                         | Every change arrives by pull request. A repository opened to everyone needs a license first: GitHub's terms license a contribution only under a license the repository shows                |
-| **Discussions**   | Off, unless the repository runs a forum of its own | Questions and ideas go to the account's forum, in the Discussions of its `.github` repository                                                                                               |
-| **Wikis**         | Off, unless the repository uses one                | Documentation lives in the repository, where it changes in the same pull request as the code and is reviewed with it. A wiki takes edits outside review, and search engines index few wikis |
-| **Projects**      | Off, unless a project is linked to the repository  | A project belongs to the account, not the repository, so the tab shows nothing until one is linked                                                                                          |
+| Feature           | Setting                                           | Why                                                                                                                                                                                                                                                          |
+| :---------------- | :------------------------------------------------ | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Issues**        | On, for collaborators only                        | Issues track the work, through the account's shared issue forms. Anyone else reaches the owner through the repository's discussions                                                                                                                          |
+| **Pull requests** | On, for collaborators only                        | Every change arrives by pull request. A repository opened to everyone needs a license first: GitHub's terms license a contribution only under a license the repository shows                                                                                 |
+| **Discussions**   | On                                                | Each repository runs its own forum: questions and ideas go there, through the account's shared discussion forms, and each release starts a discussion in its Announcements category. Delete GitHub's Show and tell category by hand, since no form serves it |
+| **Wikis**         | Off, unless the repository uses one               | Documentation lives in the repository, where it changes in the same pull request as the code and is reviewed with it. A wiki takes edits outside review, and search engines index few wikis                                                                  |
+| **Projects**      | Off, unless a project is linked to the repository | A project belongs to the account, not the repository, so the tab shows nothing until one is linked                                                                                                                                                           |
 
 To open a repository's issues or pull requests to everyone, change it by hand in the repository's
 settings. The workflow limits both to collaborators the first time it sets a repository up, while
