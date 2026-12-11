@@ -95,11 +95,11 @@ If a change cannot be split, agree with the reviewer first, and say why in its b
   as `(#123)`, and the result must fit in 72.
 - **The body says what changed and why**: the problem, why this approach, what it leaves out, and
   where a reviewer should start, in a Summary laid out as [The Summary](#the-summary) sets out.
-- **It says how the change was tested**: the tests, steps a reviewer can follow, and screenshots or
-  clips of a visual change with alt text.
-- **It names the risk**: who or what the change affects, what could break, any step after it
-  merges, and how to undo it. It calls out changes to dependencies, sign-in, permissions, workflows
-  and code that handles secrets or private data.
+- **It shows the change works**, in a Validation section laid out as [Validation](#validation) sets
+  out: the tests that pin it, the checks it passed, and what nobody checked.
+- **It names the risk**, in a Risk & Rollback section laid out as
+  [Risk & Rollback](#risk--rollback) sets out: who the change reaches and when, what could break,
+  any step after it merges, and how to undo it.
 - **It links the issues it closes**, a keyword for each, such as `Closes: #123`. GitHub closes them
   when the pull request merges into the default branch. It ignores the keyword in a pull request
   into any other branch, so there you close the issue by hand.
@@ -168,6 +168,73 @@ turn every caller red. Two commits:
 
 Left out: runner and tool versions, which no file in the diff records.
 ```
+
+### Validation
+
+Validation is the evidence that the change does what the Summary says, so a reviewer can trust it
+without running everything again, and can see what was not checked. Lay it out as bullets, in this
+order:
+
+1. **The tests that pin the change.** Name each new or changed test file by its path, with its
+   number of tests, and say what each pins down, case by case. A bug fix names the test that fails
+   without the fix, and says that you saw it fail.
+2. **The checks it passed, by name and with the result**, such as "All 198 tests pass" or "ruff
+   and actionlint are clean". Name each check, never "all checks". Run them on the commit that will
+   merge: after the last push, run them again or say which commit they ran on.
+3. **Runs against real input**, where tests alone do not show it works: a dry run against a real
+   branch or repository and what it printed, the steps a reviewer can follow and what each shows,
+   and screenshots or clips of a visible change, each described for anyone who can't see it. Take
+   secrets and private data out of all of it.
+4. **A `Not breaking:` line**, where the
+   [breaking-change check](https://github.com/tannergolden/.github/blob/HEAD/docs/distribution/Versioning-&-Rollout.md)
+   flags a change that breaks no caller: the line starts `Not breaking:` and gives the reason.
+5. **A closing line that starts `Not verified:`**, naming what nobody checked and why, such as a
+   run that needs a live token or a platform you do not have, or "Not verified: nothing."
+
+### Risk & Rollback
+
+Risk & Rollback tells the person who merges what could go wrong and what to do if it does. Lay it
+out as bullets, in this order:
+
+1. **Who it reaches, and when.** Name the repositories, callers or people the change reaches, and
+   the moment it takes effect: when it merges, at the next release, or on the next run of a
+   scheduled or manual workflow. A change to a shared workflow or default reaches every repository
+   that calls or inherits it.
+2. **What could break, and how you would notice.** Name each way it could fail and the sign that
+   it did, such as a red check, an error in a run or a missing label. Call out any change to
+   dependencies, sign-in, permissions, workflows, or code that handles secrets or private data.
+3. **Steps after it merges**: each thing someone does by hand, such as a setting, a migration or a
+   run, who does it and in what order, or "No step after it merges."
+4. **How to undo it.** Say whether reverting the pull request is enough. Where it is not, name
+   what a revert leaves behind, such as a setting applied, a label created, a release published, a
+   message sent or data migrated, and how to put each back.
+
+```markdown
+## ✅ Validation
+
+- `tests/test_workflow_interface.py`, 17 tests: every breaking and non-breaking case above, the
+  title and footer marks, and full runs against a scratch repository, where an unmarked rename
+  fails, a `!` title passes and a `Not breaking:` line passes and is recorded.
+- All 121 tests pass, and actionlint, zizmor and ruff are clean, on the commit that will merge.
+- A dry run against #38 passes. A dry run against #37 flags its new required permissions and
+  passes only because its title is marked `!`, as intended.
+- Not verified: a run from a fork, which no repository here has.
+
+## 💥 Risk & Rollback
+
+- It reaches every pull request in this repository once it merges, and becomes a required check
+  the next time the settings workflow runs.
+- A false positive blocks a merge until the pull request adds a `Not breaking:` line; a red
+  **lint** check is the sign. It changes a workflow, which runs with `contents: read` and reads the
+  description through `env`, never in the script text.
+- Steps after it merges: run the settings workflow, so **lint** becomes required.
+- To undo it, revert this pull request and run the settings workflow again, which drops **lint**
+  from the required checks.
+```
+
+A bot's pull request follows the same shapes. The Bot Pull Requests workflow writes only what it
+can know from the pull request itself, such as its files, commits, title and checks, and leaves
+the rest for the reviewer to add.
 
 ---
 
