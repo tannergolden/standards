@@ -123,30 +123,50 @@ as they would anyone's.
 Every pull request's Summary takes the same shape, so a reader learns why before what, and can
 match each part of the diff to the commit that made it:
 
-1. **One opening paragraph on why.** Give the problem as a chain of cause and effect, the decision
-   it leads to, and what changes as a result. End it by counting the commits, such as "Three
-   commits:".
+1. **One opening paragraph on why.** Give the problem as a chain of cause and effect: who relies
+   on what, what goes wrong for them today, and the decision that fixes it. End it by counting the
+   commits, such as "Three commits:".
 2. **One bullet per commit, in the order they land.** Start each with the commit's emoji and its
    `type(scope)` as code, then say in prose what the commit does and why. Where a commit does
    several things, give each its own nested bullet.
-3. **Where to start the review**, said in the bullet of the commit to read first, such as "Start the
-   review here."
+3. **Where to start the review**, said in the bullet of the commit to read first: the file, and
+   where in it, such as "Start the review with `fill()` in `daily-upkeep.yml`."
 4. **A closing line that starts `Left out:`**, naming what the change leaves alone on purpose and
    why, or "Left out: nothing." when it leaves nothing.
 
+Write it in full detail, so a reviewer who reads only the Summary could predict the diff:
+
+- **Name everything it touches**: each file by its path, and each workflow, job, script, function,
+  input, setting or label by its name, as code.
+- **Say what happens in each case** for a change in behavior, grouped by outcome, such as what now
+  **fails**, what **warns** and what **passes**. List every case rather than ending with "and so
+  on".
+- **Give the reason for each choice a reviewer could question**, such as a name, an order, a
+  default or a permission.
+- **Say how it behaves at the edges**: a missing value, an old base, a bot, an empty list, a
+  private repository, and how someone could get around it.
+- **Name each doc it changes**, by its title and the section, and what that doc now says.
+
 ```markdown
-Every repository's releases start a discussion in its Announcements category, but GitHub starts one
-only where Discussions is on, and the settings run turned it off everywhere but `.github`. So each
-repository now keeps Discussions on and runs its own forum. Two commits:
+A caller pins a release of these workflows and trusts the version to say when a change can break
+it. Until now only the author judged that, so a removed input could ship as a minor release and
+turn every caller red. Two commits:
 
-- 💬 `feat(settings)` has the settings run turn Discussions on in every repository, so it stops
-  counting discussions. Start the review here.
-- 💬 `docs(defaults)` points the defaults at the repository's own discussions:
-  - The support guide and the security policy say "this repository's discussions".
-  - The discussion forms lose their Repository field, which a forum of one repository does not
-    need.
+- 👷 `ci(lint)` adds a **lint** job to `.github-pull-request.yml`, named so because the rulesets
+  require only a repository's own `lint`, `test` and `build` checks. It runs
+  `.github/scripts/workflow-interface.py`, which compares each workflow with a `workflow_call`
+  trigger on the base and the head. Start the review with that script.
+  - **Fails** on a removed workflow, a removed or newly required input, or a renamed job.
+  - **Warns** on a changed input default, since only a reader can tell whether a caller relies on
+    it.
+  - **Passes** when the pull request is marked breaking, or a description line starts with
+    `Not breaking:` and gives a reason, which the run records.
+  - The job runs the base's copy of the script, so editing the script cannot loosen the check on
+    the same pull request.
+- 📝 `docs(versioning)` turns "What Breaks A Caller" in Versioning & Rollout into a table of what
+  breaks and what does not, including the rows the check cannot see.
 
-Left out: the Polls category, which takes no form.
+Left out: runner and tool versions, which no file in the diff records.
 ```
 
 ---
