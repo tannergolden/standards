@@ -37,7 +37,7 @@ Five rules hold the model together:
 - **Work moves up one tier at a time, and only by pull request.** The tiers are `Experimental`,
   `Development`, `Preview` and `Release`, each a step closer to users; each step up is a promotion.
   The one merge down is the back-merge of `Release` into `Development` after a hotfix.
-- **`Preview` takes only promotions, and `Release` only those and hotfixes**:
+- **In development, `Preview` takes only promotions, and `Release` only those and hotfixes**:
   users run what `Preview` validated, or a hotfix too urgent to wait for the next promotion.
 - **`Development` stays releasable**, because everything on it moves up together.
 
@@ -56,7 +56,7 @@ Every repository has the four tiers from its first day, and `Archived` at the en
 | `Experimental` | The first work, until development starts; after that, spikes | Topic branches, by pull request, in every phase                                      |
 | `Development`  | Everything integrated toward the next release                | Topic branches, the promotion from `Experimental`, and the back-merge from `Release` |
 | `Preview`      | The release candidate, validated before it reaches users     | Promotion from `Development`                                                         |
-| `Release`      | What users run, tagged at each release                       | Promotion from `Preview`, and hotfixes                                               |
+| `Release`      | What users run, tagged at each release                       | Promotion from `Preview`, hotfixes, and every fix once the project is completed      |
 | `Archived`     | The final state of a repository no longer maintained         | The one push that creates it                                                         |
 
 - **The names are written exactly so**, capitals included, and no other branch takes one of them in
@@ -74,12 +74,12 @@ Every repository has the four tiers from its first day, and `Archived` at the en
 The default branch is where topic branches start and where their pull requests land. It follows the
 repository's phase:
 
-| Phase          | Default branch | Where work lands                                                   | Ends when                               |
-| :------------- | :------------- | :----------------------------------------------------------------- | :-------------------------------------- |
-| Experimental   | `Experimental` | Into `Experimental`; nothing is promoted                           | The repository is ready for development |
-| In development | `Development`  | Into `Development`, then up one tier at a time                     | The project is completed                |
-| Completed      | `Development`  | The occasional fix, into `Development`, then up one tier at a time | It is no longer maintained              |
-| Archived       | `Archived`     | Nowhere                                                            | Never                                   |
+| Phase          | Default branch | Where work lands                               | Ends when                               |
+| :------------- | :------------- | :--------------------------------------------- | :-------------------------------------- |
+| Experimental   | `Experimental` | Into `Experimental`; nothing is promoted       | The repository is ready for development |
+| In development | `Development`  | Into `Development`, then up one tier at a time | The project is completed                |
+| Completed      | `Release`      | The occasional fix, into `Release`             | It is no longer maintained              |
+| Archived       | `Archived`     | Nowhere                                        | Never                                   |
 
 The owner moves the default branch by hand, in the repository's settings, and it never moves back.
 Protection follows the default branch, so each move also changes which branch the default branch's
@@ -95,11 +95,11 @@ rules hold. Each phase starts like this:
 2. **Into development**, promote `Experimental` into `Development` by pull request, so `Development`
    starts from everything built so far. Make `Development` the default, then retarget every pull
    request still open against `Experimental`.
-3. **Once completed**, promote `Development` up to `Release` a last time. `Development` stays the
-   default, so a later fix starts there and is promoted up like any other change.
-4. **To archive**, merge or close every open pull request. Push `Release`'s tip, what users last
-   ran, to a branch named `Archived` first: once `Archived` is the default, protection holds it to
-   pull requests. Lift the rules that block moving the default and deleting branches, as Branch
+3. **Once completed**, promote `Development` up to `Release` a last time, then make `Release` the
+   default.
+4. **To archive**, merge or close every open pull request. Push the default branch's tip to a
+   branch named `Archived` first: once `Archived` is the default, protection holds it to pull
+   requests. Lift the rules that block moving the default and deleting branches, as Branch
    Protection sets out. Make `Archived` the default, then delete every branch but `Archived`.
 
 Once development starts, `Experimental` holds spikes. A spike reaches it like any other change, on
@@ -199,8 +199,8 @@ whoever makes it, a person or an agent.
 
 - **Name it `<type>/<topic>`**: a [Conventional Commits](Conventional-Commits.md) type, then
   lowercase words joined by hyphens, such as `feat/sign-in-page`.
-- **`hotfix/<topic>` is the one other prefix**, for a fix cut from `Release`, as
-  [Hotfixes](#-hotfixes) sets out.
+- **`hotfix/<topic>` is the one other prefix**, for a fix cut from `Release` while the repository is
+  in development.
 - **The name says what the work is**, never who or which tool made it.
 - **An AI agent names its branch by the same rule**, never with a name its tool makes up, such as
   `claude/quirky-keller-imeznx`: a tool's prefix and a session's random words say nothing about
@@ -215,17 +215,13 @@ whoever makes it, a person or an agent.
 ### Life Of A Topic Branch
 
 - **Start from the tip of the branch it merges into**, fetched first so it is up to date: the
-  default branch, or `Experimental` for a spike. Never start from `Preview` or `Release`: only a
-  hotfix starts there.
+  default branch, or `Experimental` for a spike.
 - **Hold one goal**, as [Pull Requests & Code Reviews](Pull-Requests-&-Code-Reviews.md) sets out.
 - **Merge it within a day or two**, counting the time in review. Larger work lands in steps that
   each work on their own.
 - **Keep few branches open at once**, and rebase the rest as each one merges.
 - **Sync it by rebasing onto the tip of its base**, before review and whenever it falls behind or
   conflicts. Resolve conflicts on the topic branch, and run the checks again before you push.
-- **Never sync with the Update branch button.** Its merge commit carries GitHub's `Merge branch ...`
-  message, which Commit Lint fails, and its **Update with rebase** rewrites the commits without a
-  signature GitHub can verify, which the signed-commits rule blocks.
 - **Push a rebased branch with `--force-with-lease`**, never `--force`, which can drop commits
   someone else pushed.
 - **Rebase only a branch no one else has built on.** Rewriting commits others have based work on
@@ -258,8 +254,8 @@ Branch from the default branch, unless the next goal needs code that is still in
 Promotion merges a tier into the one above it, by pull request. `Experimental` is promoted once, as
 development starts. Then, while the repository is in development, each release moves up like this:
 
-1. **Promote `Development` into `Preview`** by pull request, once it holds changes worth releasing
-   and its checks pass.
+1. **Promote `Development` into `Preview`** by pull request, once it holds changes worth releasing,
+   as [When To Promote](#when-to-promote) sets out, and its checks pass.
 2. **Validate the candidate on `Preview`**, as
    [Continuous Integration & Delivery](Continuous-Integration-&-Delivery.md) sets out.
 3. **Promote `Preview` into `Release`** by pull request, once the candidate passes.
@@ -274,6 +270,23 @@ Four rules keep the tiers matched:
   set there, never in a tier.
 - **Work keeps landing on `Development` while `Preview` is validated**, so nothing freezes for a
   release.
+
+### When To Promote
+
+A promotion into `Preview` carries a batch of finished work, so each candidate is worth validating
+and each release worth reading about:
+
+- **Promote once `Development` holds a change that ships**: at least one pull request merged since
+  the last promotion with `semver: patch` or higher, as
+  [Repository Labels](../references/Repository-Labels.md#semantic-versioning) sets out. Changes
+  labeled `semver: none`, such as docs, tests and CI, never call for a promotion on their own; they
+  go up with the next one.
+- **Batch the rest.** Promote at a natural break, such as a finished feature or a milestone, rather
+  than after each merge.
+- **Keep one promotion open per tier.** Open the next into a tier only once the last one into it has
+  merged or closed, so promotions do not open one after another.
+- **Two fixes promote alone, at once**: a security fix, and a fix for a defect found on `Preview` or
+  `Release`. A defect in `Release` too urgent even for that takes a [hotfix](#-hotfixes).
 
 ### The Merge Commit's Message
 
@@ -312,10 +325,8 @@ The back-merge after a hotfix takes the same shape, naming the hotfix it brings 
 
 ## 🧯 Hotfixes
 
-A hotfix repairs a defect in `Release` that cannot wait for the next promotion: a security hole, an
-outage, or data being lost or corrupted. It is the one change that starts from `Release` and skips
-`Preview`. Anything less urgent goes through `Development` and is promoted, however small, in every
-phase.
+A hotfix repairs a defect in `Release` that cannot wait for the next promotion. Anything less urgent
+goes through `Development`.
 
 1. **Cut `hotfix/<topic>` from `Release`.**
 2. **Make the smallest change that fixes the defect**, with a test that fails without it. Each
@@ -329,6 +340,9 @@ phase.
 > [!IMPORTANT]
 > The back-merge comes before anything else is promoted. The next promotion then carries the fix to
 > `Preview`, and `Release` again matches what `Preview` validated, fix included.
+
+Once `Release` is the default, every fix is an ordinary topic branch cut from it, such as
+`fix/<topic>`, and nothing is merged back.
 
 ---
 
