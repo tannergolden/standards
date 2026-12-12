@@ -220,7 +220,8 @@ back.
    fails the release if not. The draft's generated notes list the merged pull requests.
 7. **Publish**: write the summary, check every group and every asset, then publish the draft.
    Where Discussions is on, publishing starts the release's discussion in Announcements, where
-   users ask about it.
+   users ask about it. A pre-release starts none, since a candidate is there to be validated, not
+   announced.
 8. **Watch** the release where it runs, ready to roll it back.
 
 A person signs the tag and publishes the release, and CI builds and drafts, so no signing key ever
