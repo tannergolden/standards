@@ -389,13 +389,16 @@ stateDiagram-v2
   discussions draw from the same count and GitHub never reuses one, even once it is deleted: the
   order follows the numbers, and a gap breaks nothing. When the oldest merges, rebase the next onto
   its base if it conflicts, then merge it. A draft is not in the line: it takes its place by its
-  number once it is marked ready, and holds back only those opened after it. A promotion that needs
-  a fix before all its checks can pass is the one exception: open the fix as a topic pull request
-  into the promotion's head branch and merge it first, even ahead of older pull requests into that
-  branch. The promotion then runs its checks again on the fix and merges once they pass, carrying
-  the fix with it. A comment on the promotion is required before either one merges: it names the
-  pull request merging ahead of the promotion and explains why the promotion cannot pass its checks
-  without it, so the out-of-order merge is on record where the promotion is reviewed.
+  number once it is marked ready, and holds back only those opened after it. Nothing merges ahead of
+  its turn. A failing pull request takes its fix on its own branch: push the fix to it, or correct
+  its title or description, and its checks run again. A promotion has no branch of its own, so the
+  checks are built so that it cannot fail on what its topic pull requests already passed: each
+  change it carries was judged on the topic pull request that brought it, and a check that judges a
+  promotion runs the copy of its script and settings the promotion carries, never the base's. Only
+  its title and description are its own, and editing them runs its checks again. If a promotion
+  still fails, the fault is in a check: fix the check in a topic pull request into the promotion's
+  head branch, which waits its turn behind every older pull request into that branch, and the
+  promotion runs its checks again once its head moves.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
   and its commit say the same thing. The one exception is a merge commit's body, as above. Before
   you merge, read the title as the commit it becomes, and check that the body describes the final
