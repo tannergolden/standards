@@ -388,8 +388,9 @@ stateDiagram-v2
   needs a fix before all its checks can pass is the one exception: open the fix as a topic pull
   request into the promotion's head branch and merge it first, even ahead of older pull requests
   into that branch. The promotion then runs its checks again on the fix and merges once they pass,
-  carrying the fix with it. Comment on the promotion to say which pull request merged ahead of it
-  and why.
+  carrying the fix with it. A comment on the promotion is required before either one merges: it
+  names the pull request merging ahead of the promotion and explains why the promotion cannot pass
+  its checks without it, so the out-of-order merge is on record where the promotion is reviewed.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
   and its commit say the same thing. The one exception is a merge commit's body, as above. Before
   you merge, read the title as the commit it becomes, and check that the body describes the final
