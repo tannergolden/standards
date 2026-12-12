@@ -384,7 +384,12 @@ stateDiagram-v2
 - **Merge in the order the pull requests were opened**, oldest first, into each branch, so its
   history lists them in the same order as their numbers. When the oldest merges, rebase the next
   onto its base if it conflicts, then merge it. A draft is not in the line: it takes its place by
-  its number once it is marked ready, and holds back only those opened after it.
+  its number once it is marked ready, and holds back only those opened after it. A promotion that
+  needs a fix before all its checks can pass is the one exception: open the fix as a topic pull
+  request into the promotion's head branch and merge it first, even ahead of older pull requests
+  into that branch. The promotion then runs its checks again on the fix and merges once they pass,
+  carrying the fix with it. Comment on the promotion to say which pull request merged ahead of it
+  and why.
 - **Settle the title and body in the pull request**, never in the merge box, so the pull request
   and its commit say the same thing. The one exception is a merge commit's body, as above. Before
   you merge, read the title as the commit it becomes, and check that the body describes the final
