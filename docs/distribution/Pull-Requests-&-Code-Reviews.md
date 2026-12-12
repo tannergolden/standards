@@ -128,7 +128,10 @@ match each part of the diff to the commit that made it:
    commits, such as "Three commits:".
 2. **One bullet per commit, in the order they land.** Start each with the commit's emoji and its
    `type(scope)` as code, then say in prose what the commit does and why. Where a commit does
-   several things, give each its own nested bullet.
+   several things, give each its own nested bullet. A promotion gives no bullet to the merge
+   commit of an earlier promotion or back-merge it carries: that merge adds no change of its own,
+   and each commit it brought already has a bullet. Name such merges in the `Left out:` line, and
+   count the bullets rather than the commits, such as "Forty-six changes, one bullet each:".
 3. **Where to start the review**, said in the bullet of the commit to read first: the file, and
    where in it, such as "Start the review with `fill()` in `daily-upkeep.yml`."
 4. **A closing line that starts `Left out:`**, naming what the change leaves alone on purpose and
